@@ -54,3 +54,7 @@ erDiagram
 Staff identities and sessions attach to scoped employees. Employee roles grant a small Slice 1 permission set. Department, consultant, service and New Visit tariff fixtures are read-only through the API. The enrollment catalog does not decide provider calendar capacity. Patient contact and DOB are validated inputs. Age is explicitly age at registration.
 
 Registration commands have composite scope (facility_id, employee_id, command_key), normalized body hash and committed token FK. Audit events hold the authenticated actor and request correlation. Database grants exclude runtime modification/removal of audit rows. The current OP token status is Waiting. Further states require Slice 2 or later migrations. All physical names remain provisional in the [legacy mapping CSV](legacy-schema-mapping.csv).
+
+### Mobile lookup access path
+
+Migration 002 adds a non-unique B-tree on normalized mobile. The query retains facility filtering, ordered UHID results and the existing return limit. Shared household numbers remain valid. [Measured selection](evidence/slice-1-acceptance/README.md)

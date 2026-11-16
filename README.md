@@ -23,6 +23,10 @@ Open [local registration](http://127.0.0.1:4173/#op). The launcher prints the pa
 
 The [owner exercise](docs/learn/SLICE_1_OWNER_BRIEFING.md) covers registration, search, queue, token preview, billing handoff and facility scope. It includes API and read-only SQL examples. Vite builds the local Tailwind, Lucide and font assets. [Local/Compose database preparation](docs/LOCAL_DATABASE.md)
 
+## Slice 1 acceptance
+
+See the [Chrome control audit](docs/evidence/slice-1-acceptance/UI_INTERACTION_AUDIT.md), [matched mobile-index comparison](docs/evidence/slice-1-acceptance/README.md) and [short walkthrough with Manglish notes](docs/learn/SLICE_1_ACCEPTANCE_WALKTHROUGH.md). The original mixed-search measurements are preserved separately.
+
 ## Verify
 
 ~~~sh

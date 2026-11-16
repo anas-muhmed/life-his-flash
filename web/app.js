@@ -73,7 +73,7 @@ function safeMessage(error) {
     : 'The server could not be reached. Check your connection and retry.';
 }
 
-async function loadOptions() {
+async function loadOptions(requireReselection = false) {
   const operator=state.staff;
   try {
     const data=await api('/op/registration-options');
@@ -81,9 +81,9 @@ async function loadOptions() {
     state.options=data;
     if (!data.departments.some(item=>item.id===state.form.departmentId)) {
       const defaults=blankForm(data);
-      state.form={...state.form,departmentId:defaults.departmentId,consultantId:defaults.consultantId};
+      state.form={...state.form,departmentId:defaults.departmentId,consultantId:requireReselection ? '' : defaults.consultantId};
     } else if (!data.consultants.some(item=>item.id===state.form.consultantId && item.departmentId===state.form.departmentId)) {
-      state.form.consultantId=data.consultants.find(item=>item.departmentId===state.form.departmentId)?.id ?? '';
+      state.form.consultantId=requireReselection ? '' : data.consultants.find(item=>item.departmentId===state.form.departmentId)?.id ?? '';
     }
     state.optionsError=null;
   } catch (error) {
@@ -246,7 +246,10 @@ async function submitRegistration(form) {
     if (operator !== state.staff) return;
     state.formError=safeMessage(error);
     if (['INVALID_INPUT','INVALID_REGISTRATION','CONSULTANT_UNAVAILABLE'].includes(error.code)) setRetry(null);
-    if (error.code==='CONSULTANT_UNAVAILABLE') void loadOptions();
+    if (error.code==='CONSULTANT_UNAVAILABLE') {
+      state.form.consultantId='';
+      void loadOptions(true);
+    }
     if (error.code==='IDEMPOTENCY_CONFLICT') state.canDiscardKey=true;
   } finally {
     if (operator === state.staff) {

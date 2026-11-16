@@ -1,0 +1,2 @@
+SIGTERM · local readiness, built shell, protected credentials, staff sign-in/sign-out and graceful shutdown exit 0.
+SIGINT · local readiness, built shell, protected credentials, staff sign-in/sign-out and graceful shutdown exit 0.
