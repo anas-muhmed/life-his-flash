@@ -44,7 +44,7 @@ export const queueFilter = Type.Object({ consultantId: Type.Optional(code) }, op
 export const queue = Type.Object({
   hasMore: Type.Boolean(),
   items: Type.Array(Type.Object({
-    id, code: label, issuedAt: label, status: label, visitMode: label,
+    id, code: label, issuedAt: label, status: label, revision: nonnegative, visitMode: label,
     patientName: label, uhid: label, consultantId: label, consultantName: label,
     serviceDay: label, room: Type.Union([label, Type.Null()]), departmentName: label,
   })),
@@ -64,3 +64,31 @@ export type In = Static<typeof signIn>;
 export type Search = Static<typeof search>;
 export type PatientId = Static<typeof patientId>;
 export type QueueFilter = Static<typeof queueFilter>;
+
+export const scheduleQuery=Type.Object({
+  day:Type.Optional(Type.String({pattern:'^[0-9]{4}-[0-9]{2}-[0-9]{2}$'})),
+},options);
+export const appointment=Type.Object({
+  id,patientId:id,patientName:label,uhid:label,consultantId:label,consultantName:label,day:label,slotId:id,time:label,
+  status:strings('Booked','Cancelled','Checked-in'),
+});
+export const scheduleResult=Type.Object({
+  today:label,lastDay:label,day:label,
+  consultants:Type.Array(Type.Object({
+    id:label,name:label,departmentId:label,availability:label,
+    slots:Type.Array(Type.Object({id,time:label,booked:Type.Boolean()})),
+  })),
+  appointments:Type.Array(appointment),
+});
+export const booking=Type.Object({patientId:id,slotId:id},options);
+export const bookingResult=Type.Object({appointment,replayed:Type.Boolean()});
+export const checkInResult=Type.Object({
+  appointment,encounterId:id,visitId:id,tokenId:id,code:label,replayed:Type.Boolean(),
+});
+export const queueCommand=Type.Object({
+  consultantId:code,tokenId:id,revision:nonnegative,action:strings('Call','Call next','Skip','Done'),
+},options);
+export const queueCommandResult=Type.Object({id,code:label,status:label,revision:nonnegative});
+export type ScheduleQuery=Static<typeof scheduleQuery>;
+export type Booking=Static<typeof booking>;
+export type QueueCommand=Static<typeof queueCommand>;

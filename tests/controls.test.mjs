@@ -85,7 +85,8 @@ test('Chrome acceptance exercises navigation, form controls, safe slips and staf
 
   for (const name of ['OP Appointments','Walk-In','Doctor Availability']){
     await btn(name).click();
-    await page.getByText(name+' is unavailable in Slice 1.',{exact:true}).waitFor();
+    if(name==='Walk-In') await page.getByText('Walk-In is unavailable in Slice 1 and Slice 2.',{exact:true}).waitFor();
+    else await page.getByLabel('Appointment date').waitFor();
     assert.equal(await btn(name).getAttribute('aria-pressed'),'true');
     assert.equal(await btn(name).evaluate(el=>document.activeElement===el),true);
   }

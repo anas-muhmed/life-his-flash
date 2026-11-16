@@ -1,0 +1,79 @@
+
+> lifehis-flash@0.1.0 test
+> npm run build && node --test --test-concurrency=1 tests/*.test.mjs
+
+
+> lifehis-flash@0.1.0 build
+> npm run build:api && npm run build:web
+
+
+> lifehis-flash@0.1.0 build:api
+> tsc -p tsconfig.json
+
+
+> lifehis-flash@0.1.0 build:web
+> vite build --config vite.config.mjs
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 2079 modules transformed.
+rendering chunks...
+computing gzip size...
+web/dist/index.html                                              0.60 kB │ gzip:  0.38 kB
+web/dist/assets/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2  21.83 kB
+web/dist/assets/inter-latin-400-normal-C38fXH4l.woff2           23.66 kB
+web/dist/assets/inter-latin-500-normal-Cerq10X2.woff2           24.27 kB
+web/dist/assets/inter-latin-700-normal-Yt3aPRUw.woff2           24.35 kB
+web/dist/assets/inter-latin-600-normal-LgqL8muc.woff2           24.45 kB
+web/dist/assets/jetbrains-mono-latin-500-normal-CJOVTJB7.woff   28.20 kB
+web/dist/assets/inter-latin-400-normal-CyCys3Eg.woff            30.69 kB
+web/dist/assets/inter-latin-600-normal-CiBQ2DWP.woff            31.26 kB
+web/dist/assets/inter-latin-500-normal-BL9OpVg8.woff            31.28 kB
+web/dist/assets/inter-latin-700-normal-BLAVimhd.woff            31.32 kB
+web/dist/assets/index-BqYuG6Fx.css                              25.69 kB │ gzip:  5.59 kB
+web/dist/assets/index-CODip2bC.js                               53.96 kB │ gzip: 17.79 kB
+
+✓ built in 325ms
+✔ staff browser registration, handoffs and search persist across isolated sessions (11427.432991ms)
+ℹ Chrome 156.0.8078.47 · 1440×1000 · five isolated staff profiles · zero page errors/external requests.
+✔ Chrome acceptance exercises navigation, form controls, safe slips and staff switching (13750.148461ms)
+ℹ Checking navigation.
+ℹ Checking search.
+ℹ Checking fields.
+ℹ Checking registration.
+ℹ Checking queue.
+ℹ Chrome print PDF contained only the chosen synthetic slip.
+ℹ Checking switching.
+ℹ Checking retry-conflict.
+ℹ Checking observer.
+ℹ All 12 route labels, OP feature tabs, field options, guarded handoffs, row slip print, same-tab account switch, second-tab invalidation and stale-cookie rejection exercised.
+▶ Slice 1 against a provisioned PostgreSQL cluster
+  ✔ health, readiness, repeatable migration and generated OpenAPI (37.464083ms)
+  ✔ issued staff cookie, denied anonymous or disallowed role and origin (147.252982ms)
+  ✔ scoped options, core masters, normalized shared mobile and bounded reads (57.243526ms)
+  ✔ validation and cross-department/inactive consultant rejections have no side effects (50.194239ms)
+  ✔ one atomic registration for 12 simultaneous retries; independent staff and facility scopes (155.284215ms)
+  ✔ independent registration commands can share a mobile without ID collisions (76.687873ms)
+  ✔ injected audit failure rolls back all writes and permits a later retry (31.596739ms)
+  ✔ database enforces facility link and runtime cannot change audit (19.986064ms)
+  ✔ live grants and sign-out revocation are enforced (14.725059ms)
+✔ Slice 1 against a provisioned PostgreSQL cluster (2940.607382ms)
+✔ Chrome checks appointment contention, retry, queue, slips and staff boundaries (10507.644961ms)
+✔ migration 003 preserves existing OP registrations and the Slice 1 mobile index (2165.42839ms)
+▶ Slice 2 scheduling constraints, transactions, and scoped queue actions
+  ✔ dated roster, leave, inactive consultant and role/team isolation (76.019649ms)
+  ✔ two staff race for one slot, direct DB constraint, same-key retry, and duplicate-day restriction (121.063247ms)
+  ✔ cancel is scoped and repeatable; committed history remains and frees the slot (84.743512ms)
+  ✔ closed after selection, future check-in, and rollback on an event write failure (109.420553ms)
+  ✔ concurrent independent receptionists return the same check-in chain (144.370983ms)
+  ✔ cancellation and check-in serialize against the same appointment (55.760676ms)
+  ✔ queue revisions, ordering, permissions and explicit Done (170.205544ms)
+✔ Slice 2 scheduling constraints, transactions, and scoped queue actions (2786.059138ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 47182.621601

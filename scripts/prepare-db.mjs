@@ -49,6 +49,7 @@ export async function seed(client, passwords) {
   await client.query('BEGIN');
   try {
     await client.query(await readFile(new URL('../db/seed.sql', import.meta.url), 'utf8'));
+    await client.query(await readFile(new URL('../db/scheduling-fixtures.sql', import.meta.url), 'utf8'));
     for (const [i, [alias, site, id, name, designation, role]] of staffFixtures.entries()) {
       await client.query('INSERT INTO his.employees(facility_id,id,display_name,designation) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING', [site,id,name,designation]);
       await client.query('INSERT INTO his.employee_roles(facility_id,employee_id,role_id) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [site,id,role]);

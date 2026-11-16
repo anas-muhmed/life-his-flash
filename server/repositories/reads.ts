@@ -65,10 +65,10 @@ export class ReadRepository {
 
   async queue(facilityId: string, consultant: string | null) {
     const rows = await this.db.query<{
-      id: string; code: string; issuedAt: Date; status: string; visitMode: string; patientName: string;
+      id: string; code: string; issuedAt: Date; status: string; revision: number; visitMode: string; patientName: string;
       uhid: string; consultantId: string; consultantName: string; serviceDay: string; room: string | null; departmentName: string;
     }>(`
-      SELECT t.id, t.code, t.issued_at AS "issuedAt", t.status, v.visit_mode AS "visitMode",
+      SELECT t.id, t.code, t.issued_at AS "issuedAt", t.status, t.revision, v.visit_mode AS "visitMode",
              p.display_name AS "patientName", p.uhid, e.consultant_id AS "consultantId",
              doctor.display_name AS "consultantName", t.service_day::text AS "serviceDay",
              doctor.room, dept.name AS "departmentName"
@@ -81,7 +81,9 @@ export class ReadRepository {
       JOIN his.departments dept ON (dept.facility_id, dept.id) = (e.facility_id, e.department_id)
       WHERE t.facility_id = $1 AND t.service_day = (now() AT TIME ZONE f.time_zone)::date
         AND ($2::text IS NULL OR e.consultant_id = $2)
-      ORDER BY t.issued_at DESC, t.id DESC LIMIT 51
+      ORDER BY CASE WHEN $2::text IS NOT NULL THEN CASE t.status WHEN 'Called' THEN 0 WHEN 'Waiting' THEN 1 ELSE 2 END ELSE 0 END,
+        CASE WHEN $2::text IS NOT NULL AND t.status='Waiting' THEN t.queue_position END,
+        t.issued_at DESC, t.id DESC LIMIT 51
     `, [facilityId, consultant]);
     return { items: rows.slice(0, 50), hasMore: rows.length > 50 };
   }

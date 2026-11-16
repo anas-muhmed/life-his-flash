@@ -1,0 +1,13 @@
+{
+  "method": "Isolated Chrome context, seeded fixture, direct calls to named ACT functions with staged form state. Not an E2E test.",
+  "chrome": "156.0.8078.47",
+  "result": {
+    "staleAppointmentSelectionAllowsTwoAtSameTime": true,
+    "billHoldDoesNotChangeDb": true,
+    "refundCancelsBothMatchingQueuedLabOrders": true,
+    "partialDispenseLeavesPendingFilter": true,
+    "replayedReceiptAddsStockTwice": true,
+    "dischargeHandlerRemovesAdmission": true
+  },
+  "errors": []
+}

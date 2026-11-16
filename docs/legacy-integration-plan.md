@@ -19,3 +19,7 @@
 ## Slice 1 checkpoint
 
 [OBSERVED] The migration implements private provisional his names. The CSV identifies the actual Slice 1 PKs without implying legacy compatibility. Runtime SQL identifiers are confined to repository/query and migration code. Future changes require a column/type/status/constraint and performance comparison under the same contract. No older HIS metadata or live access was provided.
+
+## Slice 2 checkpoint
+
+Doctor roster/date, appointment claim, OP queue and their transition histories are physical PostgreSQL tables with provisional names. The scheduling, registration, read and queue repositories own SQL. The service contracts depend on scoped logical IDs and statuses. For a legacy adapter, first map the identity of a slot (facility, doctor, service date, local time), appointment status values and which legacy writer owns a claim. Preserve the immutable appointment-to-encounter linkage, legacy token code and queue order separately. Replay and competing writes must be verified across both systems before enabling a shared writer. External names and compatibility remain PENDING. [Updated mapping](legacy-schema-mapping.csv)

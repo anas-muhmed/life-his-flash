@@ -15,6 +15,8 @@ import type { SearchKind } from './repositories/reads.js';
 import { AuthService } from './services/auth.js';
 import { mobileNumber, RegistrationService } from './services/registration.js';
 import * as schema from './contracts.js';
+import { SchedulingService } from './services/scheduling.js';
+import { QueueService } from './services/queue.js';
 
 const SESSION = 'lifehis_staff';
 const service = '/api/v1';
@@ -45,6 +47,8 @@ export async function makeApp(options: AppOptions) {
     auth.requireStaff(request.cookies[SESSION], permission, request.headers['x-his-staff-context']);
   const reads = new ReadRepository(db);
   const registrations = new RegistrationService(db);
+  const scheduling = new SchedulingService(db);
+  const queue = new QueueService(db);
   const app = fastify({
     logger: options.logger ?? true,
     logController: new LogController({ disableRequestLogging: true }),
@@ -183,6 +187,26 @@ export async function makeApp(options: AppOptions) {
     const { result, replayed } = await registrations.register(staff, request.body, key, request.id);
     return reply.code(replayed ? 200 : 201).header('idempotency-replayed', replayed ? 'true' : 'false').send(result);
   });
+
+  app.get<{Querystring:schema.ScheduleQuery}>(service+'/op/schedule',{
+    schema:{querystring:schema.scheduleQuery,response:{200:schema.scheduleResult}},
+  },async request=>scheduling.schedule(await scopedStaff(request,permissions.appointmentView),request.query.day));
+  app.post<{Body:schema.Booking}>(service+'/op/appointments',{
+    schema:{body:schema.booking,headers:schema.registrationKey,response:{200:schema.bookingResult,201:schema.bookingResult}},
+  },async (request,reply)=>{
+    const result=await scheduling.book(await scopedStaff(request,permissions.appointmentBook),request.body,
+      request.headers['idempotency-key'] as string,request.id);
+    return reply.code(result.replayed?200:201).send(result);
+  });
+  app.post<{Params:schema.PatientId}>(service+'/op/appointments/:id/cancel',{
+    schema:{params:schema.patientId,response:{200:schema.appointment}},
+  },async request=>scheduling.cancel(await scopedStaff(request,permissions.appointmentCancel),request.params.id,request.id));
+  app.post<{Params:schema.PatientId}>(service+'/op/appointments/:id/check-in',{
+    schema:{params:schema.patientId,response:{200:schema.checkInResult}},
+  },async request=>scheduling.checkIn(await scopedStaff(request,permissions.appointmentCheckIn),request.params.id,request.id));
+  app.post<{Body:schema.QueueCommand}>(service+'/op/queue/actions',{
+    schema:{body:schema.queueCommand,response:{200:schema.queueCommandResult}},
+  },async request=>queue.change(await scopedStaff(request,permissions.queueManage),request.body,request.id));
 
   if (options.staticPath) await app.register(staticFiles, { root: options.staticPath });
   return app;
