@@ -1,0 +1,3668 @@
+{
+  "timestamp": "2026-11-16T10:37:31.626Z",
+  "environment": {
+    "node": "v24.22.1",
+    "npm": "11.19.1",
+    "postgres": "PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit",
+    "platform": "linux",
+    "kernel": "7.0.0-43-generic",
+    "cpu": "Intel(R) Core(TM) i5-6300U CPU @ 2.40GHz",
+    "availableParallelism": 4,
+    "memoryBytes": 8196526080,
+    "settings": [
+      {
+        "name": "jit",
+        "setting": "on",
+        "unit": null
+      },
+      {
+        "name": "max_connections",
+        "setting": "40",
+        "unit": null
+      },
+      {
+        "name": "shared_buffers",
+        "setting": "16384",
+        "unit": "8kB"
+      },
+      {
+        "name": "synchronous_commit",
+        "setting": "on",
+        "unit": null
+      }
+    ],
+    "transport": "HTTP/1.1 loopback to Fastify, PostgreSQL TCP loopback, fixture staff cookies, no Chrome"
+  },
+  "dataset": {
+    "today": "2026-11-16",
+    "populatedPatients": 24,
+    "finalRows": {
+      "patients": 27,
+      "consultant_days": 56,
+      "slots": 224,
+      "appointments": 15,
+      "appointment_events": 30,
+      "encounters": 12,
+      "visits": 12,
+      "tokens": 12,
+      "queue_events": 24
+    },
+    "appointmentIndexes": [
+      {
+        "indexname": "appointments_active_consultant_patient_day",
+        "indexdef": "CREATE UNIQUE INDEX appointments_active_consultant_patient_day ON his.appointments USING btree (facility_id, consultant_id, service_day, patient_id) WHERE (status <> 'Cancelled'::text)",
+        "bytes": 16384
+      },
+      {
+        "indexname": "appointments_active_slot",
+        "indexdef": "CREATE UNIQUE INDEX appointments_active_slot ON his.appointments USING btree (facility_id, slot_id) WHERE (status <> 'Cancelled'::text)",
+        "bytes": 16384
+      },
+      {
+        "indexname": "appointments_facility_day",
+        "indexdef": "CREATE INDEX appointments_facility_day ON his.appointments USING btree (facility_id, service_day)",
+        "bytes": 16384
+      },
+      {
+        "indexname": "appointments_facility_id_booked_by_booking_key_key",
+        "indexdef": "CREATE UNIQUE INDEX appointments_facility_id_booked_by_booking_key_key ON his.appointments USING btree (facility_id, booked_by, booking_key)",
+        "bytes": 16384
+      },
+      {
+        "indexname": "appointments_facility_id_id_key",
+        "indexdef": "CREATE UNIQUE INDEX appointments_facility_id_id_key ON his.appointments USING btree (facility_id, id)",
+        "bytes": 16384
+      },
+      {
+        "indexname": "appointments_facility_id_id_patient_id_consultant_id_servic_key",
+        "indexdef": "CREATE UNIQUE INDEX appointments_facility_id_id_patient_id_consultant_id_servic_key ON his.appointments USING btree (facility_id, id, patient_id, consultant_id, service_day)",
+        "bytes": 16384
+      },
+      {
+        "indexname": "appointments_pkey",
+        "indexdef": "CREATE UNIQUE INDEX appointments_pkey ON his.appointments USING btree (id)",
+        "bytes": 16384
+      }
+    ]
+  },
+  "method": {
+    "warmup": 12,
+    "readRounds": 3,
+    "readsPerWorkerPerRound": 24,
+    "clock": "fetch through decoded JSON; 1 or 2 independently signed-in workers",
+    "timedWrites": "12 rounds in separate groups by slot: two different booking actors/patients, two check-in actors; 3 cancellations; 12 Call next and 12 Done",
+    "percentiles": "nearest rank; driver sum includes round trips, transaction SQL and possibly overlaps for parallel queries; not server-side SQL time",
+    "rates": "expected HTTP 409 is a business result. Group envelope for writes includes time spent on interleaved operations. Only read rates are sustained over a single endpoint."
+  },
+  "processUsage": {
+    "workloadClientCpuMicros": {
+      "user": 1437550,
+      "system": 144942
+    },
+    "workloadProcessPeakRssKiB": 198524,
+    "scope": "Shared Fastify and HTTP generator Node process. PostgreSQL process excluded."
+  },
+  "reads": {
+    "1": [
+      {
+        "count": 24,
+        "statuses": {
+          "200": 24
+        },
+        "unexpected": 0,
+        "errorRate": 0,
+        "elapsedGroupMs": 127.326,
+        "requestsPerSecond": 188.493,
+        "httpMs": {
+          "p50": 5.034,
+          "p95": 6.158,
+          "p99": 9.179
+        },
+        "dbDriverMs": {
+          "p50": 5.047,
+          "p95": 6.044,
+          "p99": 8.889
+        },
+        "poolAcquireMs": {
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "responseBytes": [
+          6095
+        ],
+        "queryCounts": [
+          4
+        ],
+        "samples": [
+          {
+            "status": 200,
+            "elapsedMs": 6.157780999999886,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.397,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 4.915548999999828,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 4.827,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.156124000000091,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.356,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.160276000000067,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.047,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.2648040000003675,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.333,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 4.889216999999917,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 4.884,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.119174000000385,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.08,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 4.939867000000049,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 4.852,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.189133000000311,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.159,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.662406999999803,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.556,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.03434100000004,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 4.986,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 4.705825000000004,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 4.674,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.313294000000042,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 4.99,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 4.775973999999678,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 4.72,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 4.956155000000308,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.003,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 4.9324320000000625,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.05,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.534516999999596,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.964,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 9.179029999999784,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 8.889,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 4.787730999999894,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 4.88,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 4.920976999999766,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.073,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 4.622075000000223,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 4.826,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 4.676709000000301,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 4.891,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.236492999999882,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.044,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.376514999999927,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.903,
+            "poolAcquireMs": 0
+          }
+        ]
+      },
+      {
+        "count": 24,
+        "statuses": {
+          "200": 24
+        },
+        "unexpected": 0,
+        "errorRate": 0,
+        "elapsedGroupMs": 124.281,
+        "requestsPerSecond": 193.11,
+        "httpMs": {
+          "p50": 5.275,
+          "p95": 5.685,
+          "p99": 5.9
+        },
+        "dbDriverMs": {
+          "p50": 5.134,
+          "p95": 6.081,
+          "p99": 6.761
+        },
+        "poolAcquireMs": {
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "responseBytes": [
+          6095
+        ],
+        "queryCounts": [
+          4
+        ],
+        "samples": [
+          {
+            "status": 200,
+            "elapsedMs": 5.336205000000064,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.766,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.516971999999896,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.081,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.274971999999707,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.134,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 4.957355000000007,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 4.876,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 4.633765999999923,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 4.808,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.300683999999819,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.281,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.899649999999838,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.761,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.340556000000106,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.838,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.380726999999752,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.74,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.295851000000312,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.384,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.6853329999999005,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.8,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.598132000000078,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.832,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 4.886133999999856,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.053,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 4.59756600000037,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 4.89,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 4.603783000000021,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 4.936,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 4.628752000000077,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 4.719,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.051415000000361,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.166,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.144090999999662,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.036,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.348070999999891,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.06,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.347974000000249,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.094,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 4.566779000000224,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 4.782,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.5791049999997995,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.009,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.02280699999983,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.315,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 4.513115999999627,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 4.619,
+            "poolAcquireMs": 0
+          }
+        ]
+      },
+      {
+        "count": 24,
+        "statuses": {
+          "200": 24
+        },
+        "unexpected": 0,
+        "errorRate": 0,
+        "elapsedGroupMs": 127.871,
+        "requestsPerSecond": 187.689,
+        "httpMs": {
+          "p50": 5.061,
+          "p95": 6.612,
+          "p99": 7.622
+        },
+        "dbDriverMs": {
+          "p50": 5.108,
+          "p95": 7.023,
+          "p99": 7.354
+        },
+        "poolAcquireMs": {
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "responseBytes": [
+          6095
+        ],
+        "queryCounts": [
+          4
+        ],
+        "samples": [
+          {
+            "status": 200,
+            "elapsedMs": 4.598260000000209,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 4.841,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 4.848741999999675,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.044,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.573512999999821,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.748,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 4.985838999999942,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.076,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 4.280139999999847,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 4.402,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.65476499999977,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.388,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.556444000000283,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 7.023,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.611969000000045,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 7.354,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 4.7839279999998325,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 4.773,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.41517500000009,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.008,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.061036999999942,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 4.928,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 4.491574999999557,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 4.503,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.042738999999983,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.264,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 4.944977999999992,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 4.986,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.457542000000103,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.896,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.45167900000024,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.087,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.053535999999895,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.554,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.1797670000000835,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.698,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.846309999999903,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.22,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 4.9122919999999795,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 4.912,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 7.621677999999974,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 4.851,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 4.427548999999999,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 4.477,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.243935999999849,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.261,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.205015000000003,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.108,
+            "poolAcquireMs": 0
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "count": 48,
+        "statuses": {
+          "200": 48
+        },
+        "unexpected": 0,
+        "errorRate": 0,
+        "elapsedGroupMs": 181.012,
+        "requestsPerSecond": 265.176,
+        "httpMs": {
+          "p50": 6.395,
+          "p95": 10.82,
+          "p99": 24.001
+        },
+        "dbDriverMs": {
+          "p50": 6.543,
+          "p95": 10.599,
+          "p99": 23.493
+        },
+        "poolAcquireMs": {
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "responseBytes": [
+          6095
+        ],
+        "queryCounts": [
+          4
+        ],
+        "samples": [
+          {
+            "status": 200,
+            "elapsedMs": 23.640607999999702,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 23.493,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 9.359110999999757,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 9.188,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.722791000000143,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 7.285,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.6524279999998726,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.17,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.428186000000096,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.974,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.479363999999805,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.498,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.340611999999965,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.557,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.394528000000264,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.401,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 8.574531000000206,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 8.355,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 8.12353499999972,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 7.95,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.205527000000075,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.945,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.253728000000137,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.311,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.765476999999919,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.64,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.330588000000262,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.495,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.045195999999578,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.353,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 7.173443000000134,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 7.12,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.898232999999891,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.379,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.3103980000000774,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.356,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.20158500000025,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.441,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.2611729999998715,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.489,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 7.935132999999951,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 7.556,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.518669999999929,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.543,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.850753000000168,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.224,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.577479999999923,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.403,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 24.000891000000138,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 23.468,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 10.819950000000063,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 10.599,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 7.2918399999998655,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 7.042,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.85890100000006,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.186,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.2736220000001595,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.994,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.257607999999891,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.2,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.139149000000089,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.727,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.13316500000019,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.899,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 8.684334000000035,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 8.504,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 7.663046000000122,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 8.151,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.401503000000048,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 7.466,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.434097999999722,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.799,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.28530499999988,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.704,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.2343879999998535,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.334,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.577422999999726,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.445,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 7.917318999999679,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 8.268,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.2685419999997976,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.272,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.8981119999998555,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.959,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.075730999999905,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.183,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 7.208009999999831,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 7.694,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 7.080434000000423,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.893,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.388201000000208,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.635,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.06665299999986,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.98,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.046542999999929,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.372,
+            "poolAcquireMs": 0
+          }
+        ]
+      },
+      {
+        "count": 48,
+        "statuses": {
+          "200": 48
+        },
+        "unexpected": 0,
+        "errorRate": 0,
+        "elapsedGroupMs": 161.598,
+        "requestsPerSecond": 297.034,
+        "httpMs": {
+          "p50": 6.371,
+          "p95": 8.559,
+          "p99": 9.571
+        },
+        "dbDriverMs": {
+          "p50": 6.615,
+          "p95": 9.66,
+          "p99": 10.408
+        },
+        "poolAcquireMs": {
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "responseBytes": [
+          6095
+        ],
+        "queryCounts": [
+          4
+        ],
+        "samples": [
+          {
+            "status": 200,
+            "elapsedMs": 5.53368300000011,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.794,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 8.48372500000005,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.849,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.971948999999768,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.103,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 9.340244999999868,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 9.808,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.943703999999798,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.813,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.832112000000052,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.82,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.860888000000159,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 7.491,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.260029999999915,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.32,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.385313999999653,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.106,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.379503999999997,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.51,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.391740999999911,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 7.048,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.646008000000165,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.734,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.111041999999998,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.424,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.867742999999791,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.578,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.737996999999723,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 7.993,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.317090999999891,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.176,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.093918999999914,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.675,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.245887000000039,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.707,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.375197000000298,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.599,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.595050999999785,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.388,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 7.008456999999908,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.721,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 8.558704000000034,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 8.478,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 7.549749000000247,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 7.287,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.879342000000179,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.051,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 9.57085300000017,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 9.66,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.906964000000244,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.615,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.924333000000388,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.675,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 8.227638999999726,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 10.408,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.20125599999983,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.548,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.822654000000057,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.23,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.462518000000273,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.956,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.626794000000245,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.401,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.835032999999839,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.243,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.643822999999884,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.126,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 7.089586999999938,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 7.305,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.233377999999902,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.631,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.1223620000000665,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.761,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.213742000000366,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.292,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.370574000000033,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.635,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.935743000000002,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.906,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 7.498262000000068,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 8.211,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.590744000000086,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.605,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 7.177784999999858,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 7.152,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.193571999999676,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.406,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 7.873623999999836,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 8.023,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 7.753896000000168,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 7.749,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 7.027005999999801,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 8.068,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.312506000000212,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.762,
+            "poolAcquireMs": 0
+          }
+        ]
+      },
+      {
+        "count": 48,
+        "statuses": {
+          "200": 48
+        },
+        "unexpected": 0,
+        "errorRate": 0,
+        "elapsedGroupMs": 165.335,
+        "requestsPerSecond": 290.319,
+        "httpMs": {
+          "p50": 6.441,
+          "p95": 9.038,
+          "p99": 11.464
+        },
+        "dbDriverMs": {
+          "p50": 6.778,
+          "p95": 10.171,
+          "p99": 11.492
+        },
+        "poolAcquireMs": {
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "responseBytes": [
+          6095
+        ],
+        "queryCounts": [
+          4
+        ],
+        "samples": [
+          {
+            "status": 200,
+            "elapsedMs": 5.885983000000124,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.831,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.059064000000035,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.858,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.403362999999899,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.374,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 8.057212000000163,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 10.171,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 7.742061999999805,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 8.931,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 7.018928999999844,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.833,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 7.02648599999975,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.828,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 8.666437999999744,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 9.022,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.651407999999719,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.715,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.0653040000001965,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.13,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.541728000000148,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.652,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 10.560989999999947,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 11.126,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.598881000000347,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.135,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.268362000000252,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.694,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 7.310558000000128,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 8.228,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.720083000000159,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.781,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.955258999999842,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.202,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.2614300000000185,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 7.614,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.83355900000015,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.681,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.793394000000262,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 7.534,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.951911999999993,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.866,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.812145999999757,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.113,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.984696999999869,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.872,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.272945000000163,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.918,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 7.21506700000009,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 7.053,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.114010000000235,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.778,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.441055999999662,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.93,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 8.201041999999688,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 9.102,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.824043999999958,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.79,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 9.038086999999905,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 8.812,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 7.228614000000107,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 7.608,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 8.180309999999736,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 8.998,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 7.158990000000358,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 7.555,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.96242600000005,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.65,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 11.463576000000103,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 11.492,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.784403000000111,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.035,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.366009000000304,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.292,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 7.966878000000179,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 9.253,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.614389000000301,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.161,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.458077999999659,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.393,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.182221000000027,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.482,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.905318999999963,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.203,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 6.626350999999886,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.349,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.905706999999893,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.995,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.9992919999999685,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.856,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.9249949999998535,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.113,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.742318000000068,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 6.188,
+            "poolAcquireMs": 0
+          },
+          {
+            "status": 200,
+            "elapsedMs": 5.022638999999799,
+            "responseBytes": 6095,
+            "queries": 4,
+            "dbDriverMs": 5.264,
+            "poolAcquireMs": 0
+          }
+        ]
+      }
+    ]
+  },
+  "writes": {
+    "bookingWon": {
+      "count": 12,
+      "statuses": {
+        "201": 12
+      },
+      "unexpected": 0,
+      "errorRate": 0,
+      "elapsedGroupMs": 378.99,
+      "requestsPerSecond": 31.663,
+      "httpMs": {
+        "p50": 11.187,
+        "p95": 28.373,
+        "p99": 28.373
+      },
+      "dbDriverMs": {
+        "p50": 8.328,
+        "p95": 20.807,
+        "p99": 20.807
+      },
+      "poolAcquireMs": {
+        "p50": 0.043,
+        "p95": 0.073,
+        "p99": 0.073
+      },
+      "responseBytes": [
+        342,
+        343,
+        344,
+        345
+      ],
+      "queryCounts": [
+        10
+      ],
+      "samples": [
+        {
+          "status": 201,
+          "elapsedMs": 28.37321299999985,
+          "responseBytes": 342,
+          "queries": 10,
+          "dbDriverMs": 20.807,
+          "poolAcquireMs": 0.073
+        },
+        {
+          "status": 201,
+          "elapsedMs": 14.460225999999693,
+          "responseBytes": 342,
+          "queries": 10,
+          "dbDriverMs": 11.313,
+          "poolAcquireMs": 0.057
+        },
+        {
+          "status": 201,
+          "elapsedMs": 12.952902999999878,
+          "responseBytes": 342,
+          "queries": 10,
+          "dbDriverMs": 9.514,
+          "poolAcquireMs": 0.046
+        },
+        {
+          "status": 201,
+          "elapsedMs": 14.820572999999968,
+          "responseBytes": 342,
+          "queries": 10,
+          "dbDriverMs": 11.507,
+          "poolAcquireMs": 0.045
+        },
+        {
+          "status": 201,
+          "elapsedMs": 10.561991999999918,
+          "responseBytes": 343,
+          "queries": 10,
+          "dbDriverMs": 7.9,
+          "poolAcquireMs": 0.044
+        },
+        {
+          "status": 201,
+          "elapsedMs": 10.81975999999986,
+          "responseBytes": 345,
+          "queries": 10,
+          "dbDriverMs": 8.103,
+          "poolAcquireMs": 0.041
+        },
+        {
+          "status": 201,
+          "elapsedMs": 11.04060199999958,
+          "responseBytes": 345,
+          "queries": 10,
+          "dbDriverMs": 8.328,
+          "poolAcquireMs": 0.042
+        },
+        {
+          "status": 201,
+          "elapsedMs": 10.17036700000017,
+          "responseBytes": 345,
+          "queries": 10,
+          "dbDriverMs": 7.612,
+          "poolAcquireMs": 0.055
+        },
+        {
+          "status": 201,
+          "elapsedMs": 11.18654000000015,
+          "responseBytes": 344,
+          "queries": 10,
+          "dbDriverMs": 7.983,
+          "poolAcquireMs": 0.035
+        },
+        {
+          "status": 201,
+          "elapsedMs": 10.752537000000302,
+          "responseBytes": 344,
+          "queries": 10,
+          "dbDriverMs": 8.265,
+          "poolAcquireMs": 0.043
+        },
+        {
+          "status": 201,
+          "elapsedMs": 12.154478000000381,
+          "responseBytes": 344,
+          "queries": 10,
+          "dbDriverMs": 9.266,
+          "poolAcquireMs": 0.033
+        },
+        {
+          "status": 201,
+          "elapsedMs": 12.33594499999981,
+          "responseBytes": 344,
+          "queries": 10,
+          "dbDriverMs": 9.419,
+          "poolAcquireMs": 0.028
+        }
+      ]
+    },
+    "bookingOccupied": {
+      "count": 12,
+      "statuses": {
+        "409": 12
+      },
+      "unexpected": 0,
+      "errorRate": 0,
+      "elapsedGroupMs": 378.99,
+      "requestsPerSecond": 31.663,
+      "httpMs": {
+        "p50": 12.063,
+        "p95": 29.568,
+        "p99": 29.568
+      },
+      "dbDriverMs": {
+        "p50": 9.108,
+        "p95": 24.075,
+        "p99": 24.075
+      },
+      "poolAcquireMs": {
+        "p50": 0.029,
+        "p95": 0.044,
+        "p99": 0.044
+      },
+      "responseBytes": [
+        157
+      ],
+      "queryCounts": [
+        8
+      ],
+      "samples": [
+        {
+          "status": 409,
+          "elapsedMs": 29.56798400000025,
+          "responseBytes": 157,
+          "queries": 8,
+          "dbDriverMs": 24.075,
+          "poolAcquireMs": 0.044,
+          "code": "SLOT_TAKEN"
+        },
+        {
+          "status": 409,
+          "elapsedMs": 15.118262999999843,
+          "responseBytes": 157,
+          "queries": 8,
+          "dbDriverMs": 11.987,
+          "poolAcquireMs": 0.031,
+          "code": "SLOT_TAKEN"
+        },
+        {
+          "status": 409,
+          "elapsedMs": 13.532476999999744,
+          "responseBytes": 157,
+          "queries": 8,
+          "dbDriverMs": 10.53,
+          "poolAcquireMs": 0.025,
+          "code": "SLOT_TAKEN"
+        },
+        {
+          "status": 409,
+          "elapsedMs": 15.387783000000127,
+          "responseBytes": 157,
+          "queries": 8,
+          "dbDriverMs": 12.66,
+          "poolAcquireMs": 0.025,
+          "code": "SLOT_TAKEN"
+        },
+        {
+          "status": 409,
+          "elapsedMs": 11.227726999999959,
+          "responseBytes": 157,
+          "queries": 8,
+          "dbDriverMs": 8.545,
+          "poolAcquireMs": 0.021,
+          "code": "SLOT_TAKEN"
+        },
+        {
+          "status": 409,
+          "elapsedMs": 11.42519799999991,
+          "responseBytes": 157,
+          "queries": 8,
+          "dbDriverMs": 8.754,
+          "poolAcquireMs": 0.04,
+          "code": "SLOT_TAKEN"
+        },
+        {
+          "status": 409,
+          "elapsedMs": 11.68753199999992,
+          "responseBytes": 157,
+          "queries": 8,
+          "dbDriverMs": 9.106,
+          "poolAcquireMs": 0.03,
+          "code": "SLOT_TAKEN"
+        },
+        {
+          "status": 409,
+          "elapsedMs": 10.863995000000159,
+          "responseBytes": 157,
+          "queries": 8,
+          "dbDriverMs": 8.115,
+          "poolAcquireMs": 0.034,
+          "code": "SLOT_TAKEN"
+        },
+        {
+          "status": 409,
+          "elapsedMs": 12.063086999999996,
+          "responseBytes": 157,
+          "queries": 8,
+          "dbDriverMs": 9.108,
+          "poolAcquireMs": 0.029,
+          "code": "SLOT_TAKEN"
+        },
+        {
+          "status": 409,
+          "elapsedMs": 11.276487000000088,
+          "responseBytes": 157,
+          "queries": 8,
+          "dbDriverMs": 8.77,
+          "poolAcquireMs": 0.027,
+          "code": "SLOT_TAKEN"
+        },
+        {
+          "status": 409,
+          "elapsedMs": 13.007308000000194,
+          "responseBytes": 157,
+          "queries": 8,
+          "dbDriverMs": 9.989,
+          "poolAcquireMs": 0.03,
+          "code": "SLOT_TAKEN"
+        },
+        {
+          "status": 409,
+          "elapsedMs": 12.794667000000118,
+          "responseBytes": 157,
+          "queries": 8,
+          "dbDriverMs": 9.696,
+          "poolAcquireMs": 0.026,
+          "code": "SLOT_TAKEN"
+        }
+      ]
+    },
+    "checkInCreated": {
+      "count": 12,
+      "statuses": {
+        "200": 12
+      },
+      "unexpected": 0,
+      "errorRate": 0,
+      "elapsedGroupMs": 337.7,
+      "requestsPerSecond": 35.534,
+      "httpMs": {
+        "p50": 10.469,
+        "p95": 15.938,
+        "p99": 15.938
+      },
+      "dbDriverMs": {
+        "p50": 8.19,
+        "p95": 12.182,
+        "p99": 12.182
+      },
+      "poolAcquireMs": {
+        "p50": 0.03,
+        "p95": 0.089,
+        "p99": 0.089
+      },
+      "responseBytes": [
+        510,
+        511,
+        512,
+        513
+      ],
+      "queryCounts": [
+        10
+      ],
+      "samples": [
+        {
+          "status": 200,
+          "elapsedMs": 15.937969000000066,
+          "responseBytes": 510,
+          "queries": 10,
+          "dbDriverMs": 12.182,
+          "poolAcquireMs": 0.055
+        },
+        {
+          "status": 200,
+          "elapsedMs": 12.251182999999855,
+          "responseBytes": 510,
+          "queries": 10,
+          "dbDriverMs": 9.498,
+          "poolAcquireMs": 0.03
+        },
+        {
+          "status": 200,
+          "elapsedMs": 10.469001999999819,
+          "responseBytes": 510,
+          "queries": 10,
+          "dbDriverMs": 8.563,
+          "poolAcquireMs": 0.031
+        },
+        {
+          "status": 200,
+          "elapsedMs": 9.511825999999928,
+          "responseBytes": 510,
+          "queries": 10,
+          "dbDriverMs": 7.075,
+          "poolAcquireMs": 0.02
+        },
+        {
+          "status": 200,
+          "elapsedMs": 10.150090999999975,
+          "responseBytes": 511,
+          "queries": 10,
+          "dbDriverMs": 7.696,
+          "poolAcquireMs": 0.089
+        },
+        {
+          "status": 200,
+          "elapsedMs": 12.777291000000332,
+          "responseBytes": 513,
+          "queries": 10,
+          "dbDriverMs": 10.62,
+          "poolAcquireMs": 0.034
+        },
+        {
+          "status": 200,
+          "elapsedMs": 10.675465999999687,
+          "responseBytes": 513,
+          "queries": 10,
+          "dbDriverMs": 8.383,
+          "poolAcquireMs": 0.05
+        },
+        {
+          "status": 200,
+          "elapsedMs": 10.800649000000249,
+          "responseBytes": 513,
+          "queries": 10,
+          "dbDriverMs": 8.19,
+          "poolAcquireMs": 0.022
+        },
+        {
+          "status": 200,
+          "elapsedMs": 9.594168999999965,
+          "responseBytes": 512,
+          "queries": 10,
+          "dbDriverMs": 7.396,
+          "poolAcquireMs": 0.02
+        },
+        {
+          "status": 200,
+          "elapsedMs": 9.877612000000227,
+          "responseBytes": 513,
+          "queries": 10,
+          "dbDriverMs": 7.294,
+          "poolAcquireMs": 0.027
+        },
+        {
+          "status": 200,
+          "elapsedMs": 13.024006999999983,
+          "responseBytes": 513,
+          "queries": 10,
+          "dbDriverMs": 10.502,
+          "poolAcquireMs": 0.078
+        },
+        {
+          "status": 200,
+          "elapsedMs": 10.161673999999948,
+          "responseBytes": 513,
+          "queries": 10,
+          "dbDriverMs": 8.169,
+          "poolAcquireMs": 0.03
+        }
+      ]
+    },
+    "checkInReplayed": {
+      "count": 12,
+      "statuses": {
+        "200": 12
+      },
+      "unexpected": 0,
+      "errorRate": 0,
+      "elapsedGroupMs": 337.7,
+      "requestsPerSecond": 35.534,
+      "httpMs": {
+        "p50": 12.346,
+        "p95": 18.604,
+        "p99": 18.604
+      },
+      "dbDriverMs": {
+        "p50": 10.407,
+        "p95": 16.217,
+        "p99": 16.217
+      },
+      "poolAcquireMs": {
+        "p50": 0.033,
+        "p95": 0.086,
+        "p99": 0.086
+      },
+      "responseBytes": [
+        509,
+        510,
+        511,
+        512
+      ],
+      "queryCounts": [
+        5
+      ],
+      "samples": [
+        {
+          "status": 200,
+          "elapsedMs": 18.603810000000067,
+          "responseBytes": 509,
+          "queries": 5,
+          "dbDriverMs": 16.217,
+          "poolAcquireMs": 0.029
+        },
+        {
+          "status": 200,
+          "elapsedMs": 14.99561500000027,
+          "responseBytes": 509,
+          "queries": 5,
+          "dbDriverMs": 13.191,
+          "poolAcquireMs": 0.086
+        },
+        {
+          "status": 200,
+          "elapsedMs": 12.34582599999976,
+          "responseBytes": 509,
+          "queries": 5,
+          "dbDriverMs": 10.407,
+          "poolAcquireMs": 0.022
+        },
+        {
+          "status": 200,
+          "elapsedMs": 11.748287999999775,
+          "responseBytes": 509,
+          "queries": 5,
+          "dbDriverMs": 9.988,
+          "poolAcquireMs": 0.033
+        },
+        {
+          "status": 200,
+          "elapsedMs": 11.851760000000013,
+          "responseBytes": 510,
+          "queries": 5,
+          "dbDriverMs": 9.582,
+          "poolAcquireMs": 0.035
+        },
+        {
+          "status": 200,
+          "elapsedMs": 14.659309000000121,
+          "responseBytes": 512,
+          "queries": 5,
+          "dbDriverMs": 12.884,
+          "poolAcquireMs": 0.024
+        },
+        {
+          "status": 200,
+          "elapsedMs": 12.572562999999718,
+          "responseBytes": 512,
+          "queries": 5,
+          "dbDriverMs": 10.37,
+          "poolAcquireMs": 0.031
+        },
+        {
+          "status": 200,
+          "elapsedMs": 13.004914000000099,
+          "responseBytes": 512,
+          "queries": 5,
+          "dbDriverMs": 11.273,
+          "poolAcquireMs": 0.035
+        },
+        {
+          "status": 200,
+          "elapsedMs": 11.887513999999555,
+          "responseBytes": 511,
+          "queries": 5,
+          "dbDriverMs": 10.205,
+          "poolAcquireMs": 0.035
+        },
+        {
+          "status": 200,
+          "elapsedMs": 12.271126000000095,
+          "responseBytes": 512,
+          "queries": 5,
+          "dbDriverMs": 10.497,
+          "poolAcquireMs": 0.034
+        },
+        {
+          "status": 200,
+          "elapsedMs": 14.863126000000193,
+          "responseBytes": 512,
+          "queries": 5,
+          "dbDriverMs": 12.61,
+          "poolAcquireMs": 0.034
+        },
+        {
+          "status": 200,
+          "elapsedMs": 11.787417999999889,
+          "responseBytes": 512,
+          "queries": 5,
+          "dbDriverMs": 10.01,
+          "poolAcquireMs": 0.018
+        }
+      ]
+    },
+    "cancel": {
+      "count": 3,
+      "statuses": {
+        "200": 3
+      },
+      "unexpected": 0,
+      "errorRate": 0,
+      "elapsedGroupMs": 261.89,
+      "requestsPerSecond": 11.455,
+      "httpMs": {
+        "p50": 7.336,
+        "p95": 8.912,
+        "p99": 8.912
+      },
+      "dbDriverMs": {
+        "p50": 5.609,
+        "p95": 6.496,
+        "p99": 6.496
+      },
+      "poolAcquireMs": {
+        "p50": 0.032,
+        "p95": 0.036,
+        "p99": 0.036
+      },
+      "responseBytes": [
+        312,
+        313,
+        314
+      ],
+      "queryCounts": [
+        7
+      ],
+      "samples": [
+        {
+          "status": 200,
+          "elapsedMs": 8.91236600000002,
+          "responseBytes": 312,
+          "queries": 7,
+          "dbDriverMs": 6.496,
+          "poolAcquireMs": 0.036
+        },
+        {
+          "status": 200,
+          "elapsedMs": 6.023674000000028,
+          "responseBytes": 313,
+          "queries": 7,
+          "dbDriverMs": 4.575,
+          "poolAcquireMs": 0.026
+        },
+        {
+          "status": 200,
+          "elapsedMs": 7.33639600000015,
+          "responseBytes": 314,
+          "queries": 7,
+          "dbDriverMs": 5.609,
+          "poolAcquireMs": 0.032
+        }
+      ]
+    },
+    "queue": {
+      "count": 24,
+      "statuses": {
+        "200": 24
+      },
+      "unexpected": 0,
+      "errorRate": 0,
+      "elapsedGroupMs": 200.2,
+      "requestsPerSecond": 119.88,
+      "httpMs": {
+        "p50": 7.649,
+        "p95": 13.523,
+        "p99": 13.703
+      },
+      "dbDriverMs": {
+        "p50": 5.754,
+        "p95": 10.241,
+        "p99": 11.31
+      },
+      "poolAcquireMs": {
+        "p50": 0.027,
+        "p95": 0.042,
+        "p99": 0.06
+      },
+      "responseBytes": [
+        87,
+        88,
+        89,
+        90
+      ],
+      "queryCounts": [
+        8,
+        10
+      ],
+      "samples": [
+        {
+          "status": 200,
+          "elapsedMs": 13.703071999999793,
+          "responseBytes": 89,
+          "queries": 10,
+          "dbDriverMs": 9.931,
+          "poolAcquireMs": 0.042
+        },
+        {
+          "status": 200,
+          "elapsedMs": 6.497910000000047,
+          "responseBytes": 87,
+          "queries": 8,
+          "dbDriverMs": 4.663,
+          "poolAcquireMs": 0.025
+        },
+        {
+          "status": 200,
+          "elapsedMs": 7.469538999999713,
+          "responseBytes": 89,
+          "queries": 10,
+          "dbDriverMs": 5.754,
+          "poolAcquireMs": 0.031
+        },
+        {
+          "status": 200,
+          "elapsedMs": 6.2317840000000615,
+          "responseBytes": 87,
+          "queries": 8,
+          "dbDriverMs": 4.472,
+          "poolAcquireMs": 0.024
+        },
+        {
+          "status": 200,
+          "elapsedMs": 8.54901000000018,
+          "responseBytes": 89,
+          "queries": 10,
+          "dbDriverMs": 6.6,
+          "poolAcquireMs": 0.031
+        },
+        {
+          "status": 200,
+          "elapsedMs": 7.1280430000001616,
+          "responseBytes": 87,
+          "queries": 8,
+          "dbDriverMs": 5.524,
+          "poolAcquireMs": 0.024
+        },
+        {
+          "status": 200,
+          "elapsedMs": 9.155453999999736,
+          "responseBytes": 89,
+          "queries": 10,
+          "dbDriverMs": 7.431,
+          "poolAcquireMs": 0.026
+        },
+        {
+          "status": 200,
+          "elapsedMs": 5.796386999999868,
+          "responseBytes": 87,
+          "queries": 8,
+          "dbDriverMs": 4.246,
+          "poolAcquireMs": 0.024
+        },
+        {
+          "status": 200,
+          "elapsedMs": 7.649263000000246,
+          "responseBytes": 89,
+          "queries": 10,
+          "dbDriverMs": 5.728,
+          "poolAcquireMs": 0.038
+        },
+        {
+          "status": 200,
+          "elapsedMs": 6.402979999999843,
+          "responseBytes": 87,
+          "queries": 8,
+          "dbDriverMs": 4.578,
+          "poolAcquireMs": 0.028
+        },
+        {
+          "status": 200,
+          "elapsedMs": 8.37665700000025,
+          "responseBytes": 89,
+          "queries": 10,
+          "dbDriverMs": 6.654,
+          "poolAcquireMs": 0.027
+        },
+        {
+          "status": 200,
+          "elapsedMs": 6.357134000000315,
+          "responseBytes": 87,
+          "queries": 8,
+          "dbDriverMs": 4.664,
+          "poolAcquireMs": 0.024
+        },
+        {
+          "status": 200,
+          "elapsedMs": 8.779022000000168,
+          "responseBytes": 89,
+          "queries": 10,
+          "dbDriverMs": 6.881,
+          "poolAcquireMs": 0.025
+        },
+        {
+          "status": 200,
+          "elapsedMs": 6.8588700000000244,
+          "responseBytes": 87,
+          "queries": 8,
+          "dbDriverMs": 5.127,
+          "poolAcquireMs": 0.026
+        },
+        {
+          "status": 200,
+          "elapsedMs": 8.41156600000022,
+          "responseBytes": 89,
+          "queries": 10,
+          "dbDriverMs": 6.688,
+          "poolAcquireMs": 0.025
+        },
+        {
+          "status": 200,
+          "elapsedMs": 6.586545000000115,
+          "responseBytes": 87,
+          "queries": 8,
+          "dbDriverMs": 4.954,
+          "poolAcquireMs": 0.031
+        },
+        {
+          "status": 200,
+          "elapsedMs": 8.70493499999975,
+          "responseBytes": 89,
+          "queries": 10,
+          "dbDriverMs": 7.042,
+          "poolAcquireMs": 0.024
+        },
+        {
+          "status": 200,
+          "elapsedMs": 6.886918000000151,
+          "responseBytes": 87,
+          "queries": 8,
+          "dbDriverMs": 5.332,
+          "poolAcquireMs": 0.025
+        },
+        {
+          "status": 200,
+          "elapsedMs": 13.52281499999981,
+          "responseBytes": 90,
+          "queries": 10,
+          "dbDriverMs": 11.31,
+          "poolAcquireMs": 0.029
+        },
+        {
+          "status": 200,
+          "elapsedMs": 8.284452000000329,
+          "responseBytes": 88,
+          "queries": 8,
+          "dbDriverMs": 6.015,
+          "poolAcquireMs": 0.028
+        },
+        {
+          "status": 200,
+          "elapsedMs": 12.665915000000041,
+          "responseBytes": 90,
+          "queries": 10,
+          "dbDriverMs": 10.241,
+          "poolAcquireMs": 0.039
+        },
+        {
+          "status": 200,
+          "elapsedMs": 8.382415999999921,
+          "responseBytes": 88,
+          "queries": 8,
+          "dbDriverMs": 5.807,
+          "poolAcquireMs": 0.06
+        },
+        {
+          "status": 200,
+          "elapsedMs": 9.942347000000154,
+          "responseBytes": 90,
+          "queries": 10,
+          "dbDriverMs": 7.457,
+          "poolAcquireMs": 0.042
+        },
+        {
+          "status": 200,
+          "elapsedMs": 6.96060800000032,
+          "responseBytes": 88,
+          "queries": 8,
+          "dbDriverMs": 5.271,
+          "poolAcquireMs": 0.029
+        }
+      ]
+    }
+  },
+  "plans": {
+    "schedule": {
+      "sql": "\n      SELECT e.id,e.display_name AS name,e.department_id AS \"departmentId\",\n        CASE WHEN NOT(e.active AND d.active) THEN 'Inactive' ELSE coalesce(cd.availability,'Not scheduled') END AS availability,\n        CASE WHEN e.active AND d.active AND cd.availability='Open' THEN COALESCE((\n          SELECT jsonb_agg(jsonb_build_object('id',s.id,'time',to_char(s.service_day+s.slot_time,'HH24:MI'),\n            'booked',EXISTS(SELECT 1 FROM his.appointments a WHERE a.facility_id=$1 AND a.slot_id=s.id AND a.status<>'Cancelled'))\n            ORDER BY s.slot_time)\n          FROM his.schedule_slots s WHERE (s.facility_id,s.consultant_id,s.service_day)=(e.facility_id,e.id,$2::date)\n        ),'[]'::jsonb) ELSE '[]'::jsonb END AS slots\n      FROM his.employees e\n      JOIN his.departments d ON (d.facility_id,d.id)=(e.facility_id,e.department_id)\n      LEFT JOIN his.consultant_days cd ON (cd.facility_id,cd.consultant_id,cd.service_day)=(e.facility_id,e.id,$2::date)\n      WHERE e.facility_id=$1 AND e.is_consultant ORDER BY e.display_name,e.id\n    ",
+      "params": [
+        "MAIN",
+        "2026-11-16"
+      ],
+      "result": {
+        "Plan": {
+          "Node Type": "Sort",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 43.31,
+          "Total Cost": 43.32,
+          "Plan Rows": 4,
+          "Plan Width": 90,
+          "Actual Startup Time": 0.574,
+          "Actual Total Time": 0.576,
+          "Actual Rows": 4,
+          "Actual Loops": 1,
+          "Disabled": false,
+          "Sort Key": [
+            "e.display_name",
+            "e.id"
+          ],
+          "Sort Method": "quicksort",
+          "Sort Space Used": 26,
+          "Sort Space Type": "Memory",
+          "Shared Hit Blocks": 10,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "Plans": [
+            {
+              "Node Type": "Hash Join",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Join Type": "Inner",
+              "Startup Cost": 2.26,
+              "Total Cost": 43.27,
+              "Plan Rows": 4,
+              "Plan Width": 90,
+              "Actual Startup Time": 0.429,
+              "Actual Total Time": 0.57,
+              "Actual Rows": 4,
+              "Actual Loops": 1,
+              "Disabled": false,
+              "Inner Unique": true,
+              "Hash Cond": "(e.department_id = d.id)",
+              "Shared Hit Blocks": 10,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Plans": [
+                {
+                  "Node Type": "Hash Join",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Join Type": "Right",
+                  "Startup Cost": 1.18,
+                  "Total Cost": 3.02,
+                  "Plan Rows": 4,
+                  "Plan Width": 37,
+                  "Actual Startup Time": 0.047,
+                  "Actual Total Time": 0.057,
+                  "Actual Rows": 4,
+                  "Actual Loops": 1,
+                  "Disabled": false,
+                  "Inner Unique": true,
+                  "Hash Cond": "(cd.consultant_id = e.id)",
+                  "Shared Hit Blocks": 2,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Plans": [
+                    {
+                      "Node Type": "Seq Scan",
+                      "Parent Relationship": "Outer",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Relation Name": "consultant_days",
+                      "Alias": "cd",
+                      "Startup Cost": 0,
+                      "Total Cost": 1.84,
+                      "Plan Rows": 3,
+                      "Plan Width": 15,
+                      "Actual Startup Time": 0.005,
+                      "Actual Total Time": 0.01,
+                      "Actual Rows": 3,
+                      "Actual Loops": 1,
+                      "Disabled": false,
+                      "Filter": "((service_day = '2026-11-16'::date) AND (facility_id = 'MAIN'::text))",
+                      "Rows Removed by Filter": 53,
+                      "Shared Hit Blocks": 1,
+                      "Shared Read Blocks": 0,
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Dirtied Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0
+                    },
+                    {
+                      "Node Type": "Hash",
+                      "Parent Relationship": "Inner",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Startup Cost": 1.12,
+                      "Total Cost": 1.12,
+                      "Plan Rows": 4,
+                      "Plan Width": 32,
+                      "Actual Startup Time": 0.021,
+                      "Actual Total Time": 0.021,
+                      "Actual Rows": 4,
+                      "Actual Loops": 1,
+                      "Disabled": false,
+                      "Hash Buckets": 1024,
+                      "Original Hash Buckets": 1024,
+                      "Hash Batches": 1,
+                      "Original Hash Batches": 1,
+                      "Peak Memory Usage": 9,
+                      "Shared Hit Blocks": 1,
+                      "Shared Read Blocks": 0,
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Dirtied Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0,
+                      "Plans": [
+                        {
+                          "Node Type": "Seq Scan",
+                          "Parent Relationship": "Outer",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "Relation Name": "employees",
+                          "Alias": "e",
+                          "Startup Cost": 0,
+                          "Total Cost": 1.12,
+                          "Plan Rows": 4,
+                          "Plan Width": 32,
+                          "Actual Startup Time": 0.005,
+                          "Actual Total Time": 0.007,
+                          "Actual Rows": 4,
+                          "Actual Loops": 1,
+                          "Disabled": false,
+                          "Filter": "(is_consultant AND (facility_id = 'MAIN'::text))",
+                          "Rows Removed by Filter": 6,
+                          "Shared Hit Blocks": 1,
+                          "Shared Read Blocks": 0,
+                          "Shared Dirtied Blocks": 0,
+                          "Shared Written Blocks": 0,
+                          "Local Hit Blocks": 0,
+                          "Local Read Blocks": 0,
+                          "Local Dirtied Blocks": 0,
+                          "Local Written Blocks": 0,
+                          "Temp Read Blocks": 0,
+                          "Temp Written Blocks": 0
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "Node Type": "Hash",
+                  "Parent Relationship": "Inner",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Startup Cost": 1.05,
+                  "Total Cost": 1.05,
+                  "Plan Rows": 3,
+                  "Plan Width": 10,
+                  "Actual Startup Time": 0.016,
+                  "Actual Total Time": 0.016,
+                  "Actual Rows": 3,
+                  "Actual Loops": 1,
+                  "Disabled": false,
+                  "Hash Buckets": 1024,
+                  "Original Hash Buckets": 1024,
+                  "Hash Batches": 1,
+                  "Original Hash Batches": 1,
+                  "Peak Memory Usage": 9,
+                  "Shared Hit Blocks": 1,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Plans": [
+                    {
+                      "Node Type": "Seq Scan",
+                      "Parent Relationship": "Outer",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Relation Name": "departments",
+                      "Alias": "d",
+                      "Startup Cost": 0,
+                      "Total Cost": 1.05,
+                      "Plan Rows": 3,
+                      "Plan Width": 10,
+                      "Actual Startup Time": 0.009,
+                      "Actual Total Time": 0.011,
+                      "Actual Rows": 3,
+                      "Actual Loops": 1,
+                      "Disabled": false,
+                      "Filter": "(facility_id = 'MAIN'::text)",
+                      "Rows Removed by Filter": 1,
+                      "Shared Hit Blocks": 1,
+                      "Shared Read Blocks": 0,
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Dirtied Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0
+                    }
+                  ]
+                },
+                {
+                  "Node Type": "Aggregate",
+                  "Strategy": "Plain",
+                  "Partial Mode": "Simple",
+                  "Parent Relationship": "SubPlan",
+                  "Subplan Name": "SubPlan 3",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Startup Cost": 9.77,
+                  "Total Cost": 9.78,
+                  "Plan Rows": 1,
+                  "Plan Width": 32,
+                  "Actual Startup Time": 0.154,
+                  "Actual Total Time": 0.154,
+                  "Actual Rows": 1,
+                  "Actual Loops": 3,
+                  "Disabled": false,
+                  "Shared Hit Blocks": 7,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Plans": [
+                    {
+                      "Node Type": "Sort",
+                      "Parent Relationship": "Outer",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Startup Cost": 5.94,
+                      "Total Cost": 5.95,
+                      "Plan Rows": 3,
+                      "Plan Width": 28,
+                      "Actual Startup Time": 0.048,
+                      "Actual Total Time": 0.048,
+                      "Actual Rows": 4,
+                      "Actual Loops": 3,
+                      "Disabled": false,
+                      "Sort Key": [
+                        "s.slot_time"
+                      ],
+                      "Sort Method": "quicksort",
+                      "Sort Space Used": 25,
+                      "Sort Space Type": "Memory",
+                      "Shared Hit Blocks": 6,
+                      "Shared Read Blocks": 0,
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Dirtied Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0,
+                      "Plans": [
+                        {
+                          "Node Type": "Seq Scan",
+                          "Parent Relationship": "Outer",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "Relation Name": "schedule_slots",
+                          "Alias": "s",
+                          "Startup Cost": 0,
+                          "Total Cost": 5.92,
+                          "Plan Rows": 3,
+                          "Plan Width": 28,
+                          "Actual Startup Time": 0.005,
+                          "Actual Total Time": 0.039,
+                          "Actual Rows": 4,
+                          "Actual Loops": 3,
+                          "Disabled": false,
+                          "Filter": "((facility_id = e.facility_id) AND (consultant_id = e.id) AND (service_day = '2026-11-16'::date))",
+                          "Rows Removed by Filter": 220,
+                          "Shared Hit Blocks": 6,
+                          "Shared Read Blocks": 0,
+                          "Shared Dirtied Blocks": 0,
+                          "Shared Written Blocks": 0,
+                          "Local Hit Blocks": 0,
+                          "Local Read Blocks": 0,
+                          "Local Dirtied Blocks": 0,
+                          "Local Written Blocks": 0,
+                          "Temp Read Blocks": 0,
+                          "Temp Written Blocks": 0
+                        }
+                      ]
+                    },
+                    {
+                      "Node Type": "Seq Scan",
+                      "Parent Relationship": "SubPlan",
+                      "Subplan Name": "SubPlan 2",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Relation Name": "appointments",
+                      "Alias": "a",
+                      "Startup Cost": 0,
+                      "Total Cost": 1.23,
+                      "Plan Rows": 12,
+                      "Plan Width": 16,
+                      "Actual Startup Time": 0.008,
+                      "Actual Total Time": 0.011,
+                      "Actual Rows": 12,
+                      "Actual Loops": 1,
+                      "Disabled": false,
+                      "Filter": "((status <> 'Cancelled'::text) AND (facility_id = 'MAIN'::text))",
+                      "Rows Removed by Filter": 3,
+                      "Shared Hit Blocks": 1,
+                      "Shared Read Blocks": 0,
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Dirtied Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "Planning": {
+          "Shared Hit Blocks": 239,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        },
+        "Planning Time": 1.057,
+        "Triggers": [],
+        "Execution Time": 0.636
+      }
+    },
+    "appointmentList": {
+      "sql": "SELECT a.id,a.patient_id AS \"patientId\",p.display_name AS \"patientName\",p.uhid,\n  a.consultant_id AS \"consultantId\",e.display_name AS \"consultantName\",a.service_day::text AS day,\n  s.id AS \"slotId\",to_char(s.service_day+s.slot_time,'HH24:MI') AS time,a.status\n  FROM his.appointments a\n  JOIN his.patients p ON (p.facility_id,p.id)=(a.facility_id,a.patient_id)\n  JOIN his.employees e ON (e.facility_id,e.id)=(a.facility_id,a.consultant_id)\n  JOIN his.schedule_slots s ON (s.facility_id,s.id)=(a.facility_id,a.slot_id) WHERE a.facility_id=$1 AND a.service_day=$2 ORDER BY s.slot_time,a.created_at,a.id",
+      "params": [
+        "MAIN",
+        "2026-11-16"
+      ],
+      "result": {
+        "Plan": {
+          "Node Type": "Sort",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 10.45,
+          "Total Cost": 10.48,
+          "Plan Rows": 12,
+          "Plan Width": 192,
+          "Actual Startup Time": 0.164,
+          "Actual Total Time": 0.167,
+          "Actual Rows": 15,
+          "Actual Loops": 1,
+          "Disabled": false,
+          "Sort Key": [
+            "s.slot_time",
+            "a.created_at",
+            "a.id"
+          ],
+          "Sort Method": "quicksort",
+          "Sort Space Used": 27,
+          "Sort Space Type": "Memory",
+          "Shared Hit Blocks": 5,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "Plans": [
+            {
+              "Node Type": "Hash Join",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Join Type": "Inner",
+              "Startup Cost": 4.3,
+              "Total Cost": 10.24,
+              "Plan Rows": 12,
+              "Plan Width": 192,
+              "Actual Startup Time": 0.081,
+              "Actual Total Time": 0.148,
+              "Actual Rows": 15,
+              "Actual Loops": 1,
+              "Disabled": false,
+              "Inner Unique": true,
+              "Hash Cond": "(a.consultant_id = e.id)",
+              "Shared Hit Blocks": 5,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Plans": [
+                {
+                  "Node Type": "Hash Join",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Join Type": "Inner",
+                  "Startup Cost": 3.08,
+                  "Total Cost": 8.85,
+                  "Plan Rows": 11,
+                  "Plan Width": 124,
+                  "Actual Startup Time": 0.058,
+                  "Actual Total Time": 0.109,
+                  "Actual Rows": 15,
+                  "Actual Loops": 1,
+                  "Disabled": false,
+                  "Inner Unique": true,
+                  "Hash Cond": "(a.patient_id = p.id)",
+                  "Shared Hit Blocks": 4,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Plans": [
+                    {
+                      "Node Type": "Hash Join",
+                      "Parent Relationship": "Outer",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Join Type": "Inner",
+                      "Startup Cost": 1.41,
+                      "Total Cost": 7.16,
+                      "Plan Rows": 11,
+                      "Plan Width": 92,
+                      "Actual Startup Time": 0.031,
+                      "Actual Total Time": 0.078,
+                      "Actual Rows": 15,
+                      "Actual Loops": 1,
+                      "Disabled": false,
+                      "Inner Unique": false,
+                      "Hash Cond": "(s.id = a.slot_id)",
+                      "Shared Hit Blocks": 3,
+                      "Shared Read Blocks": 0,
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Dirtied Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0,
+                      "Plans": [
+                        {
+                          "Node Type": "Seq Scan",
+                          "Parent Relationship": "Outer",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "Relation Name": "schedule_slots",
+                          "Alias": "s",
+                          "Startup Cost": 0,
+                          "Total Cost": 4.8,
+                          "Plan Rows": 168,
+                          "Plan Width": 33,
+                          "Actual Startup Time": 0.006,
+                          "Actual Total Time": 0.035,
+                          "Actual Rows": 168,
+                          "Actual Loops": 1,
+                          "Disabled": false,
+                          "Filter": "(facility_id = 'MAIN'::text)",
+                          "Rows Removed by Filter": 56,
+                          "Shared Hit Blocks": 2,
+                          "Shared Read Blocks": 0,
+                          "Shared Dirtied Blocks": 0,
+                          "Shared Written Blocks": 0,
+                          "Local Hit Blocks": 0,
+                          "Local Read Blocks": 0,
+                          "Local Dirtied Blocks": 0,
+                          "Local Written Blocks": 0,
+                          "Temp Read Blocks": 0,
+                          "Temp Written Blocks": 0
+                        },
+                        {
+                          "Node Type": "Hash",
+                          "Parent Relationship": "Inner",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "Startup Cost": 1.23,
+                          "Total Cost": 1.23,
+                          "Plan Rows": 15,
+                          "Plan Width": 80,
+                          "Actual Startup Time": 0.015,
+                          "Actual Total Time": 0.015,
+                          "Actual Rows": 15,
+                          "Actual Loops": 1,
+                          "Disabled": false,
+                          "Hash Buckets": 1024,
+                          "Original Hash Buckets": 1024,
+                          "Hash Batches": 1,
+                          "Original Hash Batches": 1,
+                          "Peak Memory Usage": 10,
+                          "Shared Hit Blocks": 1,
+                          "Shared Read Blocks": 0,
+                          "Shared Dirtied Blocks": 0,
+                          "Shared Written Blocks": 0,
+                          "Local Hit Blocks": 0,
+                          "Local Read Blocks": 0,
+                          "Local Dirtied Blocks": 0,
+                          "Local Written Blocks": 0,
+                          "Temp Read Blocks": 0,
+                          "Temp Written Blocks": 0,
+                          "Plans": [
+                            {
+                              "Node Type": "Seq Scan",
+                              "Parent Relationship": "Outer",
+                              "Parallel Aware": false,
+                              "Async Capable": false,
+                              "Relation Name": "appointments",
+                              "Alias": "a",
+                              "Startup Cost": 0,
+                              "Total Cost": 1.23,
+                              "Plan Rows": 15,
+                              "Plan Width": 80,
+                              "Actual Startup Time": 0.005,
+                              "Actual Total Time": 0.009,
+                              "Actual Rows": 15,
+                              "Actual Loops": 1,
+                              "Disabled": false,
+                              "Filter": "((facility_id = 'MAIN'::text) AND (service_day = '2026-11-16'::date))",
+                              "Rows Removed by Filter": 0,
+                              "Shared Hit Blocks": 1,
+                              "Shared Read Blocks": 0,
+                              "Shared Dirtied Blocks": 0,
+                              "Shared Written Blocks": 0,
+                              "Local Hit Blocks": 0,
+                              "Local Read Blocks": 0,
+                              "Local Dirtied Blocks": 0,
+                              "Local Written Blocks": 0,
+                              "Temp Read Blocks": 0,
+                              "Temp Written Blocks": 0
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "Node Type": "Hash",
+                      "Parent Relationship": "Inner",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Startup Cost": 1.34,
+                      "Total Cost": 1.34,
+                      "Plan Rows": 26,
+                      "Plan Width": 53,
+                      "Actual Startup Time": 0.021,
+                      "Actual Total Time": 0.021,
+                      "Actual Rows": 26,
+                      "Actual Loops": 1,
+                      "Disabled": false,
+                      "Hash Buckets": 1024,
+                      "Original Hash Buckets": 1024,
+                      "Hash Batches": 1,
+                      "Original Hash Batches": 1,
+                      "Peak Memory Usage": 11,
+                      "Shared Hit Blocks": 1,
+                      "Shared Read Blocks": 0,
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Dirtied Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0,
+                      "Plans": [
+                        {
+                          "Node Type": "Seq Scan",
+                          "Parent Relationship": "Outer",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "Relation Name": "patients",
+                          "Alias": "p",
+                          "Startup Cost": 0,
+                          "Total Cost": 1.34,
+                          "Plan Rows": 26,
+                          "Plan Width": 53,
+                          "Actual Startup Time": 0.004,
+                          "Actual Total Time": 0.01,
+                          "Actual Rows": 26,
+                          "Actual Loops": 1,
+                          "Disabled": false,
+                          "Filter": "(facility_id = 'MAIN'::text)",
+                          "Rows Removed by Filter": 1,
+                          "Shared Hit Blocks": 1,
+                          "Shared Read Blocks": 0,
+                          "Shared Dirtied Blocks": 0,
+                          "Shared Written Blocks": 0,
+                          "Local Hit Blocks": 0,
+                          "Local Read Blocks": 0,
+                          "Local Dirtied Blocks": 0,
+                          "Local Written Blocks": 0,
+                          "Temp Read Blocks": 0,
+                          "Temp Written Blocks": 0
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "Node Type": "Hash",
+                  "Parent Relationship": "Inner",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Startup Cost": 1.12,
+                  "Total Cost": 1.12,
+                  "Plan Rows": 8,
+                  "Plan Width": 27,
+                  "Actual Startup Time": 0.015,
+                  "Actual Total Time": 0.016,
+                  "Actual Rows": 8,
+                  "Actual Loops": 1,
+                  "Disabled": false,
+                  "Hash Buckets": 1024,
+                  "Original Hash Buckets": 1024,
+                  "Hash Batches": 1,
+                  "Original Hash Batches": 1,
+                  "Peak Memory Usage": 9,
+                  "Shared Hit Blocks": 1,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Plans": [
+                    {
+                      "Node Type": "Seq Scan",
+                      "Parent Relationship": "Outer",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Relation Name": "employees",
+                      "Alias": "e",
+                      "Startup Cost": 0,
+                      "Total Cost": 1.12,
+                      "Plan Rows": 8,
+                      "Plan Width": 27,
+                      "Actual Startup Time": 0.009,
+                      "Actual Total Time": 0.011,
+                      "Actual Rows": 8,
+                      "Actual Loops": 1,
+                      "Disabled": false,
+                      "Filter": "(facility_id = 'MAIN'::text)",
+                      "Rows Removed by Filter": 2,
+                      "Shared Hit Blocks": 1,
+                      "Shared Read Blocks": 0,
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Dirtied Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "Planning": {
+          "Shared Hit Blocks": 105,
+          "Shared Read Blocks": 1,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        },
+        "Planning Time": 0.845,
+        "Triggers": [],
+        "Execution Time": 0.226
+      }
+    },
+    "slotLookup": {
+      "sql": "SELECT id FROM his.appointments WHERE facility_id=$1 AND slot_id=$2 AND status<>'Cancelled'",
+      "params": [
+        "MAIN",
+        "af090b72-ba8e-4bf2-845a-12aaa4314f05"
+      ],
+      "result": {
+        "Plan": {
+          "Node Type": "Seq Scan",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Relation Name": "appointments",
+          "Alias": "appointments",
+          "Startup Cost": 0,
+          "Total Cost": 1.26,
+          "Plan Rows": 2,
+          "Plan Width": 16,
+          "Actual Startup Time": 0.035,
+          "Actual Total Time": 0.038,
+          "Actual Rows": 1,
+          "Actual Loops": 1,
+          "Disabled": false,
+          "Filter": "((status <> 'Cancelled'::text) AND (facility_id = 'MAIN'::text) AND (slot_id = 'af090b72-ba8e-4bf2-845a-12aaa4314f05'::uuid))",
+          "Rows Removed by Filter": 14,
+          "Shared Hit Blocks": 1,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        },
+        "Planning": {
+          "Shared Hit Blocks": 0,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        },
+        "Planning Time": 0.098,
+        "Triggers": [],
+        "Execution Time": 0.048
+      }
+    }
+  }
+}

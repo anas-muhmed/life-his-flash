@@ -3,6 +3,11 @@ export const permissions = {
   registrationCreate: 'op.registration.create',
   patientSearch: 'patient.search',
   queueView: 'op.queue.view',
+  queueManage: 'op.queue.manage',
+  appointmentView: 'op.appointments.view',
+  appointmentBook: 'op.appointments.book',
+  appointmentCancel: 'op.appointments.cancel',
+  appointmentCheckIn: 'op.appointments.check-in',
   mastersView: 'admin.masters.view',
 } as const;
 

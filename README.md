@@ -1,6 +1,6 @@
-# LIFE HIS Flash · Slice 1
+# LIFE HIS Flash · Slices 1 and 2
 
-A v14-compatible OP registration desk runs on Fastify, TypeScript and PostgreSQL with generated synthetic staff. The original [v14 HTML](reference/LIFE-HIS-Flash%20%289%29.html) and [v2 contract](reference/LIFE_HIS_Codex_Master_v2.md) are preserved.
+The OP registration, appointment, check-in and consultant queue workflows run on Fastify, TypeScript and PostgreSQL with generated synthetic staff. The original [v14 HTML](reference/LIFE-HIS-Flash%20%289%29.html) and [v2 contract](reference/LIFE_HIS_Codex_Master_v2.md) are preserved.
 
 ## Start the synthetic app
 
@@ -27,6 +27,10 @@ The [owner exercise](docs/learn/SLICE_1_OWNER_BRIEFING.md) covers registration, 
 
 See the [Chrome control audit](docs/evidence/slice-1-acceptance/UI_INTERACTION_AUDIT.md), [matched mobile-index comparison](docs/evidence/slice-1-acceptance/README.md) and [short walkthrough with Manglish notes](docs/learn/SLICE_1_ACCEPTANCE_WALKTHROUGH.md). The original mixed-search measurements are preserved separately.
 
+## Slice 2 acceptance
+
+Use **OP Appointments**, **Doctor Availability** and **Token Queue** after staff sign-in. The roster and policies in this build are synthetic. [Owner walkthrough](docs/learn/SLICE_2_OWNER_BRIEFING.md) · [Chrome control audit](docs/evidence/slice-2/UI_INTERACTION_AUDIT.md) · [Concurrency and performance evidence](docs/evidence/slice-2/README.md)
+
 ## Verify
 
 ~~~sh
@@ -40,7 +44,7 @@ npm test builds and runs on disposable PostgreSQL and Chrome. The benchmark expe
 
 | Review | Artifact |
 |---|---|
-| Slice 1 and restart | [Implementation progress](docs/implementation-progress.md), [journal](docs/ENGINEERING_JOURNAL.md), [checkpoint](docs/CURRENT_STATE.md) |
+| Implementation and restart | [Implementation progress](docs/implementation-progress.md), [journal](docs/ENGINEERING_JOURNAL.md), [checkpoint](docs/CURRENT_STATE.md) |
 | Understand the 12 original modules | [Mode 1 blueprint](docs/HIS_SYSTEM_BLUEPRINT.md), [architecture](docs/architecture.md) |
 | Follow patient and stock pathways | [Mermaid workflows](docs/END_TO_END_WORKFLOWS.md), [dependency matrix](docs/MODULE_DEPENDENCY_MATRIX.md) |
 | Learn the original demo | [Mode 1 owner guide](docs/learn/HIS_FOR_OWNER.md), [Chrome baseline](docs/evidence/README.md) |

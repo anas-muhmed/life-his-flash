@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import pg from 'pg';
+import { startLocal } from '../scripts/local-runtime.mjs';
+import { migrate } from '../scripts/prepare-db.mjs';
+
+test('migration 003 preserves existing OP registrations and the Slice 1 mobile index', {timeout:60_000}, async t=>{
+  const run=await startLocal();
+  t.after(()=>run.stop());
+  await run.admin.query('CREATE DATABASE slice1_upgrade');
+  const client=new pg.Client({host:run.admin.host,port:run.admin.port,user:run.admin.user,
+    password:run.admin.password,database:'slice1_upgrade'});
+  await client.connect();
+  try {
+    await client.query(`CREATE TABLE public.his_migrations
+      (filename text PRIMARY KEY,checksum text NOT NULL,applied_at timestamptz NOT NULL DEFAULT now())`);
+    for (const name of ['001_foundation.sql','002_mobile_lookup.sql']) {
+      const sql=await readFile(new URL('../db/migrations/'+name,import.meta.url),'utf8');
+      await client.query(sql);
+      await client.query('INSERT INTO public.his_migrations(filename,checksum) VALUES ($1,$2)',
+        [name,createHash('sha256').update(sql).digest('hex')]);
+    }
+    await client.query(await readFile(new URL('../db/seed.sql',import.meta.url),'utf8'));
+    await client.query(`
+      WITH new_encounters AS (
+        INSERT INTO his.encounters(facility_id,patient_id,department_id,consultant_id,service_day,opened_by)
+        SELECT 'MAIN',id,'D02','DR01',DATE '2026-01-05','DR01' FROM his.patients WHERE facility_id='MAIN' RETURNING id
+      ), new_visits AS (
+        INSERT INTO his.op_visits(facility_id,encounter_id,service_day,visit_mode)
+        SELECT 'MAIN',id,DATE '2026-01-05','Walk-in' FROM new_encounters ORDER BY id RETURNING id
+      ), numbered AS (
+        SELECT id,row_number() OVER(ORDER BY id) n FROM new_visits
+      )
+      INSERT INTO his.op_tokens(facility_id,visit_id,service_day,code,issued_at)
+      SELECT 'MAIN',id,DATE '2026-01-05','CAR-'||n,
+        TIMESTAMPTZ '2026-01-05 09:00:00+05:30' + n * interval '1 minute' FROM numbered ORDER BY n DESC
+    `);
+    const tokenColumns='id,visit_id,status,code,issued_at';
+    const oldRows=(await client.query('SELECT '+tokenColumns+' FROM his.op_tokens ORDER BY issued_at')).rows;
+    const index=() => client.query("SELECT pg_get_indexdef('his.patients_mobile_lookup_idx'::regclass) AS def");
+    const oldIndex=(await index()).rows;
+    await migrate(client);
+    await migrate(client);
+    const installed=(await client.query('SELECT filename FROM public.his_migrations ORDER BY filename')).rows.map(x=>x.filename);
+    assert.deepEqual(installed,['001_foundation.sql','002_mobile_lookup.sql','003_op_scheduling.sql']);
+    assert.deepEqual((await client.query('SELECT '+tokenColumns+' FROM his.op_tokens ORDER BY queue_position')).rows,oldRows);
+    assert.deepEqual((await index()).rows,oldIndex);
+    assert.deepEqual((await client.query('SELECT queue_position,revision FROM his.op_tokens ORDER BY queue_position')).rows,
+      [{queue_position:'1',revision:0},{queue_position:'2',revision:0}]);
+    assert.equal((await client.query('SELECT count(*)::int n FROM his.encounters WHERE appointment_id IS NOT NULL')).rows[0].n,0);
+    assert.equal((await client.query("SELECT nextval('his.op_queue_order') AS n")).rows[0].n,'3');
+  } finally { await client.end(); }
+});

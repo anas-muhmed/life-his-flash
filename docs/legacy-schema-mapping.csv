@@ -15,17 +15,17 @@ Role store scope,employee_role_stores,id,PENDING,PENDING,PENDING,PENDING,PENDING
 Consultant schedule,consultant_schedules,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,schedules L202
 Schedule session,consultant_schedule_sessions,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,days/start/slot/tokens/eve in schedules
 Consultant leave,consultant_leaves,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,schedules.leaves/leaveNotes; leaveSave and revoke
-Dated appointment slot,appointment_slots,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,genSlots L4009; derived in demo
+Dated appointment slot,schedule_slots,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,"genSlots L4009 | Slice 2 physical name, facility/doctor/day and exact half-hour."
 Visit type,visit_types,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,visitTypes L701 | Present in Slice 1.
 Follow-up and approved settings,hospital_settings,id,PENDING,PENDING,PENDING,PENDING,PENDING,Operations,settings L707; hospital form is mock
 Consultation tariff revision,consultation_tariffs,"facility_id, consultant_id, visit_type_id",PENDING,PENDING,PENDING,PENDING,PENDING,Finance,"consultTariff L709 | Slice 1 physical name, still provisional."
 SOAP template,soap_templates,id,PENDING,PENDING,PENDING,PENDING,PENDING,Clinical lead,soap L226
 Vital definition,vital_parameter_versions,id,PENDING,PENDING,PENDING,PENDING,PENDING,Clinical lead,vitalParams L255
 Patient,patients,id,PENDING,PENDING,PENDING,PENDING,PENDING,Registration,"patients L273; UHID alternate key, mobile may be shared | Present in Slice 1."
-Appointment,appointments,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,appointments L495
-Encounter,encounters,id,PENDING,PENDING,PENDING,PENDING,PENDING,Clinical lead,"visits, opVisits, inpatients and consult key; separate administrative/clinical IDs | Present in Slice 1."
+Appointment,appointments,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,appointments L495 | Slice 2 scoped booked/cancelled/checked-in; booking key and live capacity constraints.
+Encounter,encounters,id,PENDING,PENDING,PENDING,PENDING,PENDING,Clinical lead,"visits, opVisits, inpatients and consult key; separate administrative/clinical IDs | Present in Slice 1. Slice 2 optional unique appointment linkage."
 OP visit,op_visits,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,opVisits created by wiSave L1657 | Present in Slice 1.
-Queue token,op_tokens,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,queue L483 | Present in Slice 1.
+Queue token,op_tokens,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,"queue L483 | Present in Slice 1. Slice 2 revision, queue position and explicit lifecycle."
 Ward,wards,id,PENDING,PENDING,PENDING,PENDING,PENDING,IP lead,beds.ward and WARDS L1721
 Bed,beds,id,PENDING,PENDING,PENDING,PENDING,PENDING,IP lead,beds L299
 Bed assignment,bed_assignments,id,PENDING,PENDING,PENDING,PENDING,PENDING,IP lead,beds.who + inpatients.bed; proposed temporal intervals
@@ -100,3 +100,6 @@ Audit event,audit_events,id,PENDING,PENDING,PENDING,PENDING,PENDING,Security,aud
 Idempotent command,registration_commands,"facility_id, employee_id, command_key",PENDING,PENDING,PENDING,PENDING,PENDING,Engineering,"Proposed request identity and outcome; seq is browser-local | Slice 1 physical name, still provisional."
 Facility,facilities,id,PENDING,PENDING,PENDING,PENDING,PENDING,Operations,Slice 1 site scope and service timezone.
 Staff session,staff_sessions,token_hash,PENDING,PENDING,PENDING,PENDING,PENDING,Identity owner,Slice 1 opaque synthetic staff sessions. Physical storage provisional.
+Dated consultant roster,consultant_days,"facility_id, consultant_id, service_day",PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,Slice 2 dated roster; raw legacy schedule/leave needs time and recurrence mapping.
+Appointment transition audit,appointment_events,"appointment_id, action",PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,Slice 2 actor and request correlation. Legacy status authority and history pending.
+Queue transition audit,op_queue_events,"token_id, revision",PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,Slice 2 queue change history. Legacy status and order semantics pending.

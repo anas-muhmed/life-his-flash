@@ -58,3 +58,9 @@ Registration commands have composite scope (facility_id, employee_id, command_ke
 ### Mobile lookup access path
 
 Migration 002 adds a non-unique B-tree on normalized mobile. The query retains facility filtering, ordered UHID results and the existing return limit. Shared household numbers remain valid. [Measured selection](evidence/slice-1-acceptance/README.md)
+
+## Slice 2 physical implementation
+
+[OBSERVED] Migration 003 adds `consultant_days` (facility, doctor, date) and `schedule_slots` (stable UUID and exact time-grid key). `appointments` stores scoped patient, slot, provider and date. A partial unique index prevents two live claims, including Checked-in claims. A second partial unique index enforces the synthetic same-patient/consultant/date rule. A per-facility/per-staff booking UUID identifies a replay.
+
+An optional unique `encounters.appointment_id` and contextual FK bind the encounter to its appointment, facility, patient, doctor and day. Existing FK/unique links protect the OP visit and token. `appointment_events` and `op_queue_events` keep append-only runtime histories. Migration 003 backfills the existing queue in issuance order with revision 0 and extends token statuses to Waiting, Called and Done. Queue actions use the token revision and an advisory transaction lock scoped to consultant, facility and day. [Migration](../db/migrations/003_op_scheduling.sql)

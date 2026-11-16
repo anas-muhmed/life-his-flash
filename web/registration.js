@@ -130,18 +130,33 @@ export function queueSide(queue, consultant, current) {
     </li>`).join('')}</ul>${queue.hasMore ? '<p class="mt-2 text-slate-500">Showing recent tokens.</p>' : ''}`;
 }
 
-export function queueView(queue, timeZone, issue) {
-  if (issue) return `<p class="alert" role="alert">${esc(issue)}</p>`;
-  if (!queue) return '<p class="listen" role="status">Loading today’s queue…</p>';
+export function queueView(queue, timeZone, issue, manage) {
+  const first=queue?.items.find(item=>item.status==='Waiting');
+  const command=(label,action,row,disabled=false)=>`<button type="button" class="btn" data-action="queue-action"
+    data-token-id="${esc(row.id)}" data-command="${action}" ${disabled || manage.busy?'disabled':''}>${label}</button>`;
+  const called=queue?.items.some(item=>item.status==='Called');
+  const toolbar=manage ? `<div class="flex flex-wrap items-end gap-3 px-5 pb-4">
+    <label><span class="label">Consultant queue</span><select id="queue-doctor" aria-label="Consultant queue" class="input" ${manage.busy?'disabled':''}>
+      <option value="">All consultants · summary</option>
+      ${[...manage.doctors].map(([id,name])=>`<option value="${esc(id)}" ${id===manage.doctor?'selected':''}>${esc(name)}</option>`).join('')}
+    </select></label>${btn('Refresh queue',{action:'queue-refresh',disabled:manage.busy})}
+    ${manage.doctor && first ? command('Call next','Call next',first,called) : ''}
+    </div>${manage.notice?`<p role="${manage.notice.error?'alert':'status'}" class="mx-5 mb-4 ${manage.notice.error?'alert':'listen'}">${esc(manage.notice.text)}</p>`:''}` : '';
   const time = new Intl.DateTimeFormat('en-IN',{timeZone,timeStyle:'short'});
+  const tableView=queue ? table(['Token','Patient','UHID','Doctor','Issued','Status','Actions'],queue.items.map(item => [
+    item.code,item.patientName,item.uhid,item.consultantName,time.format(new Date(item.issuedAt)),item.status,
+  ]), index => {
+    const row=queue.items[index];
+    const operations=manage?.doctor ? (
+      row.status==='Waiting' ? command('Call','Call',row,called)+command('Skip','Skip',row) :
+        row.status==='Called' ? command('Done','Done',row) : ''
+    ) : '';
+    return `<div class="flex flex-wrap gap-1"><button type="button" class="btn" data-action="print-queue-token" data-token-id="${esc(row.id)}" aria-label="Token slip for ${esc(row.code)}">${ic('printer')} Token slip</button>${operations}</div>`;
+  }) : '<p class="listen mx-5 mb-4" role="status">Loading today’s queue…</p>';
   return `<section class="card">
-    ${cardHead('Today’s token queue','Most recent registrations first · read-only in Slice 1')}
-    ${table(['Token','Patient','UHID','Doctor','Issued','Status','Slip'],queue.items.map(item => [
-      item.code,item.patientName,item.uhid,item.consultantName,time.format(new Date(item.issuedAt)),item.status,
-    ]), index => {
-      const row=queue.items[index];
-      return `<button type="button" class="btn" data-action="print-queue-token" data-token-id="${esc(row.id)}" aria-label="Token slip for ${esc(row.code)}">${ic('printer')} Token slip</button>`;
-    })}
-    ${queue.hasMore ? '<p class="p-4 text-slate-500">Showing the latest 50 tokens.</p>' : ''}
+    ${cardHead('Today’s token queue',manage?.doctor ? 'Called token first · waiting tokens in queue order' : manage ? 'Most recent tokens first · select a consultant to manage tokens' : 'Most recent tokens first · view and print access')}
+    ${toolbar}
+    ${issue?`<p class="alert mx-5 mb-4" role="alert">${esc(issue)}</p>`:tableView}
+    ${queue?.hasMore ? '<p class="p-4 text-slate-500">Showing up to 50 tokens.</p>' : ''}
   </section>`;
 }

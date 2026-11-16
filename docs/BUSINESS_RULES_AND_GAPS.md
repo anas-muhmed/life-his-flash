@@ -32,3 +32,14 @@
 - [OBSERVED] The audit viewer uses seeded and scattered events (L691–699, L3754). ipDoDel claims an event while removing the line (L3032). Some writes embed hardcoded authors. Persist actual employee and source actor separately.
 - [OBSERVED] Hold and Settings Save only toast (L2862, L3826). Registration does not write displayed DOB/collection, SMS and PO email lack provider actions, and discharge does not create the claimed follow-up booking. Actual window.print is at L1689. fakePrint (L1442) is a toast.
 - [UNVERIFIED] Fixture tax, clinical ranges, dose interpretations and business values as operating rules. Live activation needs agreement by the owners above.
+
+## Slice 2 synthetic rule and decision record
+
+| Topic | [OBSERVED] synthetic behavior | [CLIENT DECISION] for real workflows |
+|---|---|---|
+| Calendar and capacity | Facility day and 14 calendar-day window. Four half-hour slots per active fixture doctor from 09:00 to 10:30. Leave/closed fixture dates block claims. Unit capacity. | Confirm timezone, recurring sessions, time-grid/capacity, overbooking and exceptions. |
+| One patient, one daily doctor appointment | A live booking prevents another for the same patient/doctor/day. Cancellation frees the slot and retains history. | Confirm repeat-visit and cancellation policies, lead times, reasons and approvals. |
+| Arrival | Booked can check in during the scheduled facility date while roster is open. Clock-relative early/late arrival and no-show policies remain pending. | Confirm grace windows, follow-up and late/unavailable provider workflow, and who can override. |
+| Queue | Staff explicitly call and complete tokens. Skip returns Waiting to the back; Call next verifies the current first Waiting token. | Confirm queue priority, recalling, escalation, clinical Workbench linkage and operational permissions. |
+| Roster changes | Facility-scoped roster and closures are readable. Test-only seeding supplies dates and no notification is sent. | Confirm schedule editor authority, affected-patient remediation, rescheduling and notification approval requirements. |
+| Scope and charging | Synthetic reception role can schedule, check in and manage facility queues. Queue observer can view/print. No charge is posted on booking or arrival. | Confirm production role/clinic assignments, payment and refund policy, confidentiality and data-retention authority. |

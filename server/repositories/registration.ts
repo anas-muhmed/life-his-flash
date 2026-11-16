@@ -60,11 +60,11 @@ export class RegistrationRepository {
       form.birthDate ?? null, form.sex, form.address, form.category, form.bloodGroup ?? null]))[0];
   }
 
-  async insertEncounter(facility: string, patient: string, form: Registration, day: string, actor: string) {
+  async insertEncounter(facility: string, patient: string, form: Pick<Registration,'departmentId' | 'consultantId'>, day: string, actor: string, appointment?: string) {
     return (await this.db.query<{ id: string }>(`
-      INSERT INTO his.encounters(facility_id, patient_id, department_id, consultant_id, service_day, opened_by)
-      VALUES ($1, $2, $3, $4, $5, $6) RETURNING id
-    `, [facility, patient, form.departmentId, form.consultantId, day, actor]))[0].id;
+      INSERT INTO his.encounters(facility_id, patient_id, department_id, consultant_id, service_day, opened_by, appointment_id)
+      VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id
+    `, [facility, patient, form.departmentId, form.consultantId, day, actor, appointment ?? null]))[0].id;
   }
 
   async insertVisit(facility: string, encounter: string, day: string, mode: Registration['visitMode']) {

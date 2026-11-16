@@ -6,6 +6,7 @@ import '@fontsource/jetbrains-mono/latin-500.css';
 import './style.css';
 import { api, RequestError, setApiStaff } from './http.js';
 import { btn, esc, ic, nav, opTabs, pageHead, drawIcons } from './ui.js';
+import { appointmentTabs, createScheduling } from './scheduling.js';
 import { blankForm, registrationView, queueView, queueSide } from './registration.js';
 import { dashboard, futureModule, handoffView, mastersView, shell, signInView } from './shell.js';
 
@@ -14,35 +15,39 @@ const view = 'op.registration.view';
 const create = 'op.registration.create';
 const can = permission => state.staff?.permissions.includes(permission) ?? false;
 const routeFromUrl = () => nav.some(item => item[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'dashboard';
-const openTab = label => label === 'OP Registration' || label === 'Token Queue';
+const openTab = label => label === 'OP Registration' || label === 'Token Queue' || appointmentTabs.includes(label);
 const retryStorage = staff => 'lifehis.registration-command.' + staff.facilityId + '.' + staff.id;
 const modal = document.querySelector('#dialog');
 const staffChannel = new BroadcastChannel('lifehis.staff-session');
 const state = {
   staff:null, route:routeFromUrl(), tab:'OP Registration', options:null, queue:null, masters:null,
   form:blankForm(), searchTerm:'', searchOutcome:null, collapsed:false, signingIn:false, submitting:false,
-  pendingKey:null, consultantQueue:null, consultantQueueError:null,
+  pendingKey:null, consultantQueue:null, consultantQueueError:null, queueDoctor:'',
 };
+const scheduling=createScheduling({render,can,scope:()=>state.staff,printToken,showAppointments:()=>{state.tab='OP Appointments';render();}});
+let laneRequest=0;
 let globalSearchSequence=0;
 let mobileSearchSequence=0;
 let globalTimer;
 let mobileTimer;
 
 function opView() {
-  const allowed = can(view) || can('op.queue.view');
+  const allowed = can(view) || can('op.queue.view') || can('op.appointments.view');
   if (!allowed) return pageHead('OP Management','Registration and token queue') + '<p class="alert">Your staff role cannot access this workspace.</p>';
   const actions = btn('Print token slip',{action:'print-token',icon:'printer',disabled:!state.result}) +
     (can(view) ? btn('New registration',{action:'new-registration',icon:'user-plus',primary:true}) : '');
   const tabs = `<div class="grid grid-cols-2 gap-2 md:grid-cols-5" role="group" aria-label="OP features">${opTabs.map(([label,icon])=>{
     const active = state.tab === label;
-    const disabled = (label === 'OP Registration' && !can(view)) || (label === 'Token Queue' && !can('op.queue.view'));
+    const disabled = (label === 'OP Registration' && !can(view)) || (label === 'Token Queue' && !can('op.queue.view')) ||
+      (appointmentTabs.includes(label) && !can('op.appointments.view'));
     return `<button type="button" id="op-tab-${label.toLowerCase().replaceAll(/[^a-z]+/g,'-')}" data-action="op-tab" data-value="${esc(label)}" aria-pressed="${active}" ${disabled?'disabled':''}
       class="module-tab ${active?'module-tab-active':''} disabled:cursor-not-allowed disabled:opacity-50">${ic(icon)}${esc(label)}${openTab(label) ? '' : '<span class="badge" aria-hidden="true">Later</span>'}</button>`;
   }).join('')}</div>`;
   const content = state.tab === 'OP Registration' ? registrationView(state,can(create))
-    : state.tab === 'Token Queue' ? `<div class="mt-5">${queueView(state.queue,state.staff.timeZone,state.queueError)}</div>`
-      : '<p class="card mt-5 p-5">' + esc(state.tab) + ' is unavailable in Slice 1.</p>';
-  return pageHead('OP Management','Registration and today’s token queue',actions) + tabs + content;
+    : state.tab === 'Token Queue' ? `<div class="mt-5">${currentQueueView()}</div>`
+    : appointmentTabs.includes(state.tab) ? scheduling.view(state.tab)
+      : '<p class="card mt-5 p-5">' + esc(state.tab) + ' is unavailable in Slice 1 and Slice 2.</p>';
+  return pageHead('OP Management','Registration, appointments and today’s token queue',actions) + tabs + content;
 }
 
 function contents() {
@@ -122,6 +127,53 @@ async function loadQueue(consultant) {
   if (state.route==='dashboard' || (state.route==='op' && state.tab==='Token Queue')) render();
 }
 
+function currentQueueView() {
+  const doctor=state.queueDoctor;
+  const doctors=new Map((state.options?.consultants ?? []).map(row=>[row.id,row.name]));
+  for (const row of state.queue?.items ?? []) doctors.set(row.consultantId,row.consultantName);
+  const manage=can('op.queue.manage') ? {doctor,doctors,busy:state.queueBusy,notice:state.queueNotice} : null;
+  return queueView(doctor ? state.queueLane : state.queue,state.staff.timeZone,doctor ? state.queueLaneError : state.queueError,manage);
+}
+
+async function loadQueueLane() {
+  const doctor=state.queueDoctor;
+  if (!doctor) return loadQueue();
+  const operator=state.staff, request=++laneRequest;
+  try {
+    const data=await api('/op/queue?consultantId='+encodeURIComponent(doctor));
+    if (operator!==state.staff || request!==laneRequest || doctor!==state.queueDoctor) return;
+    state.queueLane=data;
+    state.queueLaneError=null;
+  } catch(error) {
+    if (operator!==state.staff || request!==laneRequest || doctor!==state.queueDoctor) return;
+    state.queueLaneError=safeMessage(error);
+  }
+  if (state.route==='op' && state.tab==='Token Queue') render();
+}
+
+async function changeToken(button) {
+  if (state.queueBusy || !can('op.queue.manage') || !state.queueDoctor) return;
+  const row=state.queueLane?.items.find(item=>item.id===button.dataset.tokenId);
+  if (!row) return;
+  const operator=state.staff;
+  state.queueBusy=true;
+  state.queueNotice=null;
+  render();
+  try {
+    const result=await api('/op/queue/actions',{body:{consultantId:row.consultantId,tokenId:row.id,
+      revision:row.revision,action:button.dataset.command}});
+    if (operator!==state.staff) return;
+    state.queueNotice={text:row.code+' · '+result.status+(button.dataset.command==='Skip'?' · moved to the back':'')};
+  } catch(error) {
+    if (operator!==state.staff) return;
+    state.queueNotice={error:true,text:safeMessage(error)};
+  }
+  await loadQueueLane();
+  if (operator!==state.staff) return;
+  state.queueBusy=false;
+  render();
+}
+
 async function loadMasters() {
   const operator=state.staff;
   try {
@@ -140,13 +192,15 @@ function hydrate() {
   if ((state.route === 'op' || state.route === 'dashboard') && can('op.queue.view')) void loadQueue();
   if (state.route==='op' && can(view) && !state.options) void loadOptions();
   if (state.route==='op' && state.result && can('op.queue.view')) void loadQueue(state.result.consultant.id);
+  if (state.route==='op' && can('op.appointments.view') && appointmentTabs.includes(state.tab)) void scheduling.load();
+  if (state.route==='op' && state.tab==='Token Queue' && state.queueDoctor) void loadQueueLane();
   if (state.route==='admin' && can('admin.masters.view')) void loadMasters();
 }
 
 function navigate(route) {
   modal.close();
   state.route=route;
-  if (route==='op' && !can(view)) state.tab='Token Queue';
+  if (route==='op' && state.tab==='OP Registration' && !can(view)) state.tab=can('op.queue.view') ? 'Token Queue' : 'OP Appointments';
   if (location.hash !== '#'+route) history.pushState(null,'','#'+route);
   render();
   document.querySelector('#main')?.scrollTo(0,0);
@@ -183,6 +237,8 @@ function useStaff(staff) {
 
 function clearStaff(message) {
   clearSearch();
+  scheduling.reset();
+  laneRequest++;
   mobileSearchSequence++;
   clearTimeout(mobileTimer);
   modal.close();
@@ -190,6 +246,7 @@ function clearStaff(message) {
   setApiStaff(null);
   Object.assign(state,{staff:null,pendingKey:null,form:blankForm(),result:null,handoff:null,handoffPayment:null,
     consultantQueue:null,consultantQueueError:null,submitting:false,
+    queueDoctor:'',queueLane:null,queueLaneError:null,queueNotice:null,queueBusy:false,
     selectedPatient:null,options:null,masters:null,queue:null,banner:null,tab:'OP Registration',
     mobileMatches:null,formError:null,optionsError:null,mastersError:null,queueError:null,
     canDiscardKey:false,signInError:message});
@@ -394,6 +451,7 @@ root.addEventListener('submit',async event=>{
 
 root.addEventListener('input',event=>{
   const field=event.target;
+  if (field.id==='appointment-patient-lookup') scheduling.input(field.value);
   if (field.id==='gsearch') updateSearch(field.value);
   if (!field.closest('#register-form') || !field.name) return;
   state.form[field.name]=field.value;
@@ -401,6 +459,11 @@ root.addEventListener('input',event=>{
 });
 root.addEventListener('change',event=>{
   const field=event.target;
+  scheduling.change(field);
+  if (field.id==='queue-doctor') {
+    state.queueDoctor=field.value; state.queueLane=null; state.queueLaneError=null; state.queueNotice=null;
+    render(); void loadQueueLane(); return;
+  }
   if (!field.closest('#register-form')) return;
   if (field.name==='departmentId') {
     state.form.departmentId=field.value;
@@ -425,7 +488,9 @@ const actions = {
       consultantName:current.consultant.name,serviceDay:current.token.day,
     });
   },
-  'print-queue-token':button=>printToken(state.queue?.items.find(item=>item.id===button.dataset.tokenId)),
+  'print-queue-token':button=>printToken((state.queueDoctor ? state.queueLane : state.queue)?.items.find(item=>item.id===button.dataset.tokenId)),
+  'queue-refresh':()=>void loadQueueLane(),
+  'queue-action':button=>void changeToken(button),
   'close-dialog':()=>modal.close(),
   'browser-print':()=>window.print(),
   'billing-handoff':()=>{
@@ -462,7 +527,12 @@ const actions = {
 
 document.addEventListener('click',event=>{
   const target = event.target.closest('[data-action]');
-  if (target) { actions[target.dataset.action]?.(target); return; }
+  if (target) {
+    const action=target.dataset.action;
+    if (action==='schedule-refresh' || action.startsWith('appt-')) void scheduling.handle(action,target);
+    else actions[action]?.(target);
+    return;
+  }
   const link = event.target.closest('nav a[href^="#"]');
   if (link) { event.preventDefault(); clearSearch(); navigate(link.hash.slice(1)); return; }
   if (!event.target.closest('#global-search') && state.searchOutcome) clearSearch();
