@@ -7,7 +7,8 @@ import staticFiles from '@fastify/static';
 import swagger from '@fastify/swagger';
 import { Database, emptyMetrics, requestQueries } from './db.js';
 import { DomainError, permissions } from './domain.js';
-import type { Registration } from './domain.js';
+import type { FastifyRequest } from 'fastify';
+import type { Permission, Registration } from './domain.js';
 import { IdentityRepository } from './repositories/identity.js';
 import { ReadRepository } from './repositories/reads.js';
 import type { SearchKind } from './repositories/reads.js';
@@ -40,6 +41,8 @@ export interface AppOptions {
 export async function makeApp(options: AppOptions) {
   const db = new Database(options.databaseUrl, options.poolMax);
   const auth = new AuthService(new IdentityRepository(db));
+  const scopedStaff = (request: FastifyRequest, permission?: Permission) =>
+    auth.requireStaff(request.cookies[SESSION], permission, request.headers['x-his-staff-context']);
   const reads = new ReadRepository(db);
   const registrations = new RegistrationService(db);
   const app = fastify({
@@ -132,18 +135,19 @@ export async function makeApp(options: AppOptions) {
     return start.staff;
   });
   app.post(service + '/auth/sign-out', async (request, reply) => {
+    if (request.headers['x-his-staff-context'] !== undefined) await scopedStaff(request);
     await auth.signOut(request.cookies[SESSION]);
     return reply.clearCookie(SESSION, cookieOptions).code(204).send();
   });
   app.get(service + '/me', { schema: { response: { 200: schema.staff } } },
-    request => auth.requireStaff(request.cookies[SESSION]));
+    request => scopedStaff(request));
 
   app.get(service + '/op/registration-options', { schema: { response: { 200: schema.masters } } }, async request => {
-    const staff = await auth.requireStaff(request.cookies[SESSION], permissions.registrationView);
+    const staff = await scopedStaff(request, permissions.registrationView);
     return reads.options(staff.facilityId);
   });
   app.get(service + '/admin/core-masters', { schema: { response: { 200: schema.masterAdmin } } }, async request => {
-    const staff = await auth.requireStaff(request.cookies[SESSION], permissions.mastersView);
+    const staff = await scopedStaff(request, permissions.mastersView);
     const masters = await reads.options(staff.facilityId);
     return { ...masters, roles: await reads.masterRoles(staff.facilityId) };
   });
@@ -152,14 +156,14 @@ export async function makeApp(options: AppOptions) {
     schema: { body: schema.search, response: { 200: schema.searchResults } },
     config: { rateLimit: { max: 150, timeWindow: '1 minute', keyGenerator: request => request.cookies[SESSION] ?? request.ip } },
   }, async request => {
-    const staff = await auth.requireStaff(request.cookies[SESSION], permissions.patientSearch);
+    const staff = await scopedStaff(request, permissions.patientSearch);
     const { kind, term } = searchInput(request.body.term);
     return reads.patients(staff.facilityId, kind, term);
   });
   app.get<{ Params: schema.PatientId }>(service + '/patients/:id', {
     schema: { params: schema.patientId, response: { 200: schema.patient } },
   }, async request => {
-    const staff = await auth.requireStaff(request.cookies[SESSION], permissions.patientSearch);
+    const staff = await scopedStaff(request, permissions.patientSearch);
     const patient = await reads.patient(staff.facilityId, request.params.id);
     if (!patient) throw new DomainError(404, 'PATIENT_NOT_FOUND', 'Patient not found.');
     return patient;
@@ -167,14 +171,14 @@ export async function makeApp(options: AppOptions) {
   app.get<{ Querystring: schema.QueueFilter }>(service + '/op/queue', {
     schema: { querystring: schema.queueFilter, response: { 200: schema.queue } },
   }, async request => {
-    const staff = await auth.requireStaff(request.cookies[SESSION], permissions.queueView);
+    const staff = await scopedStaff(request, permissions.queueView);
     return reads.queue(staff.facilityId, request.query.consultantId ?? null);
   });
   app.post<{ Body: Registration }>(service + '/patients/registrations', {
     schema: { body: schema.registration, headers: schema.registrationKey,
       response: { 200: schema.registrationResult, 201: schema.registrationResult } },
   }, async (request, reply) => {
-    const staff = await auth.requireStaff(request.cookies[SESSION], permissions.registrationCreate);
+    const staff = await scopedStaff(request, permissions.registrationCreate);
     const key = request.headers['idempotency-key'] as string;
     const { result, replayed } = await registrations.register(staff, request.body, key, request.id);
     return reply.code(replayed ? 200 : 201).header('idempotency-replayed', replayed ? 'true' : 'false').send(result);

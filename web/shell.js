@@ -25,14 +25,14 @@ export function shell(state, body, can) {
     <aside class="flex shrink-0 flex-col border-r border-slate-200 bg-white ${collapsed ? 'w-14' : 'w-[252px]'}">
       <div class="flex min-h-14 items-center justify-between gap-2 border-b border-slate-100 px-3">
         ${collapsed ? '<span class="sr-only">LIFE HIS Flash</span>' : `<div class="flex min-w-0 items-center gap-2.5">${logo()}</div>`}
-        <button class="rounded-md p-1 text-slate-500 hover:bg-slate-100" type="button" data-action="collapse" aria-label="${collapsed ? 'Expand' : 'Collapse'} navigation" aria-expanded="${!collapsed}">${ic('menu')}</button>
+        <button class="rounded-md p-1 text-slate-500 hover:bg-slate-100" type="button" id="navigation-toggle" data-action="collapse" aria-label="${collapsed ? 'Expand' : 'Collapse'} navigation" aria-expanded="${!collapsed}">${ic('menu')}</button>
       </div>
       <div class="flex-1 overflow-y-auto px-2.5 pt-3">
         ${registration ? `<button class="btn btn-primary w-full" type="button" data-action="new-registration" title="New registration">${ic('user-plus')}${collapsed ? '<span class="sr-only">New registration</span>' : 'New registration'}</button>` : ''}
         <nav class="mt-4 space-y-0.5" aria-label="Hospital modules">
           ${nav.map(([route,name,icon], i) => `${!collapsed && (i === 0 || i === 9) ? `<p class="mt-3 px-2.5 pb-1 text-[9.5px] font-bold tracking-[.14em] text-slate-500 uppercase">${i===0 ? 'Modules' : 'Supply chain & admin'}</p>` : ''}
             <a class="flex min-h-9 items-center rounded-lg px-2.5 font-medium ${collapsed ? 'justify-center' : 'gap-2.5'} ${state.route === route ? 'bg-teal-50 text-brand' : 'text-slate-600 hover:bg-slate-50'}" href="#${route}" title="${esc(name)}" ${state.route===route ? 'aria-current="page"' : ''}>
-              ${ic(icon)}<span class="${collapsed ? 'sr-only' : 'truncate'}">${esc(name)}</span>
+              ${ic(icon)}<span class="${collapsed ? 'sr-only' : 'truncate'}">${esc(name)}</span>${!collapsed && !['dashboard','op','op-billing','admin'].includes(route) ? '<span aria-hidden="true" class="badge ml-auto">Later</span>' : ''}
             </a>`).join('')}
         </nav>
       </div>
@@ -61,7 +61,7 @@ export function shell(state, body, can) {
         ${state.banner ? `<p class="alert mb-4" role="alert">${esc(state.banner)}</p>` : ''}${body}
       </div></main>
     </div>
-  </div><dialog id="dialog"></dialog>`;
+  </div>`;
 }
 
 export function dashboard(state, can) {

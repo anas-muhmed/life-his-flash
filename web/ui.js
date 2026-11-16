@@ -33,6 +33,6 @@ export const pageHead = (title, caption, actions = '') => `<div class="section-h
 export const btn = (text, options = {}) => `<button type="${options.submit ? 'submit' : 'button'}" class="btn ${options.primary ? 'btn-primary' : ''}" ${options.action ? `data-action="${options.action}"` : ''} ${options.disabled ? 'disabled' : ''}>${options.icon ? ic(options.icon) : ''}${esc(text)}</button>`;
 export const initials = name => name.split(/\s+/).filter(Boolean).slice(-2).map(word => word[0]).join('').toUpperCase();
 
-export function table(headers, rows) {
-  return `<div class="overflow-x-auto"><table class="w-full"><thead class="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-600"><tr>${headers.map(header => `<th scope="col" class="table-cell">${esc(header)}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.map(row => `<tr>${row.map(cell => `<td class="table-cell">${esc(cell)}</td>`).join('')}</tr>`).join('') : `<tr><td class="table-cell text-slate-500" colspan="${headers.length}">No records found</td></tr>`}</tbody></table></div>`;
+export function table(headers, rows, rowAction) {
+  return `<div class="overflow-x-auto"><table class="w-full"><thead class="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-600"><tr>${headers.map(header => `<th scope="col" class="table-cell">${esc(header)}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.map((row,index) => `<tr>${row.map(cell => `<td class="table-cell">${esc(cell)}</td>`).join('')}${rowAction ? '<td class="table-cell">' + rowAction(index) + '</td>' : ''}</tr>`).join('') : `<tr><td class="table-cell text-slate-500" colspan="${headers.length}">No records found</td></tr>`}</tbody></table></div>`;
 }
