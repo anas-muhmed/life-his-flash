@@ -1,14 +1,46 @@
-# LIFE HIS Flash v14 · Mode 1 review package
+# LIFE HIS Flash · Slice 1
+
+A v14-compatible OP registration desk runs on Fastify, TypeScript and PostgreSQL with generated synthetic staff. The original [v14 HTML](reference/LIFE-HIS-Flash%20%289%29.html) and [v2 contract](reference/LIFE_HIS_Codex_Master_v2.md) are preserved.
+
+## Start the synthetic app
+
+Use Node 24 and npm from this package root. The local Linux launcher starts native PostgreSQL in the sibling work directory, without a Docker daemon or remote account.
+
+~~~sh
+npm ci
+npm run local
+~~~
+
+Open [local registration](http://127.0.0.1:4173/#op). The launcher prints the path to its generated mode-0600 credentials file. Open that file locally to sign in with one of these aliases. Stop with Ctrl+C. Restart reuses the local database. Tests and benchmarks use separate disposable databases.
+
+| Login | Facility and purpose |
+|---|---|
+| reception.one@lifehis.test | Main Campus registration and patient lookup |
+| reception.two@lifehis.test | Independent Main Campus reception session |
+| queue.viewer@lifehis.test | Main Campus queue view |
+| branch.reception@lifehis.test | Separate synthetic branch |
+| master.viewer@lifehis.test | Main Campus core master review |
+
+The [owner exercise](docs/learn/SLICE_1_OWNER_BRIEFING.md) covers registration, search, queue, token preview, billing handoff and facility scope. It includes API and read-only SQL examples. Vite builds the local Tailwind, Lucide and font assets. [Local/Compose database preparation](docs/LOCAL_DATABASE.md)
+
+## Verify
+
+~~~sh
+HIS_CHROME=/usr/bin/google-chrome npm test
+npm run benchmark
+~~~
+
+npm test builds and runs on disposable PostgreSQL and Chrome. The benchmark expects a built workspace and writes to sibling work by default. [Slice 1 results and reproduction](docs/evidence/slice-1/README.md)
+
+## Engineering and discovery
 
 | Review | Artifact |
 |---|---|
-| Understand the 12 modules and layout | [System blueprint](docs/HIS_SYSTEM_BLUEPRINT.md), [architecture](docs/architecture.md) |
-| Follow the patient and inventory pathways | [Mermaid end-to-end workflows](docs/END_TO_END_WORKFLOWS.md), [dependency matrix](docs/MODULE_DEPENDENCY_MATRIX.md) |
-| Reproduce the demo and learn each desk | [Owner learning guide](docs/learn/HIS_FOR_OWNER.md), [Chrome screenshots and repro](docs/evidence/README.md) |
-| Audit the 311 actions and source inventory | [Parity index](docs/prototype-parity-matrix.md), [filterable action matrix](docs/prototype-action-parity.csv) |
-| Review the risks and policies | [Business rules and gaps](docs/BUSINESS_RULES_AND_GAPS.md), [workflow invariants](docs/workflow-invariants.md) |
-| Review proposed data and legacy approach | [Data model](docs/data-model.md), [legacy mapping](docs/legacy-schema-mapping.csv), [integration plan](docs/legacy-integration-plan.md) |
-| Review the measurement and engineering record | [Benchmark protocol](docs/metrics/README.md), [impact ledger](docs/metrics/engineering-impact-ledger.csv), [career evidence](docs/career/ENGINEERING_IMPACT.md) |
-| Resume after authorization | [Slice plan](docs/PLAN.md), [checkpoint](docs/CURRENT_STATE.md), [implementation progress](docs/implementation-progress.md), [agent rules](AGENTS.md) |
-
-[OBSERVED] The package includes the [preserved v14 prototype](reference/LIFE-HIS-Flash%20%289%29.html) and [v2 contract](reference/LIFE_HIS_Codex_Master_v2.md). Use the evidence reproduction steps for the local browser. [UNVERIFIED] Server and database behavior. [CLIENT DECISION] Explicit approval is required to enter Mode 2.
+| Slice 1 and restart | [Implementation progress](docs/implementation-progress.md), [journal](docs/ENGINEERING_JOURNAL.md), [checkpoint](docs/CURRENT_STATE.md) |
+| Understand the 12 original modules | [Mode 1 blueprint](docs/HIS_SYSTEM_BLUEPRINT.md), [architecture](docs/architecture.md) |
+| Follow patient and stock pathways | [Mermaid workflows](docs/END_TO_END_WORKFLOWS.md), [dependency matrix](docs/MODULE_DEPENDENCY_MATRIX.md) |
+| Learn the original demo | [Mode 1 owner guide](docs/learn/HIS_FOR_OWNER.md), [Chrome baseline](docs/evidence/README.md) |
+| Review action parity and risks | [Parity index](docs/prototype-parity-matrix.md), [311-action CSV](docs/prototype-action-parity.csv), [regression tracker](docs/RISK_REGRESSION_TRACKER.md) |
+| Review rules, data and legacy | [Client decisions](docs/BUSINESS_RULES_AND_GAPS.md), [model](docs/data-model.md), [legacy mapping](docs/legacy-schema-mapping.csv), [integration plan](docs/legacy-integration-plan.md) |
+| Performance | [Benchmark protocol](docs/metrics/README.md), [impact ledger](docs/metrics/engineering-impact-ledger.csv), [career evidence](docs/career/ENGINEERING_IMPACT.md) |
+| Subsequent slices | [Plan](docs/PLAN.md), [agent rules](AGENTS.md) |

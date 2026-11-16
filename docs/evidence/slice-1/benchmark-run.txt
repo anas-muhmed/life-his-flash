@@ -1,0 +1,17 @@
+
+> lifehis-flash@0.1.0 benchmark
+> node bench/registration.mjs
+
+{"kind":"read","vus":1,"repetition":1,"n":24,"p95":121.268,"queries":[2]}
+{"kind":"read","vus":1,"repetition":2,"n":24,"p95":63.678,"queries":[2]}
+{"kind":"read","vus":1,"repetition":3,"n":24,"p95":93.983,"queries":[2]}
+{"kind":"read","vus":10,"repetition":1,"n":240,"p95":81.997,"queries":[2]}
+{"kind":"read","vus":10,"repetition":2,"n":240,"p95":81.685,"queries":[2]}
+{"kind":"read","vus":10,"repetition":3,"n":240,"p95":67.58,"queries":[2]}
+{"kind":"read","vus":50,"repetition":1,"n":1200,"p95":84.823,"queries":[2]}
+{"kind":"read","vus":50,"repetition":2,"n":1200,"p95":62.379,"queries":[2]}
+{"kind":"read","vus":50,"repetition":3,"n":1200,"p95":42.885,"queries":[2]}
+{"kind":"write","vus":10,"repetition":1,"n":240,"p95":57.312,"queries":[12]}
+{"kind":"write","vus":10,"repetition":2,"n":240,"p95":58.713,"queries":[12]}
+{"kind":"write","vus":10,"repetition":3,"n":240,"p95":44.224,"queries":[12]}
+Baseline complete. All writes reconcile. Artifacts at /home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/outputs/docs/evidence/slice-1

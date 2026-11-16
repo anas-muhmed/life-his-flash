@@ -1,0 +1,141 @@
+{
+  "chrome": "156.0.8078.47",
+  "viewport": [
+    1440,
+    1000
+  ],
+  "node": "v24.22.1",
+  "fixture": "Fresh browser contexts and one local synthetic database with built-in fixture patients",
+  "method": "Playwright action-to-visible wall times include locator/harness overhead and search debounce. Asset transfer counters come from PerformanceResourceTiming.",
+  "repetitions": [
+    {
+      "navigationToSignInMs": 346.4134250000002,
+      "signInToFormMs": 291.87340200000017,
+      "submitToConfirmationMs": 135.91905399999996,
+      "searchFillToVisibleMs": 373.1492840000001,
+      "assets": [
+        {
+          "file": "index-CZie5I_F.js",
+          "transferBytes": 40157,
+          "responseBytes": 39857
+        },
+        {
+          "file": "index-DscbhSv0.css",
+          "transferBytes": 25421,
+          "responseBytes": 25121
+        },
+        {
+          "file": "inter-latin-400-normal-C38fXH4l.woff2",
+          "transferBytes": 23964,
+          "responseBytes": 23664
+        },
+        {
+          "file": "inter-latin-700-normal-Yt3aPRUw.woff2",
+          "transferBytes": 24656,
+          "responseBytes": 24356
+        },
+        {
+          "file": "inter-latin-600-normal-LgqL8muc.woff2",
+          "transferBytes": 24752,
+          "responseBytes": 24452
+        },
+        {
+          "file": "inter-latin-500-normal-Cerq10X2.woff2",
+          "transferBytes": 24572,
+          "responseBytes": 24272
+        },
+        {
+          "file": "jetbrains-mono-latin-500-normal-BWZEU5yA.woff2",
+          "transferBytes": 22132,
+          "responseBytes": 21832
+        }
+      ]
+    },
+    {
+      "navigationToSignInMs": 219.08467299999938,
+      "signInToFormMs": 264.34612500000003,
+      "submitToConfirmationMs": 111.47467200000028,
+      "searchFillToVisibleMs": 376.96428600000036,
+      "assets": [
+        {
+          "file": "index-CZie5I_F.js",
+          "transferBytes": 40157,
+          "responseBytes": 39857
+        },
+        {
+          "file": "index-DscbhSv0.css",
+          "transferBytes": 25421,
+          "responseBytes": 25121
+        },
+        {
+          "file": "inter-latin-400-normal-C38fXH4l.woff2",
+          "transferBytes": 23964,
+          "responseBytes": 23664
+        },
+        {
+          "file": "inter-latin-700-normal-Yt3aPRUw.woff2",
+          "transferBytes": 24656,
+          "responseBytes": 24356
+        },
+        {
+          "file": "inter-latin-600-normal-LgqL8muc.woff2",
+          "transferBytes": 24752,
+          "responseBytes": 24452
+        },
+        {
+          "file": "inter-latin-500-normal-Cerq10X2.woff2",
+          "transferBytes": 24572,
+          "responseBytes": 24272
+        },
+        {
+          "file": "jetbrains-mono-latin-500-normal-BWZEU5yA.woff2",
+          "transferBytes": 22132,
+          "responseBytes": 21832
+        }
+      ]
+    },
+    {
+      "navigationToSignInMs": 482.53544500000044,
+      "signInToFormMs": 316.0488749999995,
+      "submitToConfirmationMs": 92.22417200000018,
+      "searchFillToVisibleMs": 398.8914539999996,
+      "assets": [
+        {
+          "file": "index-CZie5I_F.js",
+          "transferBytes": 40157,
+          "responseBytes": 39857
+        },
+        {
+          "file": "index-DscbhSv0.css",
+          "transferBytes": 25421,
+          "responseBytes": 25121
+        },
+        {
+          "file": "inter-latin-400-normal-C38fXH4l.woff2",
+          "transferBytes": 23964,
+          "responseBytes": 23664
+        },
+        {
+          "file": "inter-latin-700-normal-Yt3aPRUw.woff2",
+          "transferBytes": 24656,
+          "responseBytes": 24356
+        },
+        {
+          "file": "inter-latin-600-normal-LgqL8muc.woff2",
+          "transferBytes": 24752,
+          "responseBytes": 24452
+        },
+        {
+          "file": "inter-latin-500-normal-Cerq10X2.woff2",
+          "transferBytes": 24572,
+          "responseBytes": 24272
+        },
+        {
+          "file": "jetbrains-mono-latin-500-normal-BWZEU5yA.woff2",
+          "transferBytes": 22132,
+          "responseBytes": 21832
+        }
+      ]
+    }
+  ]
+}

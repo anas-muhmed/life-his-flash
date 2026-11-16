@@ -15,3 +15,7 @@
 2. Compare names, types, encodings/collation, nullability/defaults, keys/FKs/unique indexes, code lists/statuses, constraints and soft-delete behavior, dates/timezone/DST/precision, views, permissions/ownership, sequences, procedures and triggers. Analyze overlaps, old writer behavior and history retention.
 3. Record per-row disposition and transform in CSV, prove ID provenance and avoid guessing unspecified values. Produce a migration impact report and approval checkpoint before any destructive change.
 4. Choose repository adapter, compatibility view or migration with dependency/cost evidence. Run complete affected CRUD/REST flows, authorization and concurrency, financial/lot reconciliation, before/after performance with equivalent fixtures, and rollback or forward recovery. Prove historical reads remain coherent. PHI import and production integration need separate permission and backups.
+
+## Slice 1 checkpoint
+
+[OBSERVED] The migration implements private provisional his names. The CSV identifies the actual Slice 1 PKs without implying legacy compatibility. Runtime SQL identifiers are confined to repository/query and migration code. Future changes require a column/type/status/constraint and performance comparison under the same contract. No older HIS metadata or live access was provided.

@@ -1,0 +1,1464 @@
+{
+  "settings": {
+    "periodMs": 500,
+    "warmupSeconds": 4,
+    "durationSeconds": 12,
+    "repetitions": 3,
+    "readLevels": [
+      1,
+      10,
+      50
+    ],
+    "writeVus": 10,
+    "appPoolMax": 10,
+    "mode": "fixed-period localhost, session per worker, structured log output off and instrumentation on",
+    "sourceFingerprint": "7df723f873c3d1e4e4982cda542b4679de35613c92787cbdbaeace0d3683e377",
+    "sourceCommit": "709c69351bb6979ee3850956bdaddb6fb0b6650f",
+    "migrationSha256": "cb47ea728b263968a8df6f5167318b563088dc437b022be96bc14c6d0375e144"
+  },
+  "environment": {
+    "node": "v24.22.1",
+    "os": "linux",
+    "kernel": "7.0.0-43-generic",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i5-6300U CPU @ 2.40GHz",
+    "logicalCpus": 4,
+    "ramBytes": 8196526080,
+    "dbSettings": [
+      {
+        "name": "fsync",
+        "setting": "on",
+        "unit": null
+      },
+      {
+        "name": "max_connections",
+        "setting": "40",
+        "unit": null
+      },
+      {
+        "name": "server_version",
+        "setting": "18.6",
+        "unit": null
+      },
+      {
+        "name": "shared_buffers",
+        "setting": "16384",
+        "unit": "8kB"
+      },
+      {
+        "name": "synchronous_commit",
+        "setting": "on",
+        "unit": null
+      },
+      {
+        "name": "work_mem",
+        "setting": "4096",
+        "unit": "kB"
+      }
+    ],
+    "dbSize": 40236735,
+    "database": "native local PostgreSQL and loopback HTTP, same host, no TLS/network latency",
+    "resourceAccounting": "Node includes API and harness. Postgres summed RSS may count shared pages repeatedly. Pool state sampled once per second."
+  },
+  "syntheticRows": 100000,
+  "patientRowsBeforeWrites": {
+    "MAIN": 80002,
+    "BRANCH": 20001
+  },
+  "patientRowsFinal": {
+    "MAIN": 80962,
+    "BRANCH": 20001
+  },
+  "searches": [
+    {
+      "kind": "uhid",
+      "term": "LH-00-0000001"
+    },
+    {
+      "kind": "mobile",
+      "term": "0001000000"
+    },
+    {
+      "kind": "name",
+      "term": "Anjali"
+    },
+    {
+      "kind": "name",
+      "term": "Vivek Load 0000"
+    }
+  ],
+  "runs": [
+    {
+      "kind": "read",
+      "vus": 1,
+      "warmupSeconds": 4,
+      "durationSeconds": 12,
+      "elapsedSeconds": 11.507,
+      "requestCount": 24,
+      "throughputPerSecond": 2.09,
+      "errors": [],
+      "latencyMs": {
+        "p50": 19.928,
+        "p95": 121.268,
+        "p99": 129.352,
+        "max": 129.35242000000108
+      },
+      "dbTotalMs": {
+        "p50": 11.493,
+        "p95": 112.401,
+        "p99": 115.223,
+        "max": 115.223
+      },
+      "worstSqlRoundTripMs": 105.737,
+      "poolAcquireMs": {
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "queriesPerRequest": [
+        2
+      ],
+      "requestBytes": {
+        "p50": 21,
+        "p95": 26,
+        "p99": 26,
+        "max": 26
+      },
+      "responseBytes": {
+        "p50": 499,
+        "p95": 1274,
+        "p99": 1274,
+        "max": 1274
+      },
+      "resource": {
+        "nodeAndHarnessCpuPct": 5.08,
+        "nodeAndHarnessPeakRssBytes": 151646208,
+        "postgresAggregateCpuPct": 4.78,
+        "postgresSummedPeakRssBytes": 233725952,
+        "poolSamples": [
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          }
+        ]
+      },
+      "repetition": 1
+    },
+    {
+      "kind": "read",
+      "vus": 1,
+      "warmupSeconds": 4,
+      "durationSeconds": 12,
+      "elapsedSeconds": 11.505,
+      "requestCount": 24,
+      "throughputPerSecond": 2.09,
+      "errors": [],
+      "latencyMs": {
+        "p50": 6.627,
+        "p95": 63.678,
+        "p99": 192.245,
+        "max": 192.2446200000013
+      },
+      "dbTotalMs": {
+        "p50": 4.26,
+        "p95": 61.33,
+        "p99": 183.96,
+        "max": 183.96
+      },
+      "worstSqlRoundTripMs": 178.268,
+      "poolAcquireMs": {
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "queriesPerRequest": [
+        2
+      ],
+      "requestBytes": {
+        "p50": 21,
+        "p95": 26,
+        "p99": 26,
+        "max": 26
+      },
+      "responseBytes": {
+        "p50": 499,
+        "p95": 1274,
+        "p99": 1274,
+        "max": 1274
+      },
+      "resource": {
+        "nodeAndHarnessCpuPct": 1.73,
+        "nodeAndHarnessPeakRssBytes": 152694784,
+        "postgresAggregateCpuPct": 2.26,
+        "postgresSummedPeakRssBytes": 233857024,
+        "poolSamples": [
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          }
+        ]
+      },
+      "repetition": 2
+    },
+    {
+      "kind": "read",
+      "vus": 1,
+      "warmupSeconds": 4,
+      "durationSeconds": 12,
+      "elapsedSeconds": 11.526,
+      "requestCount": 24,
+      "throughputPerSecond": 2.08,
+      "errors": [],
+      "latencyMs": {
+        "p50": 27.306,
+        "p95": 93.983,
+        "p99": 100.639,
+        "max": 100.63911599999847
+      },
+      "dbTotalMs": {
+        "p50": 17.224,
+        "p95": 81.949,
+        "p99": 94.913,
+        "max": 94.913
+      },
+      "worstSqlRoundTripMs": 85.507,
+      "poolAcquireMs": {
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "queriesPerRequest": [
+        2
+      ],
+      "requestBytes": {
+        "p50": 21,
+        "p95": 26,
+        "p99": 26,
+        "max": 26
+      },
+      "responseBytes": {
+        "p50": 499,
+        "p95": 1274,
+        "p99": 1274,
+        "max": 1274
+      },
+      "resource": {
+        "nodeAndHarnessCpuPct": 3.98,
+        "nodeAndHarnessPeakRssBytes": 153088000,
+        "postgresAggregateCpuPct": 4.42,
+        "postgresSummedPeakRssBytes": 233988096,
+        "poolSamples": [
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 1,
+            "active": 0,
+            "lock_waits": 0
+          }
+        ]
+      },
+      "repetition": 3
+    },
+    {
+      "kind": "read",
+      "vus": 10,
+      "warmupSeconds": 4,
+      "durationSeconds": 12,
+      "elapsedSeconds": 11.972,
+      "requestCount": 240,
+      "throughputPerSecond": 20.05,
+      "errors": [],
+      "latencyMs": {
+        "p50": 10.818,
+        "p95": 81.997,
+        "p99": 115.08,
+        "max": 131.4301839999971
+      },
+      "dbTotalMs": {
+        "p50": 6.621,
+        "p95": 74.339,
+        "p99": 109.792,
+        "max": 125.992
+      },
+      "worstSqlRoundTripMs": 117.265,
+      "poolAcquireMs": {
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "queriesPerRequest": [
+        2
+      ],
+      "requestBytes": {
+        "p50": 21,
+        "p95": 26,
+        "p99": 26,
+        "max": 26
+      },
+      "responseBytes": {
+        "p50": 499,
+        "p95": 1274,
+        "p99": 1274,
+        "max": 1274
+      },
+      "resource": {
+        "nodeAndHarnessCpuPct": 14.68,
+        "nodeAndHarnessPeakRssBytes": 156758016,
+        "postgresAggregateCpuPct": 34.66,
+        "postgresSummedPeakRssBytes": 332439552,
+        "poolSamples": [
+          {
+            "connections": 3,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 1,
+            "lock_waits": 0
+          }
+        ]
+      },
+      "repetition": 1
+    },
+    {
+      "kind": "read",
+      "vus": 10,
+      "warmupSeconds": 4,
+      "durationSeconds": 12,
+      "elapsedSeconds": 11.963,
+      "requestCount": 240,
+      "throughputPerSecond": 20.06,
+      "errors": [],
+      "latencyMs": {
+        "p50": 10.802,
+        "p95": 81.685,
+        "p99": 106.211,
+        "max": 126.40395799999533
+      },
+      "dbTotalMs": {
+        "p50": 7.131,
+        "p95": 79.079,
+        "p99": 101.721,
+        "max": 119.31
+      },
+      "worstSqlRoundTripMs": 111.041,
+      "poolAcquireMs": {
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "queriesPerRequest": [
+        2
+      ],
+      "requestBytes": {
+        "p50": 21,
+        "p95": 26,
+        "p99": 26,
+        "max": 26
+      },
+      "responseBytes": {
+        "p50": 499,
+        "p95": 1274,
+        "p99": 1274,
+        "max": 1274
+      },
+      "resource": {
+        "nodeAndHarnessCpuPct": 15.44,
+        "nodeAndHarnessPeakRssBytes": 180744192,
+        "postgresAggregateCpuPct": 34.19,
+        "postgresSummedPeakRssBytes": 332533760,
+        "poolSamples": [
+          {
+            "connections": 3,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 2,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 2,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 2,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 2,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 1,
+            "lock_waits": 0
+          }
+        ]
+      },
+      "repetition": 2
+    },
+    {
+      "kind": "read",
+      "vus": 10,
+      "warmupSeconds": 4,
+      "durationSeconds": 12,
+      "elapsedSeconds": 11.957,
+      "requestCount": 240,
+      "throughputPerSecond": 20.07,
+      "errors": [],
+      "latencyMs": {
+        "p50": 10.809,
+        "p95": 67.58,
+        "p99": 110.14,
+        "max": 111.40950399999565
+      },
+      "dbTotalMs": {
+        "p50": 6.817,
+        "p95": 64.25,
+        "p99": 104.273,
+        "max": 107.739
+      },
+      "worstSqlRoundTripMs": 101.706,
+      "poolAcquireMs": {
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "queriesPerRequest": [
+        2
+      ],
+      "requestBytes": {
+        "p50": 21,
+        "p95": 26,
+        "p99": 26,
+        "max": 26
+      },
+      "responseBytes": {
+        "p50": 499,
+        "p95": 1274,
+        "p99": 1274,
+        "max": 1274
+      },
+      "resource": {
+        "nodeAndHarnessCpuPct": 11.51,
+        "nodeAndHarnessPeakRssBytes": 209055744,
+        "postgresAggregateCpuPct": 29.86,
+        "postgresSummedPeakRssBytes": 334397440,
+        "poolSamples": [
+          {
+            "connections": 3,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 0,
+            "lock_waits": 0
+          }
+        ]
+      },
+      "repetition": 3
+    },
+    {
+      "kind": "read",
+      "vus": 50,
+      "warmupSeconds": 4,
+      "durationSeconds": 12,
+      "elapsedSeconds": 12.016,
+      "requestCount": 1200,
+      "throughputPerSecond": 99.87,
+      "errors": [],
+      "latencyMs": {
+        "p50": 8.489,
+        "p95": 84.823,
+        "p99": 145.504,
+        "max": 265.02505100000417
+      },
+      "dbTotalMs": {
+        "p50": 5.831,
+        "p95": 70.307,
+        "p99": 125.97,
+        "max": 244.936
+      },
+      "worstSqlRoundTripMs": 229.362,
+      "poolAcquireMs": {
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "queriesPerRequest": [
+        2
+      ],
+      "requestBytes": {
+        "p50": 21,
+        "p95": 26,
+        "p99": 26,
+        "max": 26
+      },
+      "responseBytes": {
+        "p50": 499,
+        "p95": 1274,
+        "p99": 1274,
+        "max": 1274
+      },
+      "resource": {
+        "nodeAndHarnessCpuPct": 29.81,
+        "nodeAndHarnessPeakRssBytes": 289796096,
+        "postgresAggregateCpuPct": 100.87,
+        "postgresSummedPeakRssBytes": 677666816,
+        "poolSamples": [
+          {
+            "connections": 10,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 10,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 10,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 10,
+            "active": 2,
+            "lock_waits": 0
+          },
+          {
+            "connections": 10,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 10,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 10,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 10,
+            "active": 3,
+            "lock_waits": 0
+          },
+          {
+            "connections": 10,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 10,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 7,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 7,
+            "active": 0,
+            "lock_waits": 0
+          }
+        ]
+      },
+      "repetition": 1
+    },
+    {
+      "kind": "read",
+      "vus": 50,
+      "warmupSeconds": 4,
+      "durationSeconds": 12,
+      "elapsedSeconds": 11.993,
+      "requestCount": 1200,
+      "throughputPerSecond": 100.06,
+      "errors": [],
+      "latencyMs": {
+        "p50": 6.487,
+        "p95": 62.379,
+        "p99": 105.049,
+        "max": 246.93880600000557
+      },
+      "dbTotalMs": {
+        "p50": 4.366,
+        "p95": 52.026,
+        "p99": 102.01,
+        "max": 230.89
+      },
+      "worstSqlRoundTripMs": 219.138,
+      "poolAcquireMs": {
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "queriesPerRequest": [
+        2
+      ],
+      "requestBytes": {
+        "p50": 21,
+        "p95": 26,
+        "p99": 26,
+        "max": 26
+      },
+      "responseBytes": {
+        "p50": 499,
+        "p95": 1274,
+        "p99": 1274,
+        "max": 1274
+      },
+      "resource": {
+        "nodeAndHarnessCpuPct": 27.77,
+        "nodeAndHarnessPeakRssBytes": 331870208,
+        "postgresAggregateCpuPct": 101.4,
+        "postgresSummedPeakRssBytes": 679460864,
+        "poolSamples": [
+          {
+            "connections": 10,
+            "active": 2,
+            "lock_waits": 0
+          },
+          {
+            "connections": 10,
+            "active": 2,
+            "lock_waits": 0
+          },
+          {
+            "connections": 10,
+            "active": 2,
+            "lock_waits": 0
+          },
+          {
+            "connections": 10,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 10,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 10,
+            "active": 2,
+            "lock_waits": 0
+          },
+          {
+            "connections": 10,
+            "active": 2,
+            "lock_waits": 0
+          },
+          {
+            "connections": 10,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 10,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 9,
+            "active": 3,
+            "lock_waits": 0
+          },
+          {
+            "connections": 9,
+            "active": 1,
+            "lock_waits": 0
+          }
+        ]
+      },
+      "repetition": 2
+    },
+    {
+      "kind": "read",
+      "vus": 50,
+      "warmupSeconds": 4,
+      "durationSeconds": 12,
+      "elapsedSeconds": 11.992,
+      "requestCount": 1200,
+      "throughputPerSecond": 100.07,
+      "errors": [],
+      "latencyMs": {
+        "p50": 4.686,
+        "p95": 42.885,
+        "p99": 77.14,
+        "max": 125.18339799999376
+      },
+      "dbTotalMs": {
+        "p50": 3.227,
+        "p95": 40.005,
+        "p99": 74.601,
+        "max": 123.662
+      },
+      "worstSqlRoundTripMs": 121.945,
+      "poolAcquireMs": {
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "queriesPerRequest": [
+        2
+      ],
+      "requestBytes": {
+        "p50": 21,
+        "p95": 26,
+        "p99": 26,
+        "max": 26
+      },
+      "responseBytes": {
+        "p50": 499,
+        "p95": 1274,
+        "p99": 1274,
+        "max": 1274
+      },
+      "resource": {
+        "nodeAndHarnessCpuPct": 28.02,
+        "nodeAndHarnessPeakRssBytes": 332656640,
+        "postgresAggregateCpuPct": 92.65,
+        "postgresSummedPeakRssBytes": 532447232,
+        "poolSamples": [
+          {
+            "connections": 7,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 6,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 6,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 6,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 6,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 6,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 6,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 6,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 6,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 6,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 5,
+            "active": 1,
+            "lock_waits": 0
+          }
+        ]
+      },
+      "repetition": 3
+    },
+    {
+      "kind": "write",
+      "vus": 10,
+      "warmupSeconds": 4,
+      "durationSeconds": 12,
+      "elapsedSeconds": 11.967,
+      "requestCount": 240,
+      "throughputPerSecond": 20.05,
+      "errors": [],
+      "latencyMs": {
+        "p50": 20.817,
+        "p95": 57.312,
+        "p99": 66.084,
+        "max": 75.53826999999
+      },
+      "dbTotalMs": {
+        "p50": 18.438,
+        "p95": 51.332,
+        "p99": 60.208,
+        "max": 69.258
+      },
+      "worstSqlRoundTripMs": 36.508,
+      "poolAcquireMs": {
+        "p50": 0.036,
+        "p95": 0.094,
+        "p99": 0.121,
+        "max": 0.279
+      },
+      "queriesPerRequest": [
+        12
+      ],
+      "requestBytes": {
+        "p50": 191,
+        "p95": 191,
+        "p99": 191,
+        "max": 191
+      },
+      "responseBytes": {
+        "p50": 462,
+        "p95": 462,
+        "p99": 462,
+        "max": 462
+      },
+      "resource": {
+        "nodeAndHarnessCpuPct": 19.97,
+        "nodeAndHarnessPeakRssBytes": 334098432,
+        "postgresAggregateCpuPct": 35.1,
+        "postgresSummedPeakRssBytes": 439574528,
+        "poolSamples": [
+          {
+            "connections": 5,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 5,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 5,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 5,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 5,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 2,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 2,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 2,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 2,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 2,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 2,
+            "active": 1,
+            "lock_waits": 0
+          }
+        ]
+      },
+      "repetition": 1
+    },
+    {
+      "kind": "write",
+      "vus": 10,
+      "warmupSeconds": 4,
+      "durationSeconds": 12,
+      "elapsedSeconds": 11.97,
+      "requestCount": 240,
+      "throughputPerSecond": 20.05,
+      "errors": [],
+      "latencyMs": {
+        "p50": 21.221,
+        "p95": 58.713,
+        "p99": 75.394,
+        "max": 107.6376379999856
+      },
+      "dbTotalMs": {
+        "p50": 18.917,
+        "p95": 52.465,
+        "p99": 68.562,
+        "max": 100.427
+      },
+      "worstSqlRoundTripMs": 61.189,
+      "poolAcquireMs": {
+        "p50": 0.025,
+        "p95": 0.077,
+        "p99": 0.102,
+        "max": 0.249
+      },
+      "queriesPerRequest": [
+        12
+      ],
+      "requestBytes": {
+        "p50": 191,
+        "p95": 191,
+        "p99": 191,
+        "max": 191
+      },
+      "responseBytes": {
+        "p50": 462,
+        "p95": 462,
+        "p99": 462,
+        "max": 462
+      },
+      "resource": {
+        "nodeAndHarnessCpuPct": 16.22,
+        "nodeAndHarnessPeakRssBytes": 335802368,
+        "postgresAggregateCpuPct": 37.68,
+        "postgresSummedPeakRssBytes": 318672896,
+        "poolSamples": [
+          {
+            "connections": 2,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 2,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 2,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 2,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 2,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 2,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 2,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 2,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 1,
+            "lock_waits": 0
+          }
+        ]
+      },
+      "repetition": 2
+    },
+    {
+      "kind": "write",
+      "vus": 10,
+      "warmupSeconds": 4,
+      "durationSeconds": 12,
+      "elapsedSeconds": 11.966,
+      "requestCount": 240,
+      "throughputPerSecond": 20.06,
+      "errors": [],
+      "latencyMs": {
+        "p50": 21.106,
+        "p95": 44.224,
+        "p99": 59.475,
+        "max": 69.51037100001122
+      },
+      "dbTotalMs": {
+        "p50": 18.54,
+        "p95": 38.845,
+        "p99": 53.305,
+        "max": 62.153
+      },
+      "worstSqlRoundTripMs": 21.529,
+      "poolAcquireMs": {
+        "p50": 0.03,
+        "p95": 0.078,
+        "p99": 0.125,
+        "max": 0.159
+      },
+      "queriesPerRequest": [
+        12
+      ],
+      "requestBytes": {
+        "p50": 191,
+        "p95": 191,
+        "p99": 191,
+        "max": 191
+      },
+      "responseBytes": {
+        "p50": 462,
+        "p95": 462,
+        "p99": 462,
+        "max": 462
+      },
+      "resource": {
+        "nodeAndHarnessCpuPct": 20.47,
+        "nodeAndHarnessPeakRssBytes": 335933440,
+        "postgresAggregateCpuPct": 31.93,
+        "postgresSummedPeakRssBytes": 324624384,
+        "poolSamples": [
+          {
+            "connections": 3,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 3,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 2,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 2,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 2,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 2,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 2,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 2,
+            "active": 0,
+            "lock_waits": 0
+          },
+          {
+            "connections": 2,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 2,
+            "active": 1,
+            "lock_waits": 0
+          },
+          {
+            "connections": 2,
+            "active": 0,
+            "lock_waits": 0
+          }
+        ]
+      },
+      "repetition": 3
+    }
+  ],
+  "reconciliation": {
+    "registrations": 960,
+    "encounters": 960,
+    "visits": 960,
+    "tokens": 960,
+    "audits": 960,
+    "completed_commands": 960
+  },
+  "requestedWrites": 960,
+  "assets": [
+    {
+      "file": "index-CZie5I_F.js",
+      "rawBytes": 39857,
+      "gzipBytes": 13831
+    },
+    {
+      "file": "index-DscbhSv0.css",
+      "rawBytes": 25121,
+      "gzipBytes": 5442
+    },
+    {
+      "file": "inter-latin-400-normal-C38fXH4l.woff2",
+      "rawBytes": 23664,
+      "gzipBytes": null
+    },
+    {
+      "file": "inter-latin-400-normal-CyCys3Eg.woff",
+      "rawBytes": 30696,
+      "gzipBytes": null
+    },
+    {
+      "file": "inter-latin-500-normal-BL9OpVg8.woff",
+      "rawBytes": 31284,
+      "gzipBytes": null
+    },
+    {
+      "file": "inter-latin-500-normal-Cerq10X2.woff2",
+      "rawBytes": 24272,
+      "gzipBytes": null
+    },
+    {
+      "file": "inter-latin-600-normal-CiBQ2DWP.woff",
+      "rawBytes": 31260,
+      "gzipBytes": null
+    },
+    {
+      "file": "inter-latin-600-normal-LgqL8muc.woff2",
+      "rawBytes": 24452,
+      "gzipBytes": null
+    },
+    {
+      "file": "inter-latin-700-normal-BLAVimhd.woff",
+      "rawBytes": 31320,
+      "gzipBytes": null
+    },
+    {
+      "file": "inter-latin-700-normal-Yt3aPRUw.woff2",
+      "rawBytes": 24356,
+      "gzipBytes": null
+    },
+    {
+      "file": "jetbrains-mono-latin-500-normal-BWZEU5yA.woff2",
+      "rawBytes": 21832,
+      "gzipBytes": null
+    },
+    {
+      "file": "jetbrains-mono-latin-500-normal-CJOVTJB7.woff",
+      "rawBytes": 28208,
+      "gzipBytes": null
+    }
+  ]
+}

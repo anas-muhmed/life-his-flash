@@ -1,0 +1,57 @@
+
+> lifehis-flash@0.1.0 test
+> npm run build && node --test --test-concurrency=1 tests/*.test.mjs
+
+
+> lifehis-flash@0.1.0 build
+> npm run build:api && npm run build:web
+
+
+> lifehis-flash@0.1.0 build:api
+> tsc -p tsconfig.json
+
+
+> lifehis-flash@0.1.0 build:web
+> vite build --config vite.config.mjs
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 2078 modules transformed.
+rendering chunks...
+computing gzip size...
+web/dist/index.html                                              0.54 kB │ gzip:  0.35 kB
+web/dist/assets/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2  21.83 kB
+web/dist/assets/inter-latin-400-normal-C38fXH4l.woff2           23.66 kB
+web/dist/assets/inter-latin-500-normal-Cerq10X2.woff2           24.27 kB
+web/dist/assets/inter-latin-700-normal-Yt3aPRUw.woff2           24.35 kB
+web/dist/assets/inter-latin-600-normal-LgqL8muc.woff2           24.45 kB
+web/dist/assets/jetbrains-mono-latin-500-normal-CJOVTJB7.woff   28.20 kB
+web/dist/assets/inter-latin-400-normal-CyCys3Eg.woff            30.69 kB
+web/dist/assets/inter-latin-600-normal-CiBQ2DWP.woff            31.26 kB
+web/dist/assets/inter-latin-500-normal-BL9OpVg8.woff            31.28 kB
+web/dist/assets/inter-latin-700-normal-BLAVimhd.woff            31.32 kB
+web/dist/assets/index-DscbhSv0.css                              25.12 kB │ gzip:  5.48 kB
+web/dist/assets/index-CZie5I_F.js                               39.85 kB │ gzip: 13.89 kB
+
+✓ built in 636ms
+✔ staff browser registration, handoffs and search persist across isolated sessions (10291.407263ms)
+ℹ Chrome 156.0.8078.47 · 1440×1000 · five isolated staff profiles · zero page errors/external requests.
+▶ Slice 1 against a provisioned PostgreSQL cluster
+  ✔ health, readiness, repeatable migration and generated OpenAPI (32.210623ms)
+  ✔ issued staff cookie, denied anonymous or disallowed role and origin (148.837953ms)
+  ✔ scoped options, core masters, normalized shared mobile and bounded reads (62.164024ms)
+  ✔ validation and cross-department/inactive consultant rejections have no side effects (51.288408ms)
+  ✔ one atomic registration for 12 simultaneous retries; independent staff and facility scopes (154.356969ms)
+  ✔ independent registration commands can share a mobile without ID collisions (78.444944ms)
+  ✔ injected audit failure rolls back all writes and permits a later retry (38.402178ms)
+  ✔ database enforces facility link and runtime cannot change audit (28.147961ms)
+  ✔ live grants and sign-out revocation are enforced (13.615374ms)
+✔ Slice 1 against a provisioned PostgreSQL cluster (2917.958892ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14795.862526

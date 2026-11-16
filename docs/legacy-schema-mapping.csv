@@ -1,31 +1,31 @@
 domain_entity,provisional_table,provisional_pk,legacy_table,legacy_pk,legacy_columns,compatibility_status,required_transform,decision_owner,notes
 Service center,service_centers,id,PENDING,PENDING,PENDING,PENDING,PENDING,Admin,serviceCenters L86
-Department,departments,id,PENDING,PENDING,PENDING,PENDING,PENDING,Admin,departments L97
+Department,departments,"facility_id, id",PENDING,PENDING,PENDING,PENDING,PENDING,Admin,"departments L97 | Slice 1 physical name, still provisional."
 Service group,service_groups,id,PENDING,PENDING,PENDING,PENDING,PENDING,Admin,groups L118
-Service catalog,services,id,PENDING,PENDING,PENDING,PENDING,PENDING,Finance,services L130; unified S001
+Service catalog,services,"facility_id, id",PENDING,PENDING,PENDING,PENDING,PENDING,Finance,"services L130; unified S001 | Slice 1 physical name, still provisional."
 Service tariff revision,service_tariffs,id,PENDING,PENDING,PENDING,PENDING,PENDING,Finance,"services.std/ins/gst, bulkApply"
-Employee,employees,id,PENDING,PENDING,PENDING,PENDING,PENDING,Identity owner,employees L170 and session user lookup
-Staff auth subject mapping,employee_identities,id,PENDING,PENDING,PENDING,PENDING,PENDING,Identity owner,session.user concept; no real authentication in v14
-Role,roles,id,PENDING,PENDING,PENDING,PENDING,PENDING,Identity owner,roles L672
+Employee,employees,"facility_id, id",PENDING,PENDING,PENDING,PENDING,PENDING,Identity owner,"employees L170 and session user lookup | Slice 1 physical name, still provisional."
+Staff auth subject mapping,staff_identities,id,PENDING,PENDING,PENDING,PENDING,PENDING,Identity owner,"session.user concept; no real authentication in v14 | Slice 1 physical name, still provisional."
+Role,roles,id,PENDING,PENDING,PENDING,PENDING,PENDING,Identity owner,roles L672 | Present in Slice 1.
 Permission feature,features,id,PENDING,PENDING,PENDING,PENDING,PENDING,Identity owner,"FEATURE_TREE, MODULES, PERMS"
-Role grant,role_permissions,id,PENDING,PENDING,PENDING,PENDING,PENDING,Identity owner,roles.perms feature/action array
-Employee role assignment,employee_role_assignments,id,PENDING,PENDING,PENDING,PENDING,PENDING,Identity owner,empRoles L688
+Role grant,role_permissions,"role_id, permission",PENDING,PENDING,PENDING,PENDING,PENDING,Identity owner,"roles.perms feature/action array | Slice 1 physical name, still provisional."
+Employee role assignment,employee_roles,"facility_id, employee_id, role_id",PENDING,PENDING,PENDING,PENDING,PENDING,Identity owner,"empRoles L688 | Slice 1 physical name, still provisional."
 Role ward scope,employee_role_wards,id,PENDING,PENDING,PENDING,PENDING,PENDING,Identity owner,empRoles.wards
 Role store scope,employee_role_stores,id,PENDING,PENDING,PENDING,PENDING,PENDING,Identity owner,empRoles.stores
 Consultant schedule,consultant_schedules,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,schedules L202
 Schedule session,consultant_schedule_sessions,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,days/start/slot/tokens/eve in schedules
 Consultant leave,consultant_leaves,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,schedules.leaves/leaveNotes; leaveSave and revoke
 Dated appointment slot,appointment_slots,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,genSlots L4009; derived in demo
-Visit type,visit_types,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,visitTypes L701
+Visit type,visit_types,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,visitTypes L701 | Present in Slice 1.
 Follow-up and approved settings,hospital_settings,id,PENDING,PENDING,PENDING,PENDING,PENDING,Operations,settings L707; hospital form is mock
-Consultation tariff revision,consultant_visit_tariffs,id,PENDING,PENDING,PENDING,PENDING,PENDING,Finance,consultTariff L709
+Consultation tariff revision,consultation_tariffs,"facility_id, consultant_id, visit_type_id",PENDING,PENDING,PENDING,PENDING,PENDING,Finance,"consultTariff L709 | Slice 1 physical name, still provisional."
 SOAP template,soap_templates,id,PENDING,PENDING,PENDING,PENDING,PENDING,Clinical lead,soap L226
 Vital definition,vital_parameter_versions,id,PENDING,PENDING,PENDING,PENDING,PENDING,Clinical lead,vitalParams L255
-Patient,patients,id,PENDING,PENDING,PENDING,PENDING,PENDING,Registration,"patients L273; UHID alternate key, mobile may be shared"
+Patient,patients,id,PENDING,PENDING,PENDING,PENDING,PENDING,Registration,"patients L273; UHID alternate key, mobile may be shared | Present in Slice 1."
 Appointment,appointments,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,appointments L495
-Encounter,encounters,id,PENDING,PENDING,PENDING,PENDING,PENDING,Clinical lead,"visits, opVisits, inpatients and consult key; separate administrative/clinical IDs"
-OP visit,op_visits,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,opVisits created by wiSave L1657
-Queue token,op_tokens,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,queue L483
+Encounter,encounters,id,PENDING,PENDING,PENDING,PENDING,PENDING,Clinical lead,"visits, opVisits, inpatients and consult key; separate administrative/clinical IDs | Present in Slice 1."
+OP visit,op_visits,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,opVisits created by wiSave L1657 | Present in Slice 1.
+Queue token,op_tokens,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,queue L483 | Present in Slice 1.
 Ward,wards,id,PENDING,PENDING,PENDING,PENDING,PENDING,IP lead,beds.ward and WARDS L1721
 Bed,beds,id,PENDING,PENDING,PENDING,PENDING,PENDING,IP lead,beds L299
 Bed assignment,bed_assignments,id,PENDING,PENDING,PENDING,PENDING,PENDING,IP lead,beds.who + inpatients.bed; proposed temporal intervals
@@ -96,5 +96,7 @@ Stock adjustment,stock_adjustments,id,PENDING,PENDING,PENDING,PENDING,PENDING,St
 Stock adjustment line,stock_adjustment_lines,id,PENDING,PENDING,PENDING,PENDING,PENDING,Stores lead,adjDocs.lines
 Opening stock document,stock_opening_documents,id,PENDING,PENDING,PENDING,PENDING,PENDING,Stores lead,openingDocs L616
 Opening stock document line,stock_opening_lines,id,PENDING,PENDING,PENDING,PENDING,PENDING,Stores lead,opnSave stock lines; demo document keeps count
-Audit event,audit_events,id,PENDING,PENDING,PENDING,PENDING,PENDING,Security,audit L692; actual event actor proposed
-Idempotent command,idempotency_records,id,PENDING,PENDING,PENDING,PENDING,PENDING,Engineering,Proposed request identity and outcome; seq is browser-local
+Audit event,audit_events,id,PENDING,PENDING,PENDING,PENDING,PENDING,Security,audit L692; actual event actor proposed | Present in Slice 1.
+Idempotent command,registration_commands,"facility_id, employee_id, command_key",PENDING,PENDING,PENDING,PENDING,PENDING,Engineering,"Proposed request identity and outcome; seq is browser-local | Slice 1 physical name, still provisional."
+Facility,facilities,id,PENDING,PENDING,PENDING,PENDING,PENDING,Operations,Slice 1 site scope and service timezone.
+Staff session,staff_sessions,token_hash,PENDING,PENDING,PENDING,PENDING,PENDING,Identity owner,Slice 1 opaque synthetic staff sessions. Physical storage provisional.

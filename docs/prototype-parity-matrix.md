@@ -2,7 +2,7 @@
 
 [OBSERVED] Chrome and the static parser agree on 311 ACT definitions. The source has 12 screens, 25 modals, seven drawers, 53 seed keys, 13 roles, 53 permission features and 78 explicit action permission mappings. Noop is a dispatcher sentinel.
 
-Use the [filterable action matrix](prototype-action-parity.csv) for one row per handler, including persistence, API, authorization, concurrency and a named acceptance assertion. Proposed API paths are relative to /api/v1. Direct helper traversal includes lookups and both conditional branches. Dynamic scope, aliases and delegates require the companion effect column and the source. Static wiring is not evidence of browser execution. All API/DB parity is [UNVERIFIED].
+Use the [filterable action matrix](prototype-action-parity.csv) for one row per handler, including persistence, API, authorization, concurrency and a named acceptance assertion. Proposed API paths are relative to /api/v1. Direct helper traversal includes lookups and both conditional branches. Dynamic scope, aliases and delegates require the companion effect column and the source. Static wiring is not evidence of browser execution. All later-slice API/DB parity is [UNVERIFIED]. Actual Slice 1 statuses are in the CSV and the [implementation record](implementation-progress.md).
 
 | Class | Count |
 |---|---:|
