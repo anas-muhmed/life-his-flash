@@ -1,0 +1,180 @@
+import { randomUUID } from 'node:crypto';
+import fastify, { LogController } from 'fastify';
+import cookie from '@fastify/cookie';
+import helmet from '@fastify/helmet';
+import rateLimit from '@fastify/rate-limit';
+import staticFiles from '@fastify/static';
+import swagger from '@fastify/swagger';
+import { Database, emptyMetrics, requestQueries } from './db.js';
+import { DomainError, permissions } from './domain.js';
+import type { Registration } from './domain.js';
+import { IdentityRepository } from './repositories/identity.js';
+import { ReadRepository } from './repositories/reads.js';
+import type { SearchKind } from './repositories/reads.js';
+import { AuthService } from './services/auth.js';
+import { mobileNumber, RegistrationService } from './services/registration.js';
+import * as schema from './contracts.js';
+
+const SESSION = 'lifehis_staff';
+const service = '/api/v1';
+
+function searchInput(value: string): { kind: SearchKind; term: string } {
+  const term = value.trim().replace(/\s+/g, ' ');
+  if (/^LH-\d{2}-\d{5,}$/i.test(term)) return { kind: 'uhid', term: term.toUpperCase() };
+  const mobile = mobileNumber(term);
+  if (mobile) return { kind: 'mobile', term: mobile };
+  if (term.length >= 2 && /^[\p{L}\p{M}][\p{L}\p{M}\p{N} .'’-]*$/u.test(term)) return { kind: 'name', term };
+  throw new DomainError(400, 'INVALID_SEARCH', 'Enter a name prefix, a complete UHID or a 10-digit mobile number.');
+}
+
+export interface AppOptions {
+  databaseUrl: string;
+  poolMax?: number;
+  staticPath?: string;
+  secureCookies?: boolean;
+  timing?: boolean;
+  logger?: boolean;
+}
+
+export async function makeApp(options: AppOptions) {
+  const db = new Database(options.databaseUrl, options.poolMax);
+  const auth = new AuthService(new IdentityRepository(db));
+  const reads = new ReadRepository(db);
+  const registrations = new RegistrationService(db);
+  const app = fastify({
+    logger: options.logger ?? true,
+    logController: new LogController({ disableRequestLogging: true }),
+    genReqId: () => randomUUID(),
+    requestIdHeader: false,
+    bodyLimit: 8192,
+    ajv: { customOptions: { removeAdditional: false, coerceTypes: false } },
+  });
+  const cookieOptions = { httpOnly: true, sameSite: 'strict' as const, secure: options.secureCookies ?? false, path: '/api' };
+
+  await app.register(helmet, {
+    contentSecurityPolicy: { directives: { upgradeInsecureRequests: options.secureCookies ? [] : null } },
+  });
+  await app.register(cookie);
+  await app.register(rateLimit, { global: false });
+  await app.register(swagger, { openapi: { info: { title: 'LIFE HIS Flash', version: '0.1.0' } } });
+
+  app.addHook('onClose', async () => { await db.pool.end(); });
+  app.addHook('onRequest', (request, reply, next) => {
+    const metrics = emptyMetrics();
+    reply.header('x-request-id', request.id);
+    if (request.url.startsWith('/api/')) reply.header('cache-control', 'no-store');
+    requestQueries.run(metrics, next);
+  });
+  app.addHook('preHandler', async request => {
+    if (request.method !== 'POST' || !request.headers.origin) return;
+    const expectedProtocol = options.secureCookies ? 'https://' : 'http://';
+    if (request.headers.origin !== expectedProtocol + request.headers.host) {
+      throw new DomainError(403, 'ORIGIN_DENIED', 'The request origin is not allowed.');
+    }
+  });
+  app.addHook('onSend', async (request, reply, payload) => {
+    if (!request.routeOptions.url?.startsWith('/api/')) return payload;
+    const measures = requestQueries.getStore();
+    if (measures && options.timing) {
+      reply.header('server-timing', [
+        'db;dur=' + measures.totalMs.toFixed(3),
+        'dbmax;dur=' + measures.maxMs.toFixed(3),
+        'queries;desc="' + measures.calls + '"',
+        'acquire;dur=' + measures.acquireMs.toFixed(3),
+      ].join(', '));
+    }
+    request.log.info({
+      route: request.routeOptions.url, method: request.method, status: reply.statusCode,
+      latencyMs: reply.elapsedTime,
+      requestBytes: Number(request.headers['content-length'] || 0),
+      responseBytes: typeof payload === 'string' ? Buffer.byteLength(payload) : Buffer.isBuffer(payload) ? payload.length : 0,
+      db: measures,
+      pool: { total: db.pool.totalCount, idle: db.pool.idleCount, waiting: db.pool.waitingCount },
+    }, 'HIS API request');
+    return payload;
+  });
+  app.setErrorHandler((error, request, reply) => {
+    const err = error as { statusCode?: number; code?: string; validation?: unknown; message?: string };
+    let status = error instanceof DomainError ? error.status : err.validation ? 400 : err.statusCode ?? 500;
+    const temporaryDB = ['55P03', '57014', '40P01', '40001', 'ECONNREFUSED', '57P01'].includes(err.code ?? '');
+    if (temporaryDB) status = 503;
+    const code = error instanceof DomainError ? error.code : err.validation ? 'INVALID_INPUT' :
+      status === 429 ? 'RATE_LIMITED' : status === 503 ? 'TEMPORARILY_UNAVAILABLE' : status < 500 ? 'REQUEST_REJECTED' : 'SERVER_ERROR';
+    const message = error instanceof DomainError ? error.message : err.validation ? 'Check the supplied fields.' :
+      status === 429 ? 'Too many attempts. Try again shortly.' : status === 503 ? 'Service temporarily unavailable. Retry the same submission.' :
+        status < 500 ? 'The request could not be accepted.' : 'The operation could not be completed.';
+    request.log[status >= 500 ? 'error' : 'warn']({ code, status, route: request.routeOptions.url, dbCode: /^[0-9A-Z]{5}$/.test(err.code ?? '') ? err.code : undefined }, 'HIS API rejected');
+    return reply.code(status).send({ code, message, requestId: request.id });
+  });
+
+  app.get('/health', async () => ({ status: 'ok' }));
+  app.get(service + '/openapi.json', { schema: { hide: true } }, async () => app.swagger());
+  app.get('/ready', async (_request, reply) => {
+    try {
+      await reads.ready();
+      return { status: 'ready' };
+    } catch {
+      return reply.code(503).send({ status: 'unavailable' });
+    }
+  });
+
+  app.post<{ Body: schema.In }>(service + '/auth/sign-in', {
+    schema: { body: schema.signIn, response: { 200: schema.staff } },
+    config: { rateLimit: { max: 15, timeWindow: '1 minute' } },
+  }, async (request, reply) => {
+    const start = await auth.signIn(request.body.login, request.body.password);
+    reply.setCookie(SESSION, start.token, { ...cookieOptions, maxAge: start.maxAge });
+    return start.staff;
+  });
+  app.post(service + '/auth/sign-out', async (request, reply) => {
+    await auth.signOut(request.cookies[SESSION]);
+    return reply.clearCookie(SESSION, cookieOptions).code(204).send();
+  });
+  app.get(service + '/me', { schema: { response: { 200: schema.staff } } },
+    request => auth.requireStaff(request.cookies[SESSION]));
+
+  app.get(service + '/op/registration-options', { schema: { response: { 200: schema.masters } } }, async request => {
+    const staff = await auth.requireStaff(request.cookies[SESSION], permissions.registrationView);
+    return reads.options(staff.facilityId);
+  });
+  app.get(service + '/admin/core-masters', { schema: { response: { 200: schema.masterAdmin } } }, async request => {
+    const staff = await auth.requireStaff(request.cookies[SESSION], permissions.mastersView);
+    const masters = await reads.options(staff.facilityId);
+    return { ...masters, roles: await reads.masterRoles(staff.facilityId) };
+  });
+
+  app.post<{ Body: schema.Search }>(service + '/patients/search', {
+    schema: { body: schema.search, response: { 200: schema.searchResults } },
+    config: { rateLimit: { max: 150, timeWindow: '1 minute', keyGenerator: request => request.cookies[SESSION] ?? request.ip } },
+  }, async request => {
+    const staff = await auth.requireStaff(request.cookies[SESSION], permissions.patientSearch);
+    const { kind, term } = searchInput(request.body.term);
+    return reads.patients(staff.facilityId, kind, term);
+  });
+  app.get<{ Params: schema.PatientId }>(service + '/patients/:id', {
+    schema: { params: schema.patientId, response: { 200: schema.patient } },
+  }, async request => {
+    const staff = await auth.requireStaff(request.cookies[SESSION], permissions.patientSearch);
+    const patient = await reads.patient(staff.facilityId, request.params.id);
+    if (!patient) throw new DomainError(404, 'PATIENT_NOT_FOUND', 'Patient not found.');
+    return patient;
+  });
+  app.get<{ Querystring: schema.QueueFilter }>(service + '/op/queue', {
+    schema: { querystring: schema.queueFilter, response: { 200: schema.queue } },
+  }, async request => {
+    const staff = await auth.requireStaff(request.cookies[SESSION], permissions.queueView);
+    return reads.queue(staff.facilityId, request.query.consultantId ?? null);
+  });
+  app.post<{ Body: Registration }>(service + '/patients/registrations', {
+    schema: { body: schema.registration, headers: schema.registrationKey,
+      response: { 200: schema.registrationResult, 201: schema.registrationResult } },
+  }, async (request, reply) => {
+    const staff = await auth.requireStaff(request.cookies[SESSION], permissions.registrationCreate);
+    const key = request.headers['idempotency-key'] as string;
+    const { result, replayed } = await registrations.register(staff, request.body, key, request.id);
+    return reply.code(replayed ? 200 : 201).header('idempotency-replayed', replayed ? 'true' : 'false').send(result);
+  });
+
+  if (options.staticPath) await app.register(staticFiles, { root: options.staticPath });
+  return app;
+}

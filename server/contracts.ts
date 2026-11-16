@@ -1,0 +1,66 @@
+import { Type } from '@sinclair/typebox';
+import type { Static } from '@sinclair/typebox';
+
+const id = Type.String({ format: 'uuid' });
+const code = Type.String({ minLength: 1, maxLength: 20, pattern: '^[A-Z0-9-]+$' });
+const label = Type.String();
+const nonnegative = Type.Integer({ minimum: 0 });
+const options = { additionalProperties: false };
+const textEntry = (maxLength: number, minLength = 0) => Type.String({
+  minLength, maxLength, pattern: '^[^\\u0000-\\u001F\\u007F]*$',
+});
+const strings = <T extends string[]>(...values: T) => Type.Unsafe<T[number]>({ type: 'string', enum: values });
+export const signIn = Type.Object({
+  login: Type.String({ minLength: 1, maxLength: 150 }),
+  password: Type.String({ minLength: 1, maxLength: 256 }),
+}, options);
+export const staff = Type.Object({
+  id: label, displayName: label, facilityId: label, facilityName: label, timeZone: label, permissions: Type.Array(label),
+});
+export const patient = Type.Object({
+  id, uhid: label, name: label, mobile: label, ageAtRegistration: nonnegative, sex: label,
+});
+export const search = Type.Object({ term: Type.String({ minLength: 2, maxLength: 80 }) }, options);
+export const searchResults = Type.Object({ items: Type.Array(patient), hasMore: Type.Boolean() });
+export const registration = Type.Object({
+  firstName: textEntry(80, 1), lastName: textEntry(80),
+  mobile: Type.String({ minLength: 10, maxLength: 20 }), age: Type.Integer({ minimum: 0, maximum: 130 }),
+  birthDate: Type.Optional(Type.String({ pattern: '^\\d{4}-\\d{2}-\\d{2}$' })),
+  sex: strings('Female', 'Male', 'Other'),
+  address: textEntry(240),
+  category: strings('General', 'Senior citizen', 'Staff', 'Corporate', 'BPL / Scheme'),
+  bloodGroup: Type.Optional(strings('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-')),
+  departmentId: code, consultantId: code,
+  visitMode: strings('Walk-in', 'Appointment', 'Teleconsult', 'Emergency'),
+}, options);
+export const registrationResult = Type.Object({
+  patient, encounterId: id, visitId: id,
+  token: Type.Object({ id, code: label, day: label, status: Type.Literal('Waiting'), issuedAt: label }),
+  consultant: Type.Object({ id: label, name: label }),
+});
+export const registrationKey = Type.Object({ 'idempotency-key': id });
+export const patientId = Type.Object({ id }, options);
+export const queueFilter = Type.Object({ consultantId: Type.Optional(code) }, options);
+export const queue = Type.Object({
+  hasMore: Type.Boolean(),
+  items: Type.Array(Type.Object({
+    id, code: label, issuedAt: label, status: label, visitMode: label,
+    patientName: label, uhid: label, consultantId: label, consultantName: label,
+    serviceDay: label, room: Type.Union([label, Type.Null()]), departmentName: label,
+  })),
+});
+export const masters = Type.Object({
+  departments: Type.Array(Type.Object({ id: label, name: label })),
+  consultants: Type.Array(Type.Object({
+    id: label, name: label, departmentId: label, designation: label,
+    room: Type.Union([label, Type.Null()]), newVisitMinor: Type.Union([nonnegative, Type.Null()]),
+  })),
+  services: Type.Array(Type.Object({ id: label, code: label, name: label, standardMinor: nonnegative })),
+});
+export const masterAdmin = Type.Intersect([masters, Type.Object({
+  roles: Type.Array(Type.Object({ name: label, assignedStaff: nonnegative })),
+})]);
+export type In = Static<typeof signIn>;
+export type Search = Static<typeof search>;
+export type PatientId = Static<typeof patientId>;
+export type QueueFilter = Static<typeof queueFilter>;

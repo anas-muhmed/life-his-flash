@@ -1,0 +1,93 @@
+import { createHash } from 'node:crypto';
+import { readFile, readdir } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+import pg from 'pg';
+import { hashPassword } from '../dist/server/services/auth.js';
+
+export const staffFixtures = [
+  ['reception.one', 'MAIN', 'REC01', 'Demo Reception One', 'OP Receptionist', 'registration'],
+  ['reception.two', 'MAIN', 'REC02', 'Demo Reception Two', 'OP Receptionist', 'registration'],
+  ['queue.viewer', 'MAIN', 'VIEW01', 'Demo Queue Viewer', 'Queue Observer', 'queue-observer'],
+  ['branch.reception', 'BRANCH', 'REC01', 'Demo Branch Reception', 'OP Receptionist', 'registration'],
+  ['master.viewer', 'MAIN', 'ADM01', 'Demo Master Reviewer', 'Hospital Administrator', 'master-reviewer'],
+];
+
+export async function migrate(client) {
+  await client.query("SELECT pg_advisory_lock(hashtext('lifehis:migrations'))");
+  try {
+    await client.query(`CREATE TABLE IF NOT EXISTS public.his_migrations (
+      filename text PRIMARY KEY, checksum text NOT NULL, applied_at timestamptz NOT NULL DEFAULT now()
+    )`);
+    const dir = new URL('../db/migrations/', import.meta.url);
+    for (const filename of (await readdir(dir)).filter(x => x.endsWith('.sql')).sort()) {
+      const sql = await readFile(new URL(filename, dir), 'utf8');
+      const checksum = createHash('sha256').update(sql).digest('hex');
+      const row = (await client.query('SELECT checksum FROM public.his_migrations WHERE filename = $1', [filename])).rows[0];
+      if (row && row.checksum !== checksum) throw new Error('Applied migration checksum mismatch: ' + filename);
+      if (row) continue;
+      await client.query('BEGIN');
+      try {
+        await client.query(sql);
+        await client.query('INSERT INTO public.his_migrations(filename, checksum) VALUES ($1, $2)', [filename, checksum]);
+        await client.query('COMMIT');
+      } catch (err) {
+        await client.query('ROLLBACK');
+        throw err;
+      }
+    }
+  } finally {
+    await client.query("SELECT pg_advisory_unlock(hashtext('lifehis:migrations'))");
+  }
+}
+
+export async function seed(client, passwords) {
+  const prepared = await Promise.all(staffFixtures.map(async ([alias]) => {
+    const password = passwords[alias + '@lifehis.test'];
+    if (typeof password !== 'string' || password.length < 18 || password.length > 256) throw new Error('Generated synthetic passwords are required.');
+    return hashPassword(password);
+  }));
+  await client.query('BEGIN');
+  try {
+    await client.query(await readFile(new URL('../db/seed.sql', import.meta.url), 'utf8'));
+    for (const [i, [alias, site, id, name, designation, role]] of staffFixtures.entries()) {
+      await client.query('INSERT INTO his.employees(facility_id,id,display_name,designation) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING', [site,id,name,designation]);
+      await client.query('INSERT INTO his.employee_roles(facility_id,employee_id,role_id) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [site,id,role]);
+      await client.query('INSERT INTO his.staff_identities(facility_id,employee_id,login,password_hash) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING', [site,id,alias+'@lifehis.test',prepared[i]]);
+    }
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  }
+}
+
+export async function provisionRuntime(client, databaseUrl) {
+  const password = decodeURIComponent(new URL(databaseUrl).password);
+  if (!/^[A-Za-z0-9_-]{24,100}$/.test(password)) throw new Error('Use a generated base64url runtime password.');
+  const quoted = (await client.query('SELECT quote_literal($1) AS literal', [password])).rows[0].literal;
+  const exists = (await client.query("SELECT 1 FROM pg_roles WHERE rolname = 'lifehis_app'")).rowCount === 1;
+  if (!exists) await client.query('CREATE ROLE lifehis_app LOGIN IN ROLE his_runtime PASSWORD ' + quoted);
+}
+
+export async function prepare(bootstrapUrl, runtimeUrl, passwords) {
+  for (const url of [bootstrapUrl, runtimeUrl]) {
+    if (!['127.0.0.1', 'localhost', '[::1]'].includes(new URL(url).hostname)) throw new Error('Local database required.');
+  }
+  if (new URL(runtimeUrl).username !== 'lifehis_app') throw new Error('Runtime login must be lifehis_app.');
+  const client = new pg.Client({connectionString: bootstrapUrl});
+  await client.connect();
+  try {
+    await migrate(client);
+    await provisionRuntime(client, runtimeUrl);
+    await seed(client, passwords);
+  } finally { await client.end(); }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const { HIS_SYNTHETIC_ONLY, HIS_BOOTSTRAP_DATABASE_URL, DATABASE_URL, HIS_STAFF_SECRETS_FILE } = process.env;
+  if (HIS_SYNTHETIC_ONLY !== '1' || !HIS_BOOTSTRAP_DATABASE_URL || !DATABASE_URL || !HIS_STAFF_SECRETS_FILE) {
+    throw new Error('Explicit local bootstrap/runtime URLs, synthetic-only flag and generated staff secrets file are required.');
+  }
+  await prepare(HIS_BOOTSTRAP_DATABASE_URL, DATABASE_URL, JSON.parse(await readFile(HIS_STAFF_SECRETS_FILE, 'utf8')));
+  console.log('Local schema and synthetic staff prepared.');
+}

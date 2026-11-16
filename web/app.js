@@ -1,0 +1,443 @@
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-500.css';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/inter/latin-700.css';
+import '@fontsource/jetbrains-mono/latin-500.css';
+import './style.css';
+import { api, RequestError } from './http.js';
+import { btn, esc, ic, nav, opTabs, pageHead, drawIcons } from './ui.js';
+import { blankForm, registrationView, queueView, queueSide } from './registration.js';
+import { dashboard, futureModule, handoffView, mastersView, shell, signInView } from './shell.js';
+
+const root = document.querySelector('#app');
+const view = 'op.registration.view';
+const create = 'op.registration.create';
+const can = permission => state.staff?.permissions.includes(permission) ?? false;
+const routeFromUrl = () => nav.some(item => item[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'dashboard';
+const retryStorage = 'lifehis.registration-command';
+const state = {
+  staff:null, route:routeFromUrl(), tab:'OP Registration', options:null, queue:null, masters:null,
+  form:blankForm(), searchTerm:'', searchOutcome:null, collapsed:false, signingIn:false, submitting:false,
+  pendingKey:sessionStorage.getItem(retryStorage),
+};
+let globalSearchSequence=0;
+let mobileSearchSequence=0;
+let globalTimer;
+let mobileTimer;
+
+function opView() {
+  const allowed = can(view) || can('op.queue.view');
+  if (!allowed) return pageHead('OP Management','Registration and token queue') + '<p class="alert">Your staff role cannot access this workspace.</p>';
+  const actions = btn('Print token slip',{action:'print-token',icon:'printer',disabled:!state.result && !state.queue?.items.length}) +
+    (can(view) ? btn('New registration',{action:'new-registration',icon:'user-plus',primary:true}) : '');
+  const tabs = `<div class="grid grid-cols-2 gap-2 md:grid-cols-5" role="group" aria-label="OP features">${opTabs.map(([label,icon])=>{
+    const active = state.tab === label;
+    const disabled = (label === 'OP Registration' && !can(view)) || (label === 'Token Queue' && !can('op.queue.view'));
+    return `<button type="button" data-action="op-tab" data-value="${esc(label)}" aria-pressed="${active}" ${disabled?'disabled':''}
+      class="module-tab ${active?'module-tab-active':''} disabled:cursor-not-allowed disabled:opacity-50">${ic(icon)}${esc(label)}</button>`;
+  }).join('')}</div>`;
+  const content = state.tab === 'OP Registration' ? registrationView(state,can(create))
+    : state.tab === 'Token Queue' ? `<div class="mt-5">${queueView(state.queue,state.staff.timeZone,state.queueError)}</div>`
+      : '<p class="card mt-5 p-5">This workflow is scheduled for a later slice.</p>';
+  return pageHead('OP Management','Registration, appointments and live token queue',actions) + tabs + content;
+}
+
+function contents() {
+  if (state.route === 'op') return opView();
+  if (state.route === 'dashboard') return dashboard(state,can);
+  if (state.route === 'op-billing') return handoffView(state);
+  if (state.route === 'admin') return mastersView(state,can);
+  return futureModule(state.route);
+}
+
+function render() {
+  const oldFocus = document.activeElement?.id;
+  const scroll = document.querySelector('#main')?.scrollTop ?? 0;
+  root.removeAttribute('aria-busy');
+  root.innerHTML = state.staff ? shell(state,contents(),can) : signInView(state.signInError,state.signingIn);
+  if (state.staff) {
+    document.querySelector('#main').scrollTop=scroll;
+    renderSearch();
+    renderMobileHint();
+  }
+  if (oldFocus) document.getElementById(oldFocus)?.focus({preventScroll:true});
+  drawIcons();
+}
+
+function safeMessage(error) {
+  return error instanceof RequestError
+    ? error.message + (error.requestId ? ' Reference ' + error.requestId + '.' : '')
+    : 'The server could not be reached. Check your connection and retry.';
+}
+
+async function loadOptions() {
+  const operator=state.staff;
+  try {
+    const data=await api('/op/registration-options');
+    if (state.staff !== operator) return;
+    state.options=data;
+    if (!state.form.consultantId) state.form=blankForm(data);
+    state.optionsError=null;
+  } catch (error) {
+    if (state.staff !== operator) return;
+    state.optionsError=safeMessage(error);
+  }
+  if (state.route === 'op') render();
+}
+
+async function loadQueue(consultant) {
+  const operator=state.staff;
+  try {
+    const data=await api('/op/queue' + (consultant ? '?consultantId=' + encodeURIComponent(consultant) : ''));
+    if (state.staff !== operator) return;
+    if (consultant) {
+      const card = document.querySelector('#consultant-queue');
+      if (card && state.result?.consultant.id===consultant) card.innerHTML=queueSide(data,consultant,state.result.token.code);
+      return;
+    }
+    state.queue=data;
+    state.queueError=null;
+  } catch (error) {
+    if (state.staff !== operator) return;
+    if (consultant) {
+      const card=document.querySelector('#consultant-queue');
+      if (card) card.textContent=safeMessage(error);
+      return;
+    }
+    state.queueError=safeMessage(error);
+  }
+  if (state.route==='dashboard' || (state.route==='op' && state.tab==='Token Queue')) render();
+}
+
+async function loadMasters() {
+  const operator=state.staff;
+  try {
+    const data=await api('/admin/core-masters');
+    if (state.staff !== operator) return;
+    state.masters=data;
+    state.mastersError=null;
+  } catch (error) {
+    if (state.staff !== operator) return;
+    state.mastersError=safeMessage(error);
+  }
+  if (state.route==='admin') render();
+}
+
+function hydrate() {
+  if ((state.route === 'op' || state.route === 'dashboard') && can('op.queue.view')) void loadQueue();
+  if (state.route==='op' && can(view) && !state.options) void loadOptions();
+  if (state.route==='op' && state.result && can('op.queue.view')) void loadQueue(state.result.consultant.id);
+  if (state.route==='admin' && can('admin.masters.view')) void loadMasters();
+}
+
+function navigate(route) {
+  state.route=route;
+  if (route==='op' && !can(view)) state.tab='Token Queue';
+  if (location.hash !== '#'+route) history.pushState(null,'','#'+route);
+  render();
+  document.querySelector('#main')?.scrollTo(0,0);
+  hydrate();
+}
+
+function newRegistration() {
+  if (state.submitting) return;
+  state.tab='OP Registration';
+  state.form=blankForm(state.options);
+  state.result=null;
+  state.formError=null;
+  state.canDiscardKey=false;
+  state.mobileMatches=null;
+  mobileSearchSequence++;
+  navigate('op');
+  document.querySelector('#reg-mobile')?.focus();
+}
+
+function setRetry(key) {
+  state.pendingKey=key;
+  if (key) sessionStorage.setItem(retryStorage,key);
+  else sessionStorage.removeItem(retryStorage);
+}
+
+function dobToIso(raw) {
+  if (!raw.trim()) return undefined;
+  const value=raw.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!value) throw new Error('Enter date of birth as DD/MM/YYYY.');
+  return value[3]+'-'+value[2]+'-'+value[1];
+}
+
+function requestBody(form) {
+  if (!form.firstName.trim()) throw new Error('Enter the first name.');
+  if (!/^[0-9 -]+$/.test(form.mobile) || form.mobile.replace(/[ -]/g,'').length !== 10) {
+    throw new Error('Enter a valid 10-digit mobile number.');
+  }
+  const age=Number(form.age);
+  if (!/^\d+$/.test(form.age) || !Number.isInteger(age) || age<0 || age>130) throw new Error('Enter an age from 0 to 130.');
+  if (!form.consultantId) throw new Error('Select a consultant.');
+  return {
+    firstName:form.firstName,lastName:form.lastName,mobile:form.mobile,age,
+    birthDate:dobToIso(form.birthDate),sex:form.sex,address:form.address,category:form.category,
+    bloodGroup:form.bloodGroup==='Not recorded' ? undefined : form.bloodGroup,
+    departmentId:form.departmentId,consultantId:form.consultantId,visitMode:form.visitMode,
+  };
+}
+
+async function submitRegistration(form) {
+  if (state.submitting || state.result || !can(create)) return;
+  state.form={...state.form,...Object.fromEntries(new FormData(form))};
+  state.formError=null;
+  state.canDiscardKey=false;
+  let body;
+  try {
+    body=requestBody(state.form);
+  } catch (error) {
+    state.formError=error.message;
+    render();
+    document.querySelector('#registration-error')?.focus();
+    return;
+  }
+  const operator=state.staff;
+  setRetry(state.pendingKey ?? crypto.randomUUID());
+  state.submitting=true;
+  render();
+  try {
+    const committed=await api('/patients/registrations',{body,key:state.pendingKey});
+    if (operator !== state.staff) return;
+    state.result=committed;
+    setRetry(null);
+  } catch (error) {
+    if (operator !== state.staff) return;
+    state.formError=safeMessage(error);
+    if (['INVALID_INPUT','INVALID_REGISTRATION','CONSULTANT_UNAVAILABLE'].includes(error.code)) setRetry(null);
+    if (error.code==='IDEMPOTENCY_CONFLICT') state.canDiscardKey=true;
+  } finally {
+    if (operator === state.staff) {
+      state.submitting=false;
+      render();
+      if (state.formError) document.querySelector('#registration-error')?.focus();
+      if (state.result) void loadQueue(state.result.consultant.id);
+    }
+  }
+}
+
+function renderSearch() {
+  const target=document.querySelector('#search-results');
+  if (!target) return;
+  const outcome = state.searchOutcome;
+  if (!outcome || state.searchTerm.trim().length < 2) {
+    target.innerHTML='';
+    return;
+  }
+  const itemMarkup = outcome.items?.map((item,i)=>`<div class="flex items-center gap-2 border-b border-slate-100 px-3 py-2">
+    <div class="min-w-0 flex-1"><strong class="block truncate">${esc(item.name)}</strong><span class="text-[11px] text-slate-500">${esc(item.uhid)} · ${esc(item.mobile)}</span></div>
+    <button type="button" class="btn px-2 text-[11px]" data-action="search-patient" data-index="${i}">View patient</button>
+  </div>`).join('');
+  target.innerHTML=`<div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">${itemMarkup ||
+    `<p class="px-3 py-3 text-[12px] text-slate-600">${esc(outcome.message ?? 'No patient matches.')}</p>`}${outcome.hasMore ? '<p class="px-3 py-2 text-slate-500">Refine the name or search by full UHID.</p>' : ''}</div>`;
+}
+
+function clearSearch() {
+  state.searchTerm='';
+  state.searchOutcome=null;
+  globalSearchSequence++;
+  clearTimeout(globalTimer);
+  const input=document.querySelector('#gsearch');
+  if (input) input.value='';
+  renderSearch();
+}
+
+function updateSearch(value) {
+  state.searchTerm=value;
+  state.searchOutcome=null;
+  const sequence = ++globalSearchSequence;
+  const term=value.trim();
+  clearTimeout(globalTimer);
+  renderSearch();
+  if (term.length < 2) return;
+  globalTimer=setTimeout(async()=>{
+    try {
+      const data=await api('/patients/search',{body:{term}});
+      if (sequence === globalSearchSequence) state.searchOutcome=data;
+    } catch(error) {
+      if (sequence === globalSearchSequence) state.searchOutcome={message:safeMessage(error)};
+    }
+    if (sequence === globalSearchSequence) renderSearch();
+  },250);
+}
+
+function renderMobileHint() {
+  const target=document.querySelector('#mobile-hint span');
+  if (!target || !state.mobileMatches) return;
+  if (state.mobileMatches === 'failed') target.textContent='Mobile lookup is unavailable. Verify the patient before registering.';
+  else target.textContent=state.mobileMatches.items.length
+    ? 'An existing patient uses this mobile number. Verify identity before registering.'
+    : 'No existing patient found for this mobile number.';
+}
+
+function updateMobileHint(value) {
+  state.mobileMatches=null;
+  const sequence=++mobileSearchSequence;
+  clearTimeout(mobileTimer);
+  const target=document.querySelector('#mobile-hint span');
+  if (target) target.textContent='Mobile lookup is a duplicate hint. Verify patient identity before registering.';
+  if (!can('patient.search') || !/^[0-9 -]+$/.test(value) || value.replace(/[ -]/g,'').length !== 10) return;
+  mobileTimer=setTimeout(async()=>{
+    try {
+      const data=await api('/patients/search',{body:{term:value}});
+      if (sequence===mobileSearchSequence) state.mobileMatches=data;
+    } catch {
+      if (sequence===mobileSearchSequence) state.mobileMatches='failed';
+    }
+    if (sequence===mobileSearchSequence) renderMobileHint();
+  },350);
+}
+
+function dialog(markup) {
+  const element=document.querySelector('#dialog');
+  if (!element) return;
+  element.innerHTML=markup;
+  drawIcons();
+  element.showModal();
+}
+
+function printToken() {
+  const local=state.result;
+  const queued=state.queue?.items[0];
+  const item=local ? { code:local.token.code, patientName:local.patient.name, uhid:local.patient.uhid,
+    consultantName:local.consultant.name, serviceDay:local.token.day } : queued;
+  if (!item) return;
+  dialog(`<div class="border-b border-slate-200 p-4"><h2 class="text-lg font-semibold">Token slip preview</h2></div>
+    <div class="bg-slate-50 p-5">
+      <div id="print-slip" class="mx-auto max-w-65 rounded-md border border-slate-200 bg-white p-4 text-center">
+        <div class="font-semibold">LIFE Multispeciality Hospital</div><div class="my-3 border-t border-dashed border-slate-300"></div>
+        <div class="text-slate-500 uppercase">Token</div><div class="text-4xl font-bold">${esc(item.code)}</div>
+        <p class="mt-2 font-semibold">${esc(item.consultantName)}</p>
+        <p class="mt-2 text-slate-600">${esc(item.patientName)} · ${esc(item.uhid)}</p><p>${esc(item.serviceDay)}</p>
+      </div>
+    </div><div class="flex justify-end gap-2 p-4">${btn('Close',{action:'close-dialog'})}${btn('Print',{action:'browser-print',icon:'printer',primary:true})}</div>`);
+}
+
+async function patientDetail(index) {
+  const entry=state.searchOutcome?.items?.[index];
+  if (!entry) return;
+  const operator=state.staff;
+  try {
+    const patient=await api('/patients/'+encodeURIComponent(entry.id));
+    if (state.staff !== operator) return;
+    clearSearch();
+    state.selectedPatient=patient;
+    dialog(`<div class="p-5"><h2 class="text-lg font-semibold">${esc(patient.name)}</h2>
+      <p class="mt-1 font-mono">${esc(patient.uhid)}</p><p class="mt-3">${esc(patient.mobile)} · ${esc(patient.sex)} · Age at registration ${esc(patient.ageAtRegistration)}</p>
+      <div class="mt-5 flex justify-end gap-2">${btn('Close',{action:'close-dialog'})}${btn('OP bill',{action:'search-billing',icon:'receipt',primary:true})}</div>
+      </div>`);
+  } catch (error) {
+    if (state.staff === operator) { state.banner=safeMessage(error); render(); }
+  }
+}
+
+root.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const form=event.target;
+  if (form.id==='register-form') { await submitRegistration(form); return; }
+  if (form.id!=='sign-in-form' || state.signingIn) return;
+  const body=Object.fromEntries(new FormData(form));
+  state.signingIn=true;
+  form.querySelector('button').disabled=true;
+  try {
+    state.staff=await api('/auth/sign-in',{body});
+    state.signInError=null;
+    navigate(routeFromUrl());
+  } catch(error) {
+    state.signInError=safeMessage(error);
+  } finally {
+    state.signingIn=false;
+    if (!state.staff) render();
+  }
+});
+
+root.addEventListener('input',event=>{
+  const field=event.target;
+  if (field.id==='gsearch') updateSearch(field.value);
+  if (!field.closest('#register-form') || !field.name) return;
+  state.form[field.name]=field.value;
+  if (field.name==='mobile') updateMobileHint(field.value);
+});
+root.addEventListener('change',event=>{
+  const field=event.target;
+  if (!field.closest('#register-form')) return;
+  if (field.name==='departmentId') {
+    state.form.departmentId=field.value;
+    state.form.consultantId=state.options.consultants.find(item=>item.departmentId===field.value)?.id ?? '';
+    render();
+  } else if (field.name==='consultantId') {
+    state.form.consultantId=field.value;
+    render();
+  }
+});
+
+const actions = {
+  'collapse':()=>{ state.collapsed=!state.collapsed; render(); },
+  'new-registration':newRegistration,
+  'open-queue':()=>{ state.tab='Token Queue'; navigate('op'); },
+  'return-op':()=>navigate('op'),
+  'op-tab':button=>{ state.tab=button.dataset.value; render(); hydrate(); },
+  'print-token':printToken,
+  'close-dialog':()=>document.querySelector('#dialog')?.close(),
+  'browser-print':()=>window.print(),
+  'billing-handoff':()=>{
+    state.handoff=state.result;
+    state.handoffPayment=state.form.payment;
+    navigate('op-billing');
+  },
+  'search-patient':button=>void patientDetail(Number(button.dataset.index)),
+  'search-billing':()=>{
+    state.handoff={patient:state.selectedPatient};
+    state.handoffPayment=null;
+    navigate('op-billing');
+  },
+  'discard-retry':()=>{
+    if (confirm('Verify the prior submission in patient search before starting a different one. Continue?')) {
+      setRetry(null);
+      state.canDiscardKey=false;
+      state.formError=null;
+      render();
+    }
+  },
+  'sign-out':async ()=>{
+    if (state.submitting) return;
+    try {
+      await api('/auth/sign-out',{method:'POST'});
+      clearSearch();
+      mobileSearchSequence++;
+      clearTimeout(mobileTimer);
+      setRetry(null);
+      Object.assign(state,{staff:null,form:blankForm(),result:null,handoff:null,handoffPayment:null,
+        selectedPatient:null,options:null,masters:null,queue:null,banner:null,tab:'OP Registration',
+        mobileMatches:null,formError:null,optionsError:null,mastersError:null,queueError:null,canDiscardKey:false});
+      render();
+    } catch(error) { state.banner=safeMessage(error); render(); }
+  },
+};
+
+root.addEventListener('click',event=>{
+  const target = event.target.closest('[data-action]');
+  if (target) { actions[target.dataset.action]?.(target); return; }
+  const link = event.target.closest('nav a[href^="#"]');
+  if (link) { event.preventDefault(); clearSearch(); navigate(link.hash.slice(1)); return; }
+  if (!event.target.closest('#global-search') && state.searchOutcome) clearSearch();
+});
+document.addEventListener('keydown',event=>{
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase()==='k' && can('patient.search')) {
+    event.preventDefault();
+    document.querySelector('#gsearch')?.focus();
+  }
+  if (event.key==='Escape' && state.searchOutcome) clearSearch();
+});
+window.addEventListener('hashchange',()=>{ if (state.staff && state.route !== routeFromUrl()) navigate(routeFromUrl()); });
+
+try {
+  state.staff=await api('/me');
+  navigate(routeFromUrl());
+} catch (error) {
+  if (error.status!==401) state.signInError=safeMessage(error);
+  render();
+}

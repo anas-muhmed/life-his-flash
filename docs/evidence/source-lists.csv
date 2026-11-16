@@ -1,0 +1,88 @@
+symbol,line,source_excerpt
+TODAY,66,"const TODAY = new Date(2026, 10, 14, 19, 45);"
+TODAY_STR,67,"const TODAY_STR = ""14 Nov 2026"";"
+FEATURE_TREE,70,const FEATURE_TREE = {
+ACTIONS,84,"const ACTIONS = [""View"", ""Create"", ""Edit"", ""Approve""];"
+LAB_PARAMS,753,const LAB_PARAMS = {
+TODAY_ISO,769,"const TODAY_ISO = ""2026-11-14"";"
+STORE_KEY,780,"const STORE_KEY = ""lifehisflash.db.v14"";"
+DOC_TYPES,800,"const DOC_TYPES = [""Doctor"", ""Faculty"", ""Consultant""];"
+DOCS,801,"const DOCS = () => DB.employees.filter((e) => DOC_TYPES.includes(e.empType) && e.status === ""Active"");"
+SCREENS,866,const SCREENS = {};
+ACT,867,const ACT = {};
+MODALS,868,const MODALS = {};
+DRAWERS,869,const DRAWERS = {};
+TONE,955,const TONE = {
+STATUS_TONE,966,const STATUS_TONE = {
+INPUT,993,"const INPUT = ""h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[13px] text-slate-800 outline-none placeholder:text-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"";"
+INPUT_SM,994,"const INPUT_SM = INPUT.replace(""w-full "", """");"
+LOGO_MARK,1041,"const LOGO_MARK = `<svg width=""32"" height=""32"" viewBox=""0 0 32 32"" aria-hidden=""true""><defs><linearGradient id=""lgf"" x1=""0"" y1=""0"" x2=""1"" y2=""1""><stop offset=""0"" stop-color=""#14B8A6""/><stop offset=""1"" stop-color=""#0F766E""/></linearGradient></defs><rect width=""32"" height=""32"" rx=""9"" fill=""url(#lgf)""/><path d=""M12.5 6.5h7v6h6v7h-6v6h-7v-6h-6v-7h6z"" fill=""#fff"" fill-opacity="".2""/><path d=""M17.8 6.6 10.6 17.3h4.9l-1.7 8.1 7.7-11.3h-5z"" fill=""#fff""/></svg>`;"
+NAV,1044,const NAV = [
+SEC_TONE,1069,"const SEC_TONE = { teal: ""border-teal-600"", violet: ""border-violet-600"", indigo: ""border-indigo-600"", amber: ""border-amber-500"", rose: ""border-rose-600"", slate: ""border-slate-700"", sky: ""border-sky-600"" };"
+TAB_DOT,1072,"const TAB_DOT = { teal: ""bg-teal-500"", violet: ""bg-violet-500"", indigo: ""bg-indigo-500"", amber: ""bg-amber-500"", sky: ""bg-sky-500"", rose: ""bg-rose-500"" };"
+NAV_MOD,1179,"const NAV_MOD = { dashboard: ""Dashboard"", op: ""OP Management"", ip: ""IP Management"", workbench: ""Doctor Workbench"", nursing: ""Nursing"", ""op-billing"": ""OP Billing"", ""ip-billing"": ""IP Billing"", pharmacy: ""Pharmacy"", lab: ""Laboratory (LIS)"", purchase: ""Purchase"", inventory: ""Inventory / Stores"", admin: ""Administration"" };"
+BAR_MOD,1181,"const BAR_MOD = { ""S.op.tab"": ""OP Management"", ""S.ip.tab"": ""IP Management"", ""S.wb.feature"": ""Doctor Workbench"", ""S.ph.feature"": ""Pharmacy"", ""S.opb.feature"": ""OP Billing"", ""S.po.feature"": ""Purchase"", ""S.adm.tab"": ""Administration"", ""S.nw.top"": ""Nursing"" };"
+IM_FEAT,1182,"const IM_FEAT = { items: ""Item Master"", vendors: ""Vendor Master"", stores: ""Store Master"", uoms: ""UOM Master"", generics: ""Generic Master"", itemTypes: ""Item Type Master"", itemCats: ""Item Category Master"" };"
+OPM,1186,"const OPM = ""OP Management"", IPM = ""IP Management"", WB = ""Doctor Workbench"", NU = ""Nursing"", PU = ""Purchase"", INV = ""Inventory / Stores"", ADM = ""Administration"";"
+ACT_PERM,1187,const ACT_PERM = {
+C_OP,1237,"const C_OP = ""#0D9488"", C_IP = ""#D97706"";"
+FLOW,1238,const FLOW = [
+TOKEN_PREFIX,1336,"const TOKEN_PREFIX = { D01: ""M"", D02: ""C"", D03: ""O"", D04: ""P"", D05: ""G"", D06: ""N"", D07: ""U"", D08: ""E"", D09: ""X"", D13: ""S"" };"
+SLOTS,1339,"const SLOTS = [""09:00"", ""09:30"", ""10:00"", ""10:30"", ""11:00"", ""11:30"", ""12:00"", ""12:30"", ""14:00"", ""14:30"", ""15:00"", ""15:30""];"
+APPT_DAYS,1452,"const APPT_DAYS = [""2026-11-14"", ""2026-11-15"", ""2026-11-16"", ""2026-11-17"", ""2026-11-18"", ""2026-11-19"", ""2026-11-20""];"
+LEAVE_REASONS,1509,"const LEAVE_REASONS = [""Sick leave"", ""Personal leave"", ""Planned leave"", ""Conference / CME"", ""Emergency duty (OT / cath lab)"", ""Official duty – outstation""];"
+SESS,1571,"const SESS = { AM: ""Morning"", PM: ""Evening"" };"
+CTYPES,1574,"const CTYPES = [[""In-person OPD"", ""user-round""], [""Teleconsultation"", ""video""], [""Priority / Emergency"", ""siren""]];"
+WARDS,1721,"const WARDS = [""General Ward"", ""Semi-Private"", ""Private Room"", ""ICU"", ""CCU"", ""NICU""];"
+SPONSORS,1723,const SPONSORS = {
+IP_TABS,1728,"const IP_TABS = [""Admission"", ""Bed Board"", ""Inpatient Discharge""];"
+BED_STYLE,1740,const BED_STYLE = {
+DIS_CHECKS,1887,"const DIS_CHECKS = [[""summary"", ""Discharge summary drafted"", ""From consult, orders & nursing notes""], [""meds"", ""Medicines reconciled"", ""Pharmacy returns settled""], [""claim"", ""Final claim with insurer / payer"", ""Final bill sent for settlement""], [""nursing"", ""Nursing handover done"", ""Belongings, lines removed, vitals stable""], [""followup"", ""Follow-up booked"", ""OPD review in 7 days""], [""bill"", ""Final bill settled"", ""Settled in IP Billing""]];"
+ICD,1920,"const ICD = [[""I20.0"", ""Unstable angina""], [""R07.4"", ""Chest pain, unspecified""], [""I10"", ""Essential hypertension""], [""E11.9"", ""Type 2 diabetes mellitus""], [""E78.5"", ""Hyperlipidaemia""], [""N17.9"", ""Acute kidney injury""], [""E87.5"", ""Hyperkalaemia""], [""J18.9"", ""Pneumonia, unspecified""], [""A09"", ""Infectious gastroenteritis""], [""J06.9"", ""Acute URTI""]];"
+DOSES,1921,"const DOSES = [""1-0-0"", ""0-1-0"", ""0-0-1"", ""1-0-1"", ""1-1-1"", ""SOS""];"
+ORDER_GROUPS,1922,"const ORDER_GROUPS = [""G02"", ""G07"", ""G03"", ""G06""];"
+SOAP_KEYS,1925,"const SOAP_KEYS = [[""cc"", ""Chief Complaints""], [""hpi"", ""History of Present Illness""], [""medhx"", ""Medication History""], [""surghx"", ""Surgical History""]];"
+WB_FEATURES,1926,const WB_FEATURES = [
+WB_DENSE,1938,"const WB_DENSE = () => S.route === ""workbench"" && [""OP Consultation"", ""IP Consultation""].includes(S.wb.feature);"
+DEPT_DOT,2011,"const DEPT_DOT = { D01: ""bg-sky-500"", D02: ""bg-rose-500"", D03: ""bg-amber-500"", D04: ""bg-violet-500"", D05: ""bg-pink-500"", D06: ""bg-teal-500"", D07: ""bg-indigo-500"", D08: ""bg-lime-500"", D09: ""bg-red-600"", D13: ""bg-orange-500"" };"
+DURS,2243,"const DURS = [""1 day"", ""2 days"", ""3 days"", ""5 days"", ""7 days"", ""10 days"", ""14 days"", ""15 days"", ""21 days"", ""30 days"", ""60 days"", ""90 days""];"
+NW_TABS,2312,"const NW_TABS = [""Nursing order"", ""Service orders"", ""Medication orders"", ""MAR"", ""Order Set""];"
+NW_LBL,2313,"const NW_LBL = { ""Nursing order"": ""Nursing Assessment / Notes"", ""Service orders"": ""Ward Service Orders"", ""Medication orders"": ""Medication Orders"", MAR: ""MAR"", ""Order Set"": ""Nursing Order Set"" };"
+NW_QUICK_SVC,2316,"const NW_QUICK_SVC = [""S036"", ""S034"", ""S035"", ""S037"", ""S013"", ""S018"", ""S026"", ""S022""];"
+FREQS,2421,"const FREQS = [""1-0-0"", ""0-1-0"", ""0-0-1"", ""1-0-1"", ""1-1-1"", ""1-1-1-1"", ""OD"", ""BD"", ""TID"", ""QID"", ""HS"", ""SOS"", ""STAT""];"
+FREQ_N,2422,"const FREQ_N = { OD: 1, BD: 2, TID: 3, QID: 4, HS: 1, SOS: 1, STAT: 1 };"
+WHENS,2424,"const WHENS = [""After food"", ""Before food"", ""With food"", ""At bedtime"", ""Empty stomach"", ""IV"", ""IM"", ""SC"", ""Nebulise"", ""Topical""];"
+LAB_DONE,2542,"const LAB_DONE = [""Validated"", ""Reported""];"
+PILL,2559,"const PILL = { emerald: ""bg-emerald-50 text-emerald-700 ring-emerald-200"", amber: ""bg-amber-50 text-amber-800 ring-amber-200"", indigo: ""bg-indigo-50 text-indigo-700 ring-indigo-200"", slate: ""bg-slate-100 text-slate-500 ring-slate-200"" };"
+PV_COLS,2561,"const PV_COLS = ""grid-template-columns:30px minmax(0,1fr) 196px 118px 124px 92px"";"
+NW_TOP,2641,"const NW_TOP = [""Nursing Station"", ""Nursing Workbench"", ""Bed Transfer""];"
+VSTYLE,2665,"const VSTYLE = (pp, v) => { const fl = v != null && pp ? vitalFlag(pp, v) : """"; return fl === ""H"" ? ""font-bold text-rose-600"" : fl === ""L"" ? ""font-bold text-blue-600"" : ""font-semibold text-slate-900""; };"
+MAR_SLOTS,2741,"const MAR_SLOTS = { ""1-0-0"": [""08:00""], ""0-1-0"": [""14:00""], ""0-0-1"": [""20:00""], ""1-0-1"": [""08:00"", ""20:00""], ""1-1-1"": [""08:00"", ""14:00"", ""20:00""], ""1-1-1-1"": [""06:00"", ""12:00"", ""18:00"", ""24:00""], OD: [""08:00""], BD: [""08:00"", ""20:00""], TID: [""06:00"", ""14:00"", ""22:00""], QID: [""06:00"", ""12:00"", ""18:00"", ""24:00""], HS: [""21:00""], SOS: [""PRN""], STAT: [""STAT""] };"
+SCHEMES,2757,"const SCHEMES = [[""None"", 0], [""Senior citizen (10%)"", 10], [""Staff (25%)"", 25], [""Free health camp (15%)"", 15], [""Doctor's discretion (20%)"", 20]];"
+OPB_FEATURES,2908,"const OPB_FEATURES = () => [{ label: ""Direct OP Billing"", icon: ""receipt"" }, { label: ""Doctor Ordered Pending Services"", icon: ""clipboard-list"", count: DB.opOrders.filter((o) => o.status !== ""Billed"").length }, { label: ""Bill Cancellation / Refund"", icon: ""undo-2"" }];"
+CANCEL_REASONS,2929,"const CANCEL_REASONS = [""Test not done – patient left"", ""Duplicate billing"", ""Wrong service billed"", ""Doctor cancelled the order"", ""Tariff error"", ""Patient request""];"
+CAT_TONE,2967,"const CAT_TONE = { ""Room rent"": ""dark"", Consultation: ""blue"", Laboratory: ""teal"", Radiology: ""violet"", Diagnostics: ""violet"", Procedures: ""red"", Nursing: ""slate"", Pharmacy: ""amber"", Consumables: ""amber"", Admin: ""slate"" };"
+CAT_ORDER,2968,"const CAT_ORDER = [""Room rent"", ""Consultation"", ""Laboratory"", ""Radiology"", ""Diagnostics"", ""Procedures"", ""Nursing"", ""Pharmacy"", ""Consumables"", ""Admin""];"
+LAB_FLOW,3097,"const LAB_FLOW = [""Ordered"", ""Collected"", ""Received"", ""In process"", ""Validated"", ""Reported""];"
+LAB_NEXT,3098,"const LAB_NEXT = { Ordered: [""Collect sample"", ""Collected"", ""test-tube""], Collected: [""Receive in lab"", ""Received"", ""inbox""], Received: [""Start processing"", ""In process"", ""flask-conical""], ""In process"": [""Enter results"", null, ""pencil""], Validated: [""Release report"", ""Reported"", ""send""] };"
+PH_STORE,3146,"const PH_STORE = ""ST02"";"
+PH_FEATURES,3148,const PH_FEATURES = () => [
+PO_STATUSES,3299,"const PO_STATUSES = [""All"", ""Draft"", ""Pending approval"", ""Approved"", ""Partially received"", ""Completed"", ""Rejected""];"
+PUR_FEATURES,3300,const PUR_FEATURES = () => [
+PO_DISP,3312,"const PO_DISP = { Approved: [""Approved · Pending GRN"", ""blue""], ""Partially received"": [""Partially Received"", ""amber""], Completed: [""Completed"", ""green""], ""Pending approval"": [""Pending approval"", ""amber""], Draft: [""Draft"", ""slate""], Rejected: [""Rejected"", ""red""] };"
+INV_GROUPS,3492,const INV_GROUPS = () => [
+INV_RENDER,3514,"const INV_RENDER = () => ({ ""Store Master"": () => invMaster(""stores""), ""UOM Master"": () => invMaster(""uoms""), ""Vendor Master"": () => invMaster(""vendors""), ""Generic Master"": () => invMaster(""generics""), ""Item Type Master"": () => invMaster(""itemTypes""), ""Item Category Master"": () => invMaster(""itemCats""), ""Item Master"": () => invMaster(""items""),"
+IM,3526,const IM = {
+IM_TITLE,3541,"const IM_TITLE = { stores: ""Store Master"", uoms: ""UOM Master"", vendors: ""Vendor Master"", generics: ""Generic Master"", itemTypes: ""Item Type Master"", itemCats: ""Item Category Master"", items: ""Item Master"" };"
+BILL_CATS,3687,"const BILL_CATS = [""Consultation"", ""Laboratory"", ""Radiology"", ""Diagnostics"", ""Room rent"", ""Nursing"", ""Procedures"", ""Admin""];"
+MASTER,3688,const MASTER = {
+ADMIN_FEATURES,3740,const ADMIN_FEATURES = [
+MOD_ICON,3829,"const MOD_ICON = { Dashboard: ""layout-dashboard"", ""OP Management"": ""user-plus"", ""IP Management"": ""bed-double"", ""Doctor Workbench"": ""stethoscope"", Nursing: ""heart-pulse"", ""OP Billing"": ""receipt"", ""IP Billing"": ""file-text"", Pharmacy: ""pill"", ""Laboratory (LIS)"": ""flask-conical"", Purchase: ""shopping-cart"", ""Inventory / Stores"": ""warehouse"", Administration: ""settings"" };"
+ACT_LBL,3830,"const ACT_LBL = { View: ""View / Access"", Create: ""Create / Add"", Edit: ""Edit / Update"", Approve: ""Approve / Delete"" };"
+TOTAL_PERMS,3833,"const TOTAL_PERMS = () => Object.values(FEATURE_TREE).reduce((a, fs) => a + fs.length, 0) * ACTIONS.length;"
+WARD_LIST,3870,const WARD_LIST = () => [...new Set(DB.beds.map((b) => b.ward))];
+VT_TONE,3899,"const VT_TONE = { teal: ""bg-teal-50 text-teal-800 ring-teal-200"", emerald: ""bg-emerald-50 text-emerald-800 ring-emerald-200"", amber: ""bg-amber-50 text-amber-800 ring-amber-200"", violet: ""bg-violet-50 text-violet-800 ring-violet-200"", slate: ""bg-slate-100 text-slate-700 ring-slate-200"" };"
+FU_DAYS,3913,"const FU_DAYS = () => Math.max(1, num(DB.settings.followUpDays) || 14);"
+SOAP_SECTIONS,3960,"const SOAP_SECTIONS = [""Chief Complaints"", ""History of Present Illness"", ""Medication History"", ""Surgical History""];"
+DOW,3996,"const DOW = [""Mon"", ""Tue"", ""Wed"", ""Thu"", ""Fri"", ""Sat"", ""Sun""];"
+TIMES,4016,const TIMES = []; for (let m = 7 * 60; m <= 20 * 60; m += 30) TIMES.push(toHHMM(m));
