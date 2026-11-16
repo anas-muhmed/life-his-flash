@@ -42,7 +42,7 @@ function opView() {
   const content = state.tab === 'OP Registration' ? registrationView(state,can(create))
     : state.tab === 'Token Queue' ? `<div class="mt-5">${queueView(state.queue,state.staff.timeZone,state.queueError)}</div>`
       : '<p class="card mt-5 p-5">' + esc(state.tab) + ' is unavailable in Slice 1.</p>';
-  return pageHead('OP Management','Registration, appointments and live token queue',actions) + tabs + content;
+  return pageHead('OP Management','Registration and today’s token queue',actions) + tabs + content;
 }
 
 function contents() {

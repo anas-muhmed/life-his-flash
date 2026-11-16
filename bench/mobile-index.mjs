@@ -10,15 +10,21 @@ import pg from 'pg';
 import { startLocal } from '../scripts/local-runtime.mjs';
 import { patientSearchSql } from '../dist/server/repositories/reads.js';
 
-const indexName = 'patients_facility_mobile_uhid_idx';
-const indexSql = 'CREATE INDEX ' + indexName + ' ON his.patients (facility_id, mobile, uhid)';
+const orderedIndex = 'patients_facility_mobile_uhid_idx';
+const compactIndex = 'patients_mobile_lookup_idx';
+const strategy = process.env.HIS_MOBILE_STRATEGY ?? 'ordered';
+assert.ok(['ordered','compact'].includes(strategy));
+const indexName = strategy === 'ordered' ? orderedIndex : compactIndex;
+const createIndex = (name, columns) => 'CREATE INDEX ' + name + ' ON his.patients (' + columns + ')';
+const orderedSql = createIndex(orderedIndex,'facility_id, mobile, uhid');
+const indexSql = strategy === 'ordered' ? orderedSql : createIndex(compactIndex,'mobile');
 const out = resolve(process.env.HIS_BENCH_OUT ?? '../work/lifehis-slice1/mobile-index');
 const rounds = Number(process.env.HIS_MOBILE_PAIRS ?? 4);
 assert.ok(Number.isInteger(rounds) && rounds >= 2 && rounds % 2 === 0);
 const generatedRows = 100000;
 const timing = {readVus:50,writeVus:10,periodMs:500,measureSeconds:8,warmupSeconds:3};
 const criteria = {
-  minimumMobileP95ReductionPct:25, requireOrderedHotScanAndReducedBuffers:true,
+  minimumMobileP95ReductionPct:25, maximumHotBufferFraction:.10,
   maximumWriteP95IncreasePct:20, writeP95AbsoluteAllowanceMs:3,
   maximumLogicalWalIncreasePct:25, maximumIndexBytes:6*1024*1024,
   requireEquivalentResultsAndZeroErrors:true,
@@ -146,7 +152,7 @@ async function withDb(fn) {
     await runtime.connect();
     // The production-style migration may be installed on a fresh cluster.
     // Remove it only in this disposable experiment before loading the fixture.
-    await run.admin.query('DROP INDEX IF EXISTS his.'+indexName);
+    await run.admin.query('DROP INDEX IF EXISTS his.'+orderedIndex+',his.'+compactIndex);
     await seed(run);
     return await fn(run,runtime);
   } finally { try { await runtime.end(); } finally { await run.stop(); } }
@@ -157,12 +163,13 @@ const screening=await withDb(async(run,runtime)=>{
   for (const [label,sql] of [
     ['mobile','CREATE INDEX probe_idx ON his.patients (mobile)'],
     ['facility-mobile','CREATE INDEX probe_idx ON his.patients (facility_id, mobile)'],
-    ['facility-mobile-uhid',indexSql],
+    ['facility-mobile-uhid',orderedSql],
   ]) {
     const start=performance.now();
     await run.admin.query(sql);
-    observations.push({...await describe(run,runtime,label),buildMs:performance.now()-start});
-    await run.admin.query('DROP INDEX his.'+(label==='facility-mobile-uhid'?indexName:'probe_idx'));
+    const buildMs=performance.now()-start;
+    observations.push({...await describe(run,runtime,label),buildMs});
+    await run.admin.query('DROP INDEX his.'+(label==='facility-mobile-uhid'?orderedIndex:'probe_idx'));
   }
   return observations;
 });
@@ -228,5 +235,5 @@ for(const variant of ['control','treatment']){
 }
 await writeFile(resolve(out,'mobile-index-experiment.json'),JSON.stringify({
   description:'Matched exact-mobile API and write workloads on independent synthetic PostgreSQL clusters. AB/BA alternates per pair.',
-  settings:{timing,rounds,generatedRows,fixtureRows:3,criteria,indexSql},environment,fixture,screening,samples,summary,
+  settings:{timing,rounds,generatedRows,fixtureRows:3,criteria,strategy,indexSql},environment,fixture,screening,samples,summary,
 },null,2)+'\n');
