@@ -16,7 +16,7 @@ async function shutdown() {
     if (process.connected) process.disconnect();
   }
 }
-process.on('message', message => { if (message === 'shutdown') void shutdown(); });
+process.on('message', message => { if (message === 'lifehis:drain') void shutdown(); });
 process.once('disconnect', () => { void shutdown(); });
 
 try {
