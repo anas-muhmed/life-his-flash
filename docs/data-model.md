@@ -46,3 +46,11 @@ erDiagram
 [PROPOSED] Index admitted balances and current due work via narrow partial/composite indexes, appointment slot/doctor/day, unique patient UHID, normalized phone and scoped name search, samples by status + priority/date, chronological encounter/charge and lot queues by store/item/eligibility/expiry. Derive query/index choices from actual plans and realistic synthetic volumes. Consider a stored projection only after measurements. PostgreSQL constraints and transactional checks protect correctness independent of index tuning.
 
 [UNVERIFIED] Column types/ranges to be confirmed, identity and timezone semantics, legacy crosswalk, external interfaces and signed clinical/financial rules. Never infer legacy compatibility from the seed names/statuses. [Legacy integration plan](legacy-integration-plan.md)
+
+## Slice 1 physical implementation
+
+[OBSERVED] Migration db/migrations/001_foundation.sql implements the private his schema. Facilities own department/employee and patient scope. A patient ID participates with facility_id in the encounter FK. The encounter and service day bind the OP visit, and the visit and service day bind its one token. Service day and display year derive from the facility timezone through PostgreSQL. UHID and token display codes use sequences. Uniqueness does not require gap-free numbering.
+
+Staff identities and sessions attach to scoped employees. Employee roles grant a small Slice 1 permission set. Department, consultant, service and New Visit tariff fixtures are read-only through the API. The enrollment catalog does not decide provider calendar capacity. Patient contact and DOB are validated inputs. Age is explicitly age at registration.
+
+Registration commands have composite scope (facility_id, employee_id, command_key), normalized body hash and committed token FK. Audit events hold the authenticated actor and request correlation. Database grants exclude runtime modification/removal of audit rows. The current OP token status is Waiting. Further states require Slice 2 or later migrations. All physical names remain provisional in the [legacy mapping CSV](legacy-schema-mapping.csv).

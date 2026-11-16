@@ -22,3 +22,17 @@ flowchart LR
 5. Establish safe request IDs, timing, query/payload/pool metrics and health/ready probes in the first executable slice. Bound pools based on aggregate connection budget. Check direct IPv6 vs session pooler in the approved target using actual Dashboard settings. Use a single HTTPS backend and static frontend. Deployment, credentials and PHI need approval. [Measurement plan](metrics/README.md)
 
 [UNVERIFIED] Runtime/framework versions, Supabase network/auth compatibility, provisioned staging and external integrations. Verify at the applicable slice. No application code or schema has been built in Mode 1.
+
+## Slice 1 implementation
+
+[OBSERVED] The v14-compatible vanilla UI under web/ calls Fastify /api/v1 over loopback. Separate session, catalog read and registration repositories use parameterized pg queries with typed result projections. The database port is local and the compiled static build is served from the same origin. OpenAPI at /api/v1/openapi.json derives from route contracts. Physical identifiers live in repositories, migrations and database tooling. PostgreSQL supplied the authoritative data shown by two separate staff contexts.
+
+| Boundary | Verified behavior |
+|---|---|
+| Session | Server verifies the opaque cookie's stored hash, expiry/revocation, active employee and grants. Synthetic sign-in uses generated credentials and scrypt. Browser SameSite/HttpOnly and origin check protect the local command path. |
+| Registration | Fastify validates body and idempotency key, then applies Create. The transaction claims the key, locks roster, inserts subject/encounter/visit/token/audit and records the token outcome. Failed audit rolls back all effects. |
+| Reads | Query scopes derive from the session. Search takes a body so clinical identifiers stay out of URLs. Queue projections max 50 rows and search max 8. Master views are read-only and independently authorized. |
+| Health and diagnostics | Health and DB readiness endpoints, request IDs, safe structured status/bytes/timings, and opt-in DB-call telemetry. Append-only audit via database grants. |
+| Limits | Database FKs guard facility relationships while the service enforces read scope. The local runtime DB role can read the private schema for authorized API operations. A later hosted configuration needs specific tenancy, retention, secret rotation and Supabase verification. |
+
+[Evidence and reproduction](evidence/slice-1/README.md)
