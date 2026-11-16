@@ -36,3 +36,7 @@ npm run verify:benchmark -- --scenario REG-01
 5. From observability slice add PHI-safe OpenTelemetry HTTP/framework/DB spans and a local viewer if feasible. For release evidence record CI times, container size and build/deploy timings, restart/health/readiness, trace coverage, rollback, observed backup restore duration, agreed RPO/RTO and SLO/error budget coverage. Employer approval required for external disclosure.
 
 Use [engineering impact ledger](engineering-impact-ledger.csv) and [career evidence template](../career/ENGINEERING_IMPACT.md). Every optimization requires hypothesis, before, change, after and correctness check. REG-01 and REG-02 are BASELINE_MEASURED. Further scenarios remain NOT_MEASURED until equivalent evidence exists.
+
+## Slice 1 acceptance experiment
+
+REG-03 rejected the wider facility/mobile/UHID candidate under the write p95 gate. REG-04 retained the compact non-unique mobile B-tree. Compare to the matched exact-mobile controls. The initial mixed-search baseline and original EXPLAIN remain separate. [Experiment and reproduction](../evidence/slice-1-acceptance/README.md)

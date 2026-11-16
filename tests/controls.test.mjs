@@ -166,7 +166,8 @@ test('Chrome acceptance exercises navigation, form controls, safe slips and staf
   assert.equal((await submitThroughUi(409)).code,'CONSULTANT_UNAVAILABLE');
   await page.locator('#reg-consultant-DR12').waitFor({state:'detached'});
   assert.equal(await field('First name *').inputValue(),'Uncertain');
-  assert.equal(await page.locator('#reg-consultant-DR01').isChecked(),true);
+  assert.equal(await page.locator('#reg-consultant-DR01').isChecked(),false);
+  assert.equal(await btn('Register & generate token').isEnabled(),false);
   t.diagnostic('Checking queue.');
   await btn('Token Queue').click();
   await page.getByRole('cell',{name:newer.token.code,exact:true}).waitFor();
@@ -188,6 +189,21 @@ test('Chrome acceptance exercises navigation, form controls, safe slips and staf
     t.diagnostic('Chrome print PDF contained only the chosen synthetic slip.');
   }
   await btn('Close').click();
+  let holdQueue;
+  const queueIntercepted=new Promise(resolve=>{
+    holdQueue=resolve;
+  });
+  await page.route('**/api/v1/op/queue',route=>holdQueue(route),{times:1});
+  await nav('Dashboard').click();
+  const queueRequest=await queueIntercepted;
+  await btn('Token slip for '+older.token.code).click();
+  const refreshed=page.waitForResponse(response=>response.url().endsWith('/api/v1/op/queue')&&response.ok());
+  await queueRequest.continue();
+  await refreshed;
+  await page.getByRole('dialog',{name:'Token slip preview'}).waitFor();
+  await page.locator('#print-slip').getByText(older.token.code,{exact:true}).waitFor();
+  await btn('Close').click();
+  await nav('OP Management').click();
   await btn('OP Registration').click();
   await fillRetry();
   t.diagnostic('Checking switching.');
@@ -218,6 +234,9 @@ test('Chrome acceptance exercises navigation, form controls, safe slips and staf
   });
   assert.equal(stale.status(),409);
   assert.equal((await stale.json()).code,'SESSION_CHANGED');
+  assert.equal((await run.admin.query(
+    "SELECT count(*)::int AS n FROM his.patients WHERE facility_id='BRANCH' AND mobile=$1",[form.mobile],
+  )).rows[0].n,0);
 
   await btn('Sign out').click();
   await signIn('reception.one');

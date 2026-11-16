@@ -13,3 +13,9 @@
 **Pending** [CLIENT DECISION] Real patient matching/merge, OP schedules/capacity/charges, timezone, staff issuer and scope rules, clinical and financial authority, hosting/retention and legacy schema access. Legacy table names remain PENDING. [Business rules](BUSINESS_RULES_AND_GAPS.md) · [Risk regression tracker](RISK_REGRESSION_TRACKER.md)
 
 **Next executable task** [PROPOSED] After authorization, keep this baseline pinned and design the Slice 2 appointment claim and visit/check-in transaction. Model dated capacity, leave and provider schedule, exact appointment→encounter→Waiting token link and an idempotent check-in. Start with two independently signed-in receptionists racing the same synthetic unit-capacity slot. Resolve affected policies before live activation.
+
+## Acceptance checkpoint
+
+The focused Slice 1 pass verified all displayed in-scope controls, same-browser staff changes, and migration 002 on local PostgreSQL. The compact non-unique mobile B-tree met the planned gates. The wider candidate failed the registration p95 gate. The original v14 bytes and original performance artifacts match the previous checkpoint. [Control inventory](evidence/slice-1-acceptance/UI_INTERACTION_AUDIT.md) · [Matched evidence](evidence/slice-1-acceptance/README.md)
+
+Slice 2 awaits authorization. Keep synthetic acceptance and hosted readiness separate.

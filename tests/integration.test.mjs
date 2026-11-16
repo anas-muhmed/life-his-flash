@@ -41,8 +41,16 @@ test('Slice 1 against a provisioned PostgreSQL cluster', {timeout:120_000}, asyn
   await t.test('health, readiness, repeatable migration and generated OpenAPI', async ()=>{
     assert.deepEqual(await (await request('/health')).json(),{status:'ok'});
     assert.deepEqual(await (await request('/ready')).json(),{status:'ready'});
+    const migrationLedger='SELECT filename, checksum FROM public.his_migrations ORDER BY filename';
+    const applied=(await admin.query(migrationLedger)).rows;
     await migrate(admin);
-    assert.equal((await admin.query('SELECT count(*)::int AS count FROM public.his_migrations')).rows[0].count,1);
+    assert.deepEqual((await admin.query(migrationLedger)).rows,applied);
+    assert.ok(applied.some(row=>row.filename==='002_mobile_lookup.sql'));
+    const lookup=(await admin.query(`SELECT indisvalid,indisunique,pg_get_indexdef(indexrelid) AS definition
+      FROM pg_index WHERE indexrelid='his.patients_mobile_lookup_idx'::regclass`)).rows[0];
+    assert.equal(lookup.indisvalid,true);
+    assert.equal(lookup.indisunique,false);
+    assert.match(lookup.definition,/USING btree \(mobile\)$/);
     const docs=await (await request('/api/v1/openapi.json')).json();
     assert.ok(docs.paths['/api/v1/patients/registrations'].post);
   });
