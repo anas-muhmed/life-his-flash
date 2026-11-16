@@ -17,6 +17,7 @@ import * as schema from './contracts.js';
 
 const SESSION = 'lifehis_staff';
 const service = '/api/v1';
+const safeDatabaseCode = (code: string | undefined) => /^[0-9A-Z]{5}$/.test(code ?? '') ? code : undefined;
 
 function searchInput(value: string): { kind: SearchKind; term: string } {
   const term = value.trim().replace(/\s+/g, ' ');
@@ -48,6 +49,10 @@ export async function makeApp(options: AppOptions) {
     requestIdHeader: false,
     bodyLimit: 8192,
     ajv: { customOptions: { removeAdditional: false, coerceTypes: false } },
+  });
+  db.pool.on('error', error => {
+    const code = (error as Error & { code?: string }).code;
+    app.log.warn({ dbCode: safeDatabaseCode(code) }, 'Idle PostgreSQL connection closed');
   });
   const cookieOptions = { httpOnly: true, sameSite: 'strict' as const, secure: options.secureCookies ?? false, path: '/api' };
 
@@ -103,7 +108,7 @@ export async function makeApp(options: AppOptions) {
     const message = error instanceof DomainError ? error.message : err.validation ? 'Check the supplied fields.' :
       status === 429 ? 'Too many attempts. Try again shortly.' : status === 503 ? 'Service temporarily unavailable. Retry the same submission.' :
         status < 500 ? 'The request could not be accepted.' : 'The operation could not be completed.';
-    request.log[status >= 500 ? 'error' : 'warn']({ code, status, route: request.routeOptions.url, dbCode: /^[0-9A-Z]{5}$/.test(err.code ?? '') ? err.code : undefined }, 'HIS API rejected');
+    request.log[status >= 500 ? 'error' : 'warn']({ code, status, route: request.routeOptions.url, dbCode: safeDatabaseCode(err.code) }, 'HIS API rejected');
     return reply.code(status).send({ code, message, requestId: request.id });
   });
 

@@ -71,6 +71,7 @@ export async function startLocal({ persistent = false, httpPort = 0, timing = fa
     const runtime = 'postgresql://lifehis_app:' + credentials.runtime + endpoint;
     await prepare(bootstrap, runtime, credentials.staff);
     admin = new pg.Client({connectionString:bootstrap});
+    admin.on('error', () => app?.log.warn('Local bootstrap connection closed'));
     await admin.connect();
     app = await makeApp({databaseUrl:runtime, staticPath:resolve('web/dist'), timing, logger});
     const url = await app.listen({host:'127.0.0.1',port:httpPort});
