@@ -36,9 +36,12 @@ export class AuthService {
     return { token, maxAge: lifetime, staff: await this.requireStaff(token) };
   }
 
-  async requireStaff(token: string | undefined, permission?: Permission): Promise<Staff> {
+  async requireStaff(token: string | undefined, permission?: Permission, expectedContext?: string | string[]): Promise<Staff> {
     const actor = token && bearerPattern.test(token) ? await this.repository.principal(tokenHash(token)) : undefined;
     if (!actor) throw new DomainError(401, 'SIGN_IN_REQUIRED', 'Sign in to continue.');
+    if (expectedContext !== undefined && expectedContext !== encodeURIComponent(actor.facilityId) + '/' + encodeURIComponent(actor.id)) {
+      throw new DomainError(409, 'SESSION_CHANGED', 'The staff session changed. Sign in again.');
+    }
     if (permission && !actor.permissions.includes(permission)) {
       throw new DomainError(403, 'ACCESS_DENIED', 'Your staff role cannot perform this action.');
     }

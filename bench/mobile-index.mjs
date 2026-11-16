@@ -94,7 +94,8 @@ async function exercise(run,sessions,corpus,operation,seconds) {
       const started=performance.now();
       try {
         const response=await fetch(run.url+path,{method:'POST',signal:AbortSignal.timeout(8000),
-          headers:{cookie,'content-type':'application/json',...(!search?{'idempotency-key':randomUUID()}:{})},
+          headers:{cookie,'content-type':'application/json','x-his-staff-context':facility+'/REC01',
+            ...(!search?{'idempotency-key':randomUUID()}:{})},
           body:JSON.stringify(body)});
         const result=await response.json();
         const duration=performance.now()-started;

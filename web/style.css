@@ -42,7 +42,12 @@
 }
 
 @media print {
-  body * { visibility: hidden; }
-  #print-slip, #print-slip * { visibility: visible; }
-  #print-slip { position: fixed; inset: 0 auto auto 0; width: 76mm; background: white; color: black; }
+  body:has(#dialog[open] #print-slip) #app,
+  #dialog:has(#print-slip) > :not(:has(#print-slip)) { display: none; }
+  #dialog:has(#print-slip) {
+    position: static; inset: auto; margin: 0; width: auto; max-height: none;
+    overflow: visible; border: 0; box-shadow: none;
+  }
+  #dialog:has(#print-slip)::backdrop { display: none; }
+  #print-slip { margin: 0; width: 76mm; background: white; color: black; }
 }

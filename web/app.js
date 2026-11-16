@@ -4,7 +4,7 @@ import '@fontsource/inter/latin-600.css';
 import '@fontsource/inter/latin-700.css';
 import '@fontsource/jetbrains-mono/latin-500.css';
 import './style.css';
-import { api, RequestError } from './http.js';
+import { api, RequestError, setApiStaff } from './http.js';
 import { btn, esc, ic, nav, opTabs, pageHead, drawIcons } from './ui.js';
 import { blankForm, registrationView, queueView, queueSide } from './registration.js';
 import { dashboard, futureModule, handoffView, mastersView, shell, signInView } from './shell.js';
@@ -14,11 +14,14 @@ const view = 'op.registration.view';
 const create = 'op.registration.create';
 const can = permission => state.staff?.permissions.includes(permission) ?? false;
 const routeFromUrl = () => nav.some(item => item[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'dashboard';
-const retryStorage = 'lifehis.registration-command';
+const openTab = label => label === 'OP Registration' || label === 'Token Queue';
+const retryStorage = staff => 'lifehis.registration-command.' + staff.facilityId + '.' + staff.id;
+const modal = document.querySelector('#dialog');
+const staffChannel = new BroadcastChannel('lifehis.staff-session');
 const state = {
   staff:null, route:routeFromUrl(), tab:'OP Registration', options:null, queue:null, masters:null,
   form:blankForm(), searchTerm:'', searchOutcome:null, collapsed:false, signingIn:false, submitting:false,
-  pendingKey:sessionStorage.getItem(retryStorage),
+  pendingKey:null, consultantQueue:null, consultantQueueError:null,
 };
 let globalSearchSequence=0;
 let mobileSearchSequence=0;
@@ -28,17 +31,17 @@ let mobileTimer;
 function opView() {
   const allowed = can(view) || can('op.queue.view');
   if (!allowed) return pageHead('OP Management','Registration and token queue') + '<p class="alert">Your staff role cannot access this workspace.</p>';
-  const actions = btn('Print token slip',{action:'print-token',icon:'printer',disabled:!state.result && !state.queue?.items.length}) +
+  const actions = btn('Print token slip',{action:'print-token',icon:'printer',disabled:!state.result}) +
     (can(view) ? btn('New registration',{action:'new-registration',icon:'user-plus',primary:true}) : '');
   const tabs = `<div class="grid grid-cols-2 gap-2 md:grid-cols-5" role="group" aria-label="OP features">${opTabs.map(([label,icon])=>{
     const active = state.tab === label;
     const disabled = (label === 'OP Registration' && !can(view)) || (label === 'Token Queue' && !can('op.queue.view'));
-    return `<button type="button" data-action="op-tab" data-value="${esc(label)}" aria-pressed="${active}" ${disabled?'disabled':''}
-      class="module-tab ${active?'module-tab-active':''} disabled:cursor-not-allowed disabled:opacity-50">${ic(icon)}${esc(label)}</button>`;
+    return `<button type="button" id="op-tab-${label.toLowerCase().replaceAll(/[^a-z]+/g,'-')}" data-action="op-tab" data-value="${esc(label)}" aria-pressed="${active}" ${disabled?'disabled':''}
+      class="module-tab ${active?'module-tab-active':''} disabled:cursor-not-allowed disabled:opacity-50">${ic(icon)}${esc(label)}${openTab(label) ? '' : '<span class="badge" aria-hidden="true">Later</span>'}</button>`;
   }).join('')}</div>`;
   const content = state.tab === 'OP Registration' ? registrationView(state,can(create))
     : state.tab === 'Token Queue' ? `<div class="mt-5">${queueView(state.queue,state.staff.timeZone,state.queueError)}</div>`
-      : '<p class="card mt-5 p-5">This workflow is scheduled for a later slice.</p>';
+      : '<p class="card mt-5 p-5">' + esc(state.tab) + ' is unavailable in Slice 1.</p>';
   return pageHead('OP Management','Registration, appointments and live token queue',actions) + tabs + content;
 }
 
@@ -76,7 +79,12 @@ async function loadOptions() {
     const data=await api('/op/registration-options');
     if (state.staff !== operator) return;
     state.options=data;
-    if (!state.form.consultantId) state.form=blankForm(data);
+    if (!data.departments.some(item=>item.id===state.form.departmentId)) {
+      const defaults=blankForm(data);
+      state.form={...state.form,departmentId:defaults.departmentId,consultantId:defaults.consultantId};
+    } else if (!data.consultants.some(item=>item.id===state.form.consultantId && item.departmentId===state.form.departmentId)) {
+      state.form.consultantId=data.consultants.find(item=>item.departmentId===state.form.departmentId)?.id ?? '';
+    }
     state.optionsError=null;
   } catch (error) {
     if (state.staff !== operator) return;
@@ -91,8 +99,11 @@ async function loadQueue(consultant) {
     const data=await api('/op/queue' + (consultant ? '?consultantId=' + encodeURIComponent(consultant) : ''));
     if (state.staff !== operator) return;
     if (consultant) {
+      if (state.result?.consultant.id!==consultant) return;
+      state.consultantQueue=data;
+      state.consultantQueueError=null;
       const card = document.querySelector('#consultant-queue');
-      if (card && state.result?.consultant.id===consultant) card.innerHTML=queueSide(data,consultant,state.result.token.code);
+      if (card) card.innerHTML=queueSide(data,consultant,state.result.token.code);
       return;
     }
     state.queue=data;
@@ -100,8 +111,10 @@ async function loadQueue(consultant) {
   } catch (error) {
     if (state.staff !== operator) return;
     if (consultant) {
+      if (state.result?.consultant.id!==consultant) return;
+      state.consultantQueueError=safeMessage(error);
       const card=document.querySelector('#consultant-queue');
-      if (card) card.textContent=safeMessage(error);
+      if (card) card.textContent=state.consultantQueueError;
       return;
     }
     state.queueError=safeMessage(error);
@@ -131,6 +144,7 @@ function hydrate() {
 }
 
 function navigate(route) {
+  modal.close();
   state.route=route;
   if (route==='op' && !can(view)) state.tab='Token Queue';
   if (location.hash !== '#'+route) history.pushState(null,'','#'+route);
@@ -144,6 +158,8 @@ function newRegistration() {
   state.tab='OP Registration';
   state.form=blankForm(state.options);
   state.result=null;
+  state.consultantQueue=null;
+  state.consultantQueueError=null;
   state.formError=null;
   state.canDiscardKey=false;
   state.mobileMatches=null;
@@ -154,8 +170,30 @@ function newRegistration() {
 
 function setRetry(key) {
   state.pendingKey=key;
-  if (key) sessionStorage.setItem(retryStorage,key);
-  else sessionStorage.removeItem(retryStorage);
+  const storageKey=retryStorage(state.staff);
+  if (key) sessionStorage.setItem(storageKey,key);
+  else sessionStorage.removeItem(storageKey);
+}
+
+function useStaff(staff) {
+  state.staff=staff;
+  setApiStaff(staff);
+  state.pendingKey=sessionStorage.getItem(retryStorage(staff));
+}
+
+function clearStaff(message) {
+  clearSearch();
+  mobileSearchSequence++;
+  clearTimeout(mobileTimer);
+  modal.close();
+  modal.replaceChildren();
+  setApiStaff(null);
+  Object.assign(state,{staff:null,pendingKey:null,form:blankForm(),result:null,handoff:null,handoffPayment:null,
+    consultantQueue:null,consultantQueueError:null,submitting:false,
+    selectedPatient:null,options:null,masters:null,queue:null,banner:null,tab:'OP Registration',
+    mobileMatches:null,formError:null,optionsError:null,mastersError:null,queueError:null,
+    canDiscardKey:false,signInError:message});
+  render();
 }
 
 function dobToIso(raw) {
@@ -208,6 +246,7 @@ async function submitRegistration(form) {
     if (operator !== state.staff) return;
     state.formError=safeMessage(error);
     if (['INVALID_INPUT','INVALID_REGISTRATION','CONSULTANT_UNAVAILABLE'].includes(error.code)) setRetry(null);
+    if (error.code==='CONSULTANT_UNAVAILABLE') void loadOptions();
     if (error.code==='IDEMPOTENCY_CONFLICT') state.canDiscardKey=true;
   } finally {
     if (operator === state.staff) {
@@ -292,20 +331,14 @@ function updateMobileHint(value) {
 }
 
 function dialog(markup) {
-  const element=document.querySelector('#dialog');
-  if (!element) return;
-  element.innerHTML=markup;
+  modal.innerHTML=markup;
   drawIcons();
-  element.showModal();
+  if (!modal.open) modal.showModal();
 }
 
-function printToken() {
-  const local=state.result;
-  const queued=state.queue?.items[0];
-  const item=local ? { code:local.token.code, patientName:local.patient.name, uhid:local.patient.uhid,
-    consultantName:local.consultant.name, serviceDay:local.token.day } : queued;
+function printToken(item) {
   if (!item) return;
-  dialog(`<div class="border-b border-slate-200 p-4"><h2 class="text-lg font-semibold">Token slip preview</h2></div>
+  dialog(`<div class="border-b border-slate-200 p-4"><h2 id="dialog-title" class="text-lg font-semibold">Token slip preview</h2></div>
     <div class="bg-slate-50 p-5">
       <div id="print-slip" class="mx-auto max-w-65 rounded-md border border-slate-200 bg-white p-4 text-center">
         <div class="font-semibold">LIFE Multispeciality Hospital</div><div class="my-3 border-t border-dashed border-slate-300"></div>
@@ -320,17 +353,18 @@ async function patientDetail(index) {
   const entry=state.searchOutcome?.items?.[index];
   if (!entry) return;
   const operator=state.staff;
+  const startedAt=globalSearchSequence;
   try {
     const patient=await api('/patients/'+encodeURIComponent(entry.id));
-    if (state.staff !== operator) return;
+    if (state.staff !== operator || startedAt !== globalSearchSequence) return;
     clearSearch();
     state.selectedPatient=patient;
-    dialog(`<div class="p-5"><h2 class="text-lg font-semibold">${esc(patient.name)}</h2>
+    dialog(`<div class="p-5"><h2 id="dialog-title" class="text-lg font-semibold">${esc(patient.name)}</h2>
       <p class="mt-1 font-mono">${esc(patient.uhid)}</p><p class="mt-3">${esc(patient.mobile)} · ${esc(patient.sex)} · Age at registration ${esc(patient.ageAtRegistration)}</p>
       <div class="mt-5 flex justify-end gap-2">${btn('Close',{action:'close-dialog'})}${btn('OP bill',{action:'search-billing',icon:'receipt',primary:true})}</div>
       </div>`);
   } catch (error) {
-    if (state.staff === operator) { state.banner=safeMessage(error); render(); }
+    if (state.staff === operator && startedAt===globalSearchSequence) { state.banner=safeMessage(error); render(); }
   }
 }
 
@@ -343,7 +377,8 @@ root.addEventListener('submit',async event=>{
   state.signingIn=true;
   form.querySelector('button').disabled=true;
   try {
-    state.staff=await api('/auth/sign-in',{body});
+    useStaff(await api('/auth/sign-in',{body}));
+    staffChannel.postMessage('changed');
     state.signInError=null;
     navigate(routeFromUrl());
   } catch(error) {
@@ -380,8 +415,15 @@ const actions = {
   'open-queue':()=>{ state.tab='Token Queue'; navigate('op'); },
   'return-op':()=>navigate('op'),
   'op-tab':button=>{ state.tab=button.dataset.value; render(); hydrate(); },
-  'print-token':printToken,
-  'close-dialog':()=>document.querySelector('#dialog')?.close(),
+  'print-token':()=>{
+    const current=state.result;
+    if (current) printToken({
+      code:current.token.code,patientName:current.patient.name,uhid:current.patient.uhid,
+      consultantName:current.consultant.name,serviceDay:current.token.day,
+    });
+  },
+  'print-queue-token':button=>printToken(state.queue?.items.find(item=>item.id===button.dataset.tokenId)),
+  'close-dialog':()=>modal.close(),
   'browser-print':()=>window.print(),
   'billing-handoff':()=>{
     state.handoff=state.result;
@@ -403,22 +445,19 @@ const actions = {
     }
   },
   'sign-out':async ()=>{
-    if (state.submitting) return;
+    if (state.submitting || state.signingOut) return;
+    state.signingOut=true;
     try {
       await api('/auth/sign-out',{method:'POST'});
-      clearSearch();
-      mobileSearchSequence++;
-      clearTimeout(mobileTimer);
-      setRetry(null);
-      Object.assign(state,{staff:null,form:blankForm(),result:null,handoff:null,handoffPayment:null,
-        selectedPatient:null,options:null,masters:null,queue:null,banner:null,tab:'OP Registration',
-        mobileMatches:null,formError:null,optionsError:null,mastersError:null,queueError:null,canDiscardKey:false});
-      render();
-    } catch(error) { state.banner=safeMessage(error); render(); }
+      staffChannel.postMessage('changed');
+      clearStaff();
+    } catch(error) {
+      if (state.staff) { state.banner=safeMessage(error); render(); }
+    } finally { state.signingOut=false; }
   },
 };
 
-root.addEventListener('click',event=>{
+document.addEventListener('click',event=>{
   const target = event.target.closest('[data-action]');
   if (target) { actions[target.dataset.action]?.(target); return; }
   const link = event.target.closest('nav a[href^="#"]');
@@ -433,9 +472,14 @@ document.addEventListener('keydown',event=>{
   if (event.key==='Escape' && state.searchOutcome) clearSearch();
 });
 window.addEventListener('hashchange',()=>{ if (state.staff && state.route !== routeFromUrl()) navigate(routeFromUrl()); });
+modal.addEventListener('close',()=>{ if (!modal.open) modal.replaceChildren(); });
+window.addEventListener('his-session-invalid',()=>clearStaff('The staff session changed. Sign in again.'));
+staffChannel.onmessage=event=>{
+  if (state.staff && event.data==='changed') clearStaff('The staff session changed in another tab. Sign in again.');
+};
 
 try {
-  state.staff=await api('/me');
+  useStaff(await api('/me'));
   navigate(routeFromUrl());
 } catch (error) {
   if (error.status!==401) state.signInError=safeMessage(error);

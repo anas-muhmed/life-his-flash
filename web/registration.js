@@ -57,7 +57,7 @@ export function registrationView(state, allowed) {
       <div class="space-y-4 px-5 pb-5">
         <div class="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
           ${field('Mobile number *','mobile',`<div class="flex"><span class="grid h-9 place-items-center rounded-l-lg border border-r-0 border-slate-200 bg-slate-50 px-3 text-slate-500">+91</span>${input(form,'mobile','98xxx xxxxx','inputmode="tel" maxlength="16" required autocomplete="tel-national"').replace('class="input"','class="input rounded-l-none"')}</div>`)}
-          ${btn('Link ABHA & auto-fill',{action:'abha',icon:'link',disabled:true})}
+          <div>${btn('Link ABHA & auto-fill',{icon:'link',disabled:true})}<p class="mt-1 text-[10.5px] text-slate-500">Unavailable in Slice 1</p></div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           ${field('First name *','firstName',input(form,'firstName','First name','maxlength="80" required autocomplete="given-name"'))}
@@ -81,15 +81,17 @@ export function registrationView(state, allowed) {
       <div class="space-y-4 px-5 pb-5">
         ${field('Department','departmentId',select('departmentId',state.options.departments.map(d => [d.id,d.name]),form.departmentId))}
         <fieldset><legend class="label">Doctor</legend><div class="space-y-2">${doctors.map(d => `<label class="doctor cursor-pointer">
-          <input class="sr-only" type="radio" name="consultantId" value="${esc(d.id)}" ${d.id === form.consultantId ? 'checked' : ''}>
+          <input class="sr-only" type="radio" id="reg-consultant-${esc(d.id)}" name="consultantId" value="${esc(d.id)}" ${d.id === form.consultantId ? 'checked' : ''}>
           <span class="grid size-9 shrink-0 place-items-center rounded-full bg-teal-100 text-[11px] font-bold text-teal-900">${esc(initials(d.name))}</span>
           <span class="min-w-0 flex-1"><strong class="block text-[12px]">${esc(d.name)}</strong><span class="text-[10.5px] text-slate-500">${esc(d.designation)}${d.room ? ' · Room ' + esc(d.room) : ''}</span></span>
           <span class="badge">Active</span>
         </label>`).join('') || '<p class="listen">No active consultant in this department.</p>'}</div></fieldset>
         ${controls('Visit type','visitMode',modes,form.visitMode)}
+        <p class="text-[11px] text-slate-500">The visit label does not book an appointment or start a consultation.</p>
         <div class="rounded-lg border border-slate-200 p-3 text-[12px]">${feeRows(quote)}</div>
         ${controls('Payment mode for billing handoff','payment',paymentModes,form.payment)}
         ${!allowed ? '<p class="listen">This role cannot create a registration.</p>' : ''}
+        ${state.pendingKey && !state.submitting ? '<p class="listen">A previous submit may have completed. To retry, enter the same details.</p>' : ''}
         ${state.formError ? `<p id="registration-error" class="alert" role="alert" tabindex="-1">${esc(state.formError)}</p>` : ''}
         <div class="[&_button]:min-h-11 [&_button]:w-full">${btn(state.submitting ? 'Registering…' : 'Register & generate token',{
           primary:true,submit:true,icon:'zap',disabled:state.submitting || !allowed || !form.consultantId,
@@ -102,7 +104,6 @@ export function registrationView(state, allowed) {
 
 function registrationResult(state, allowed) {
   const {patient, token, consultant} = state.result;
-  const quote = estimate(state.options, consultant.id);
   const stat = (name, value) => `<div class="rounded-lg bg-slate-50 px-3 py-2"><div class="text-[11px] text-slate-500">${esc(name)}</div><strong>${esc(value)}</strong></div>`;
   return `<div class="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
     <section class="card px-5 py-10 text-center">
@@ -113,10 +114,10 @@ function registrationResult(state, allowed) {
       <div class="mt-6 flex flex-wrap justify-center gap-2">
         ${btn('Register another',{action:'new-registration',icon:'user-plus',disabled:!allowed})}
         ${btn('Print token',{action:'print-token',icon:'printer'})}
-        ${btn(quote.total == null ? 'Continue to OP Billing' : 'Collect ' + inr(quote.total) + ' in OP Billing',{action:'billing-handoff',icon:'receipt',primary:true})}
+        ${btn('Preview OP Billing',{action:'billing-handoff',icon:'receipt',primary:true})}
       </div>
     </section>
-    <section class="card">${cardHead(consultant.name + ' · today’s queue','Latest registered tokens')}<div id="consultant-queue" class="px-5 pb-4">${queueSide(state.queue,consultant.id,token.code)}</div></section>
+    <section class="card">${cardHead(consultant.name + ' · today’s queue','Latest registered tokens')}<div id="consultant-queue" class="px-5 pb-4">${state.consultantQueueError ? esc(state.consultantQueueError) : queueSide(state.consultantQueue,consultant.id,token.code)}</div></section>
   </div>`;
 }
 
@@ -135,9 +136,12 @@ export function queueView(queue, timeZone, issue) {
   const time = new Intl.DateTimeFormat('en-IN',{timeZone,timeStyle:'short'});
   return `<section class="card">
     ${cardHead('Today’s token queue','Most recent registrations first · read-only in Slice 1')}
-    ${table(['Token','Patient','UHID','Doctor','Issued','Status'],queue.items.map(item => [
+    ${table(['Token','Patient','UHID','Doctor','Issued','Status','Slip'],queue.items.map(item => [
       item.code,item.patientName,item.uhid,item.consultantName,time.format(new Date(item.issuedAt)),item.status,
-    ]))}
+    ]), index => {
+      const row=queue.items[index];
+      return `<button type="button" class="btn" data-action="print-queue-token" data-token-id="${esc(row.id)}" aria-label="Token slip for ${esc(row.code)}">${ic('printer')} Token slip</button>`;
+    })}
     ${queue.hasMore ? '<p class="p-4 text-slate-500">Showing the latest 50 tokens.</p>' : ''}
   </section>`;
 }

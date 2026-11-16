@@ -62,7 +62,7 @@ test('staff browser registration, handoffs and search persist across isolated se
   await first.getByRole('heading',{name:'Token slip preview'}).waitFor();
   await first.locator('#print-slip').getByText(saved.token.code,{exact:true}).waitFor();
   await first.getByRole('button',{name:'Close',exact:true}).click();
-  await first.getByRole('button',{name:/Collect .* in OP Billing/}).click();
+  await first.getByRole('button',{name:'Preview OP Billing'}).click();
   await first.getByText('Unposted',{exact:true}).waitFor();
 
   await first.reload();
