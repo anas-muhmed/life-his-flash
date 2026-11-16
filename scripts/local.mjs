@@ -10,7 +10,7 @@ let stopping = false;
 function stop() {
   if (stopping) return;
   stopping = true;
-  if (worker.connected) worker.send('shutdown', error => {
+  if (worker.connected) worker.send('lifehis:drain', error => {
     if (error && worker.connected) console.error('Local shutdown request could not be sent.');
   });
 }
