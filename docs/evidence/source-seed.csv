@@ -1,0 +1,54 @@
+collection,source_line,seed_count_or_scalar,seed_keys_or_shape,note
+v,746,14,,Fixture fields; runtime may extend
+mar,745,2,"admission → Rx ordinal + time → (s, at, by)",Fixture fields; runtime may extend
+session,746,1,user,Fixture fields; runtime may extend
+visitTypes,701,4,"id, code, name, desc, rule, color, active",Fixture fields; runtime may extend
+settings,707,5,"followUpDays, basis, countFrom, updatedBy, updatedAt",Fixture fields; runtime may extend
+consultTariff,709,38,"doctorId, vtId, amount",Fixture fields; runtime may extend
+opVisits,710,0,,Fixture fields; runtime may extend
+bedTransfers,383,3,"no, ipNo, uhid, fromWard, fromBed, toWard, toBed, reason, by, byId, at, status, doneBy, doneAt",Fixture fields; runtime may extend
+orderHist,721,52,"no, uhid, enc, ipNo, date, time, doctorId, source, items, by, op, live, rx",Fixture fields; runtime may extend
+visits,392,41,"id, uhid, date, type, doctorId, cc, dx, rx, proc, labs, vit, exam, advice, svc, ord, los, ipNo",Fixture fields; runtime may extend
+orderSets,445,34,"id, name, scope, deptId, doctorId, services, meds, note, by, updated",Fixture fields; runtime may extend
+serviceCenters,86,8,"id, code, name, type, location, active",Fixture fields; runtime may extend
+departments,97,18,"id, code, name, type, scId, hod, active",Fixture fields; runtime may extend
+groups,118,8,"id, code, name, applicable, category, active",Fixture fields; runtime may extend
+services,130,34,"id, code, name, groupId, deptId, scId, std, ins, gst, active, unified",Fixture fields; runtime may extend
+employees,170,26,"id, empNo, prefix, ename, name, religion, status, age, gender, mobile, address, empType, empCategory, designation, deptId, qual, room, live",Fixture fields; runtime may extend
+schedules,202,12,"consultant → days, start, slot, tokens, eve, leaves, leaveNotes",Fixture fields; runtime may extend
+soap,226,25,"id, section, deptId, doctorId, priority, text, isDefault, active",Fixture fields; runtime may extend
+vitalParams,255,10,"id, label, unit, lo, hi, active, required, auto",Fixture fields; runtime may extend
+vitals,267,3,"id, uhid, enc, ref, time, by, v",Fixture fields; runtime may extend
+patients,273,20,"uhid, name, age, sex, mobile, city, category, abha, bloodGroup, address, lastVisit",Fixture fields; runtime may extend
+beds,299,66,"id, ward, svcId, status, who, hold",Fixture fields; runtime may extend
+inpatients,328,11,"ipNo, uhid, bed, ward, deptId, doctor, doctorId, admittedOn, days, diagnosis, payer, insurer, tpa, policy, preAuth, preAuthStatus, lines, extras, advances, nonPayable, interims",Fixture fields; runtime may extend
+queue,483,9,"token, uhid, doctorId, time, status, type, startAt, endAt, dur, summary",Fixture fields; runtime may extend
+appointments,495,13,"id, date, doctorId, slot, uhid, status",Fixture fields; runtime may extend
+opBills,503,4,"no, time, uhid, payer, net, modes, by, status, refunded, snapshot",Fixture fields; runtime may extend
+refunds,513,0,,Fixture fields; runtime may extend
+opOrders,636,3,"no, uhid, doctorId, time, status, lines",Fixture fields; runtime may extend
+stores,516,5,"id, code, name, type, incharge, location, active",Fixture fields; runtime may extend
+uoms,523,12,"id, code, name, active",Fixture fields; runtime may extend
+generics,524,25,"id, name, cls, active",Fixture fields; runtime may extend
+itemTypes,525,4,"id, name, active",Fixture fields; runtime may extend
+itemCats,526,12,"id, name, active",Fixture fields; runtime may extend
+items,528,25,"id, code, name, genericId, typeId, catId, uomId, hsn, gst, rate, mrp, rol, active",Fixture fields; runtime may extend
+batches,556,46,"id, storeId, itemId, batch, expiry, qty, rate, mrp",Fixture fields; runtime may extend
+vendors,578,7,"id, name, type, address, city, state, gstin, terms, tnc, contact, rating, active",Fixture fields; runtime may extend
+purchaseOrders,590,4,"no, date, vendorId, status, lines, storeId, by",Fixture fields; runtime may extend
+grns,597,3,"no, date, by, vendorId, storeId, poNo, invoice, lines",Fixture fields; runtime may extend
+purReturns,602,0,,Fixture fields; runtime may extend
+stockDocs,604,5,"no, type, date, from, to, status, priority, by, lines, ref, reason",Fixture fields; runtime may extend
+adjDocs,611,1,"no, date, storeId, reason, by, lines",Fixture fields; runtime may extend
+openingDocs,616,1,"no, date, storeId, by, lines, value",Fixture fields; runtime may extend
+labOrders,620,11,"no, uhid, svcId, status, src, time, priority, results",Fixture fields; runtime may extend
+prescriptions,644,5,"no, enc, uhid, doctorId, source, time, status, lines, ipNo, by",Fixture fields; runtime may extend
+phBills,652,3,"no, type, uhid, walkin, time, mode, lines",Fixture fields; runtime may extend
+phReturns,657,0,,Fixture fields; runtime may extend
+nursingOrders,660,3,"no, ipNo, type, text, orderingDoctorId, cross, time, by, status, svcId, qty",Fixture fields; runtime may extend
+roles,672,13,"id, name, desc, all, perms",Fixture fields; runtime may extend
+empRoles,688,26,"id, empId, roleId, wards, stores, since",Fixture fields; runtime may extend
+audit,692,5,,Fixture fields; runtime may extend
+MODULES,667,12,,Fixture fields; runtime may extend
+PERMS,667,4,,Fixture fields; runtime may extend
+seq,749,25,"btr, uhid, token, opb, ip, po, grn, smp, rx, adv, svc, emp, ord, phb, phr, no, req, iss, rcp, ret, adj, opn, pr, rf, apt",Fixture fields; runtime may extend

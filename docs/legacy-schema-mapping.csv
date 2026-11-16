@@ -1,0 +1,100 @@
+domain_entity,provisional_table,provisional_pk,legacy_table,legacy_pk,legacy_columns,compatibility_status,required_transform,decision_owner,notes
+Service center,service_centers,id,PENDING,PENDING,PENDING,PENDING,PENDING,Admin,serviceCenters L86
+Department,departments,id,PENDING,PENDING,PENDING,PENDING,PENDING,Admin,departments L97
+Service group,service_groups,id,PENDING,PENDING,PENDING,PENDING,PENDING,Admin,groups L118
+Service catalog,services,id,PENDING,PENDING,PENDING,PENDING,PENDING,Finance,services L130; unified S001
+Service tariff revision,service_tariffs,id,PENDING,PENDING,PENDING,PENDING,PENDING,Finance,"services.std/ins/gst, bulkApply"
+Employee,employees,id,PENDING,PENDING,PENDING,PENDING,PENDING,Identity owner,employees L170 and session user lookup
+Staff auth subject mapping,employee_identities,id,PENDING,PENDING,PENDING,PENDING,PENDING,Identity owner,session.user concept; no real authentication in v14
+Role,roles,id,PENDING,PENDING,PENDING,PENDING,PENDING,Identity owner,roles L672
+Permission feature,features,id,PENDING,PENDING,PENDING,PENDING,PENDING,Identity owner,"FEATURE_TREE, MODULES, PERMS"
+Role grant,role_permissions,id,PENDING,PENDING,PENDING,PENDING,PENDING,Identity owner,roles.perms feature/action array
+Employee role assignment,employee_role_assignments,id,PENDING,PENDING,PENDING,PENDING,PENDING,Identity owner,empRoles L688
+Role ward scope,employee_role_wards,id,PENDING,PENDING,PENDING,PENDING,PENDING,Identity owner,empRoles.wards
+Role store scope,employee_role_stores,id,PENDING,PENDING,PENDING,PENDING,PENDING,Identity owner,empRoles.stores
+Consultant schedule,consultant_schedules,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,schedules L202
+Schedule session,consultant_schedule_sessions,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,days/start/slot/tokens/eve in schedules
+Consultant leave,consultant_leaves,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,schedules.leaves/leaveNotes; leaveSave and revoke
+Dated appointment slot,appointment_slots,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,genSlots L4009; derived in demo
+Visit type,visit_types,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,visitTypes L701
+Follow-up and approved settings,hospital_settings,id,PENDING,PENDING,PENDING,PENDING,PENDING,Operations,settings L707; hospital form is mock
+Consultation tariff revision,consultant_visit_tariffs,id,PENDING,PENDING,PENDING,PENDING,PENDING,Finance,consultTariff L709
+SOAP template,soap_templates,id,PENDING,PENDING,PENDING,PENDING,PENDING,Clinical lead,soap L226
+Vital definition,vital_parameter_versions,id,PENDING,PENDING,PENDING,PENDING,PENDING,Clinical lead,vitalParams L255
+Patient,patients,id,PENDING,PENDING,PENDING,PENDING,PENDING,Registration,"patients L273; UHID alternate key, mobile may be shared"
+Appointment,appointments,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,appointments L495
+Encounter,encounters,id,PENDING,PENDING,PENDING,PENDING,PENDING,Clinical lead,"visits, opVisits, inpatients and consult key; separate administrative/clinical IDs"
+OP visit,op_visits,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,opVisits created by wiSave L1657
+Queue token,op_tokens,id,PENDING,PENDING,PENDING,PENDING,PENDING,OP lead,queue L483
+Ward,wards,id,PENDING,PENDING,PENDING,PENDING,PENDING,IP lead,beds.ward and WARDS L1721
+Bed,beds,id,PENDING,PENDING,PENDING,PENDING,PENDING,IP lead,beds L299
+Bed assignment,bed_assignments,id,PENDING,PENDING,PENDING,PENDING,PENDING,IP lead,beds.who + inpatients.bed; proposed temporal intervals
+Admission,admissions,id,PENDING,PENDING,PENDING,PENDING,PENDING,IP lead,inpatients L328 and admit L1820
+Bed transfer request,bed_transfer_requests,id,PENDING,PENDING,PENDING,PENDING,PENDING,Nursing and IP leads,bedTransfers L383
+Discharge summary revision,discharge_summaries,id,PENDING,PENDING,PENDING,PENDING,PENDING,Clinical lead,inpatients.summary L1899; render lazy initializes
+Discharge check event,discharge_check_events,id,PENDING,PENDING,PENDING,PENDING,PENDING,IP lead,inpatients.checks L1909
+Consultation,consultations,id,PENDING,PENDING,PENDING,PENDING,PENDING,Clinical lead,Runtime consults keyed by OP token or IP admission + doctor L1998
+Consultation revision,consultation_revisions,id,PENDING,PENDING,PENDING,PENDING,PENDING,Clinical lead,consults drafts/summary and visits L392
+Consultation diagnosis,consultation_diagnoses,id,PENDING,PENDING,PENDING,PENDING,PENDING,Clinical lead,visits.dx and ICD labels L1920
+Vital observation set,vital_observations,id,PENDING,PENDING,PENDING,PENDING,PENDING,Clinical lead,vitals L267
+Vital reading,vital_readings,id,PENDING,PENDING,PENDING,PENDING,PENDING,Clinical lead,"vitals.v, vitalParams"
+Order set,order_sets,id,PENDING,PENDING,PENDING,PENDING,PENDING,Clinical lead,orderSets L445
+Order set line,order_set_lines,id,PENDING,PENDING,PENDING,PENDING,PENDING,Clinical lead,orderSets.services/meds
+Clinical order,clinical_orders,id,PENDING,PENDING,PENDING,PENDING,PENDING,Clinical lead,orderHist L721; opOrders and nursing submissions
+Clinical order line,clinical_order_lines,id,PENDING,PENDING,PENDING,PENDING,PENDING,Clinical lead,orderHist.items/opOrders.lines and IP order reactions
+Nursing note and task,nursing_orders,id,PENDING,PENDING,PENDING,PENDING,PENDING,Nursing lead,nursingOrders L660
+Prescription,prescriptions,id,PENDING,PENDING,PENDING,PENDING,PENDING,Clinical lead,prescriptions L644
+Prescription line,prescription_lines,id,PENDING,PENDING,PENDING,PENDING,PENDING,Pharmacy and Clinical leads,prescriptions.lines with sig
+Planned dose,planned_doses,id,PENDING,PENDING,PENDING,PENDING,PENDING,Nursing lead,MAR_SLOTS and marFreq L2741; proposed dated instances
+Medication administration event,med_admin_events,id,PENDING,PENDING,PENDING,PENDING,PENDING,Nursing lead,"mar L745, marTog L2752"
+Lab assay definition version,lab_assay_versions,id,PENDING,PENDING,PENDING,PENDING,PENDING,LIS lead,LAB_PARAMS L752
+Lab assay parameter,lab_assay_parameters,id,PENDING,PENDING,PENDING,PENDING,PENDING,LIS lead,LAB_PARAMS parameter units and ranges
+Sample/specimen,lab_samples,id,PENDING,PENDING,PENDING,PENDING,PENDING,LIS lead,"labOrders L620, labCreate L3139"
+Sample stage event,lab_sample_events,id,PENDING,PENDING,PENDING,PENDING,PENDING,LIS lead,LAB_FLOW and labNext L3097
+Lab result revision,lab_result_revisions,id,PENDING,PENDING,PENDING,PENDING,PENDING,LIS lead,labOrders.results and validation
+Lab result value,lab_result_values,id,PENDING,PENDING,PENDING,PENDING,PENDING,LIS lead,labOrders.results parameter map
+Billing account,billing_accounts,id,PENDING,PENDING,PENDING,PENDING,PENDING,Finance,"IP running account fields, OP encounter context"
+Account charge line,account_charge_lines,id,PENDING,PENDING,PENDING,PENDING,PENDING,Finance,inpatients.lines/extras; proposal for imported/posted charges
+Bill header,bill_headers,id,PENDING,PENDING,PENDING,PENDING,PENDING,Finance,"opBills, phBills, interims, finalized"
+Bill line,bill_lines,id,PENDING,PENDING,PENDING,PENDING,PENDING,Finance,"opBills.snapshot.rows, phBills.lines, IP calculator row"
+Payment or advance,payments,id,PENDING,PENDING,PENDING,PENDING,PENDING,Finance,Cash/UPI/Card snapshot and inpatients.advances
+Payment allocation,payment_allocations,id,PENDING,PENDING,PENDING,PENDING,PENDING,Finance,OP payment splits/change and IP preauth/advances
+Payer / sponsor terms,account_payer_terms,id,PENDING,PENDING,PENDING,PENDING,PENDING,Finance,inpatients payer/settle/nonPayable/preAuth
+Bill reversal or refund,reversals,id,PENDING,PENDING,PENDING,PENDING,PENDING,Finance,"refunds L513, pharmacy return/IP settlement correction"
+Bill reversal line,reversal_lines,id,PENDING,PENDING,PENDING,PENDING,PENDING,Finance,"refunds.lines label only in source, stable line link needed"
+Conditional bill draft,bill_drafts,id,PENDING,PENDING,PENDING,PENDING,PENDING,Finance,opbHold toast L2862; policy pending
+Dispense,dispenses,id,PENDING,PENDING,PENDING,PENDING,PENDING,Pharmacy lead,"phBills refs to Rx and/or walk-in, L652, L3193"
+Dispense line,dispense_lines,id,PENDING,PENDING,PENDING,PENDING,PENDING,Pharmacy lead,phBills.lines include batch/expiry/qty
+Dispense return,dispense_returns,id,PENDING,PENDING,PENDING,PENDING,PENDING,Pharmacy lead,phReturns L657
+Dispense return line,dispense_return_lines,id,PENDING,PENDING,PENDING,PENDING,PENDING,Pharmacy lead,phReturns.lines and phBills returned qty
+Store,stores,id,PENDING,PENDING,PENDING,PENDING,PENDING,Stores lead,stores L516
+Unit of measure,units_of_measure,id,PENDING,PENDING,PENDING,PENDING,PENDING,Stores lead,uoms L523
+Generic item master,item_generics,id,PENDING,PENDING,PENDING,PENDING,PENDING,Pharmacy lead,generics L524
+Item type,item_types,id,PENDING,PENDING,PENDING,PENDING,PENDING,Stores lead,itemTypes L525
+Item category,item_categories,id,PENDING,PENDING,PENDING,PENDING,PENDING,Stores lead,itemCats L526
+Stock item,items,id,PENDING,PENDING,PENDING,PENDING,PENDING,Stores lead,items L528
+Stock lot,stock_lots,id,PENDING,PENDING,PENDING,PENDING,PENDING,Stores lead,batches L556 with traceability across stores
+Stock lot balance,stock_balances,id,PENDING,PENDING,PENDING,PENDING,PENDING,Stores lead,batches.qty per store/item/batch; projected with disposition
+Stock movement,stock_movements,id,PENDING,PENDING,PENDING,PENDING,PENDING,Stores lead,Required ledger for opening/adjust/GRN/issue/receipt/dispense/return
+Vendor,vendors,id,PENDING,PENDING,PENDING,PENDING,PENDING,Purchase lead,vendors L578
+Purchase order,purchase_orders,id,PENDING,PENDING,PENDING,PENDING,PENDING,Purchase lead,purchaseOrders L590
+Purchase order line,purchase_order_lines,id,PENDING,PENDING,PENDING,PENDING,PENDING,Purchase lead,purchaseOrders.lines paid and received
+Supplier invoice reference,supplier_invoice_references,id,PENDING,PENDING,PENDING,PENDING,PENDING,Purchase and Finance,grns.invoice/invDate affordance; no supplier payment
+Goods receipt,goods_receipts,id,PENDING,PENDING,PENDING,PENDING,PENDING,Purchase lead,grns L597
+Goods receipt line,goods_receipt_lines,id,PENDING,PENDING,PENDING,PENDING,PENDING,Purchase lead,grns.lines paid/free lots and returned qty
+Purchase return,purchase_returns,id,PENDING,PENDING,PENDING,PENDING,PENDING,Purchase lead,purReturns L602
+Purchase return line,purchase_return_lines,id,PENDING,PENDING,PENDING,PENDING,PENDING,Purchase lead,prSave quantities; demo summary drops per-line detail
+Stock request,stock_requests,id,PENDING,PENDING,PENDING,PENDING,PENDING,Stores lead,stockDocs type Request
+Stock request line,stock_request_lines,id,PENDING,PENDING,PENDING,PENDING,PENDING,Stores lead,stockDocs Request.lines
+Stock issue,stock_issues,id,PENDING,PENDING,PENDING,PENDING,PENDING,Stores lead,stockDocs type Issue
+Stock issue line,stock_issue_lines,id,PENDING,PENDING,PENDING,PENDING,PENDING,Stores lead,stockDocs Issue.lines by lot
+Stock receipt,stock_receipts,id,PENDING,PENDING,PENDING,PENDING,PENDING,Stores lead,stockDocs Issue.rcp sets acknowledgment
+Stock receipt line,stock_receipt_lines,id,PENDING,PENDING,PENDING,PENDING,PENDING,Stores lead,Source issue line acknowledgment
+Stock return,stock_returns,id,PENDING,PENDING,PENDING,PENDING,PENDING,Stores lead,stockDocs type Return
+Stock return line,stock_return_lines,id,PENDING,PENDING,PENDING,PENDING,PENDING,Stores lead,stockDocs Return.lines
+Stock adjustment,stock_adjustments,id,PENDING,PENDING,PENDING,PENDING,PENDING,Stores lead,adjDocs L611
+Stock adjustment line,stock_adjustment_lines,id,PENDING,PENDING,PENDING,PENDING,PENDING,Stores lead,adjDocs.lines
+Opening stock document,stock_opening_documents,id,PENDING,PENDING,PENDING,PENDING,PENDING,Stores lead,openingDocs L616
+Opening stock document line,stock_opening_lines,id,PENDING,PENDING,PENDING,PENDING,PENDING,Stores lead,opnSave stock lines; demo document keeps count
+Audit event,audit_events,id,PENDING,PENDING,PENDING,PENDING,PENDING,Security,audit L692; actual event actor proposed
+Idempotent command,idempotency_records,id,PENDING,PENDING,PENDING,PENDING,PENDING,Engineering,Proposed request identity and outcome; seq is browser-local

@@ -1,0 +1,690 @@
+role_id,role,module,feature,granted_actions
+R01,System Admin,Dashboard,Executive Dashboard,View; Create; Edit; Approve
+R01,System Admin,OP Management,OP Registration,View; Create; Edit; Approve
+R01,System Admin,OP Management,OP Appointments,View; Create; Edit; Approve
+R01,System Admin,OP Management,Walk-In,View; Create; Edit; Approve
+R01,System Admin,OP Management,Doctor Availability,View; Create; Edit; Approve
+R01,System Admin,OP Management,Token Queue,View; Create; Edit; Approve
+R01,System Admin,IP Management,Admission,View; Create; Edit; Approve
+R01,System Admin,IP Management,Bed Board,View; Create; Edit; Approve
+R01,System Admin,IP Management,Inpatient Discharge,View; Create; Edit; Approve
+R01,System Admin,Doctor Workbench,Vital Signs Capture,View; Create; Edit; Approve
+R01,System Admin,Doctor Workbench,OP Consultation,View; Create; Edit; Approve
+R01,System Admin,Doctor Workbench,IP Consultation,View; Create; Edit; Approve
+R01,System Admin,Nursing,Nursing Station,View; Create; Edit; Approve
+R01,System Admin,Nursing,Nursing Workbench,View; Create; Edit; Approve
+R01,System Admin,Nursing,Bed Transfer,View; Create; Edit; Approve
+R01,System Admin,OP Billing,Direct OP Billing,View; Create; Edit; Approve
+R01,System Admin,OP Billing,Doctor Ordered Pending Services,View; Create; Edit; Approve
+R01,System Admin,OP Billing,Bill Cancellation / Refund,View; Create; Edit; Approve
+R01,System Admin,IP Billing,IP Running Bill & Settlement,View; Create; Edit; Approve
+R01,System Admin,Pharmacy,OP Dispensing Queue,View; Create; Edit; Approve
+R01,System Admin,Pharmacy,IP Dispensing Queue,View; Create; Edit; Approve
+R01,System Admin,Pharmacy,Issue on Demand,View; Create; Edit; Approve
+R01,System Admin,Pharmacy,Pharmacy Stock Request,View; Create; Edit; Approve
+R01,System Admin,Pharmacy,Dispensed Item Return,View; Create; Edit; Approve
+R01,System Admin,Laboratory (LIS),Sample Worklist & Results,View; Create; Edit; Approve
+R01,System Admin,Purchase,Purchase Order (PO) Create,View; Create; Edit; Approve
+R01,System Admin,Purchase,PO Creation with ROL,View; Create; Edit; Approve
+R01,System Admin,Purchase,Direct GRN & Convert PO to GRN,View; Create; Edit; Approve
+R01,System Admin,Purchase,Purchase Return,View; Create; Edit; Approve
+R01,System Admin,Inventory / Stores,Item Master,View; Create; Edit; Approve
+R01,System Admin,Inventory / Stores,Vendor Master,View; Create; Edit; Approve
+R01,System Admin,Inventory / Stores,Store Master,View; Create; Edit; Approve
+R01,System Admin,Inventory / Stores,UOM Master,View; Create; Edit; Approve
+R01,System Admin,Inventory / Stores,Generic Master,View; Create; Edit; Approve
+R01,System Admin,Inventory / Stores,Item Type Master,View; Create; Edit; Approve
+R01,System Admin,Inventory / Stores,Item Category Master,View; Create; Edit; Approve
+R01,System Admin,Inventory / Stores,Opening Stock Entry,View; Create; Edit; Approve
+R01,System Admin,Inventory / Stores,Inventory Adjustment,View; Create; Edit; Approve
+R01,System Admin,Inventory / Stores,Stock Request,View; Create; Edit; Approve
+R01,System Admin,Inventory / Stores,Stock Issue,View; Create; Edit; Approve
+R01,System Admin,Inventory / Stores,Stock Receipt,View; Create; Edit; Approve
+R01,System Admin,Inventory / Stores,Stock Return,View; Create; Edit; Approve
+R01,System Admin,Inventory / Stores,Item Current Stock Report,View; Create; Edit; Approve
+R01,System Admin,Administration,Service Center Master,View; Create; Edit; Approve
+R01,System Admin,Administration,Department Master,View; Create; Edit; Approve
+R01,System Admin,Administration,Group Master,View; Create; Edit; Approve
+R01,System Admin,Administration,Services & Tariff Master,View; Create; Edit; Approve
+R01,System Admin,Administration,Visit Type Master,View; Create; Edit; Approve
+R01,System Admin,Administration,Follow-up Duration Config,View; Create; Edit; Approve
+R01,System Admin,Administration,Employee Master,View; Create; Edit; Approve
+R01,System Admin,Administration,Role Master & Employee Role Map,View; Create; Edit; Approve
+R01,System Admin,Administration,SOAP Master,View; Create; Edit; Approve
+R01,System Admin,Administration,OPD Scheduling Master,View; Create; Edit; Approve
+R02,Hospital Administrator,Dashboard,Executive Dashboard,View
+R02,Hospital Administrator,OP Management,OP Registration,View; Create; Edit
+R02,Hospital Administrator,OP Management,OP Appointments,View; Create; Edit
+R02,Hospital Administrator,OP Management,Walk-In,View; Create; Edit
+R02,Hospital Administrator,OP Management,Doctor Availability,View; Create; Edit
+R02,Hospital Administrator,OP Management,Token Queue,View; Create; Edit
+R02,Hospital Administrator,IP Management,Admission,View; Create; Edit
+R02,Hospital Administrator,IP Management,Bed Board,View; Create; Edit
+R02,Hospital Administrator,IP Management,Inpatient Discharge,View; Create; Edit
+R02,Hospital Administrator,Doctor Workbench,Vital Signs Capture,View
+R02,Hospital Administrator,Doctor Workbench,OP Consultation,View
+R02,Hospital Administrator,Doctor Workbench,IP Consultation,View
+R02,Hospital Administrator,Nursing,Nursing Station,View; Approve
+R02,Hospital Administrator,Nursing,Nursing Workbench,View; Approve
+R02,Hospital Administrator,Nursing,Bed Transfer,View; Approve
+R02,Hospital Administrator,OP Billing,Direct OP Billing,View; Approve
+R02,Hospital Administrator,OP Billing,Doctor Ordered Pending Services,View; Approve
+R02,Hospital Administrator,OP Billing,Bill Cancellation / Refund,View; Approve
+R02,Hospital Administrator,IP Billing,IP Running Bill & Settlement,View; Approve
+R02,Hospital Administrator,Pharmacy,OP Dispensing Queue,View; Approve
+R02,Hospital Administrator,Pharmacy,IP Dispensing Queue,View; Approve
+R02,Hospital Administrator,Pharmacy,Issue on Demand,View; Approve
+R02,Hospital Administrator,Pharmacy,Pharmacy Stock Request,View; Approve
+R02,Hospital Administrator,Pharmacy,Dispensed Item Return,View; Approve
+R02,Hospital Administrator,Laboratory (LIS),Sample Worklist & Results,View; Approve
+R02,Hospital Administrator,Purchase,Purchase Order (PO) Create,View; Approve
+R02,Hospital Administrator,Purchase,PO Creation with ROL,View; Approve
+R02,Hospital Administrator,Purchase,Direct GRN & Convert PO to GRN,View; Approve
+R02,Hospital Administrator,Purchase,Purchase Return,View; Approve
+R02,Hospital Administrator,Inventory / Stores,Item Master,View; Approve
+R02,Hospital Administrator,Inventory / Stores,Vendor Master,View; Approve
+R02,Hospital Administrator,Inventory / Stores,Store Master,View; Approve
+R02,Hospital Administrator,Inventory / Stores,UOM Master,View; Approve
+R02,Hospital Administrator,Inventory / Stores,Generic Master,View; Approve
+R02,Hospital Administrator,Inventory / Stores,Item Type Master,View; Approve
+R02,Hospital Administrator,Inventory / Stores,Item Category Master,View; Approve
+R02,Hospital Administrator,Inventory / Stores,Opening Stock Entry,View; Approve
+R02,Hospital Administrator,Inventory / Stores,Inventory Adjustment,View; Approve
+R02,Hospital Administrator,Inventory / Stores,Stock Request,View; Approve
+R02,Hospital Administrator,Inventory / Stores,Stock Issue,View; Approve
+R02,Hospital Administrator,Inventory / Stores,Stock Receipt,View; Approve
+R02,Hospital Administrator,Inventory / Stores,Stock Return,View; Approve
+R02,Hospital Administrator,Inventory / Stores,Item Current Stock Report,View; Approve
+R02,Hospital Administrator,Administration,Service Center Master,View; Create; Edit; Approve
+R02,Hospital Administrator,Administration,Department Master,View; Create; Edit; Approve
+R02,Hospital Administrator,Administration,Group Master,View; Create; Edit; Approve
+R02,Hospital Administrator,Administration,Services & Tariff Master,View; Create; Edit; Approve
+R02,Hospital Administrator,Administration,Visit Type Master,View; Create; Edit; Approve
+R02,Hospital Administrator,Administration,Follow-up Duration Config,View; Create; Edit; Approve
+R02,Hospital Administrator,Administration,Employee Master,View; Create; Edit; Approve
+R02,Hospital Administrator,Administration,Role Master & Employee Role Map,View; Create; Edit; Approve
+R02,Hospital Administrator,Administration,SOAP Master,View; Create; Edit; Approve
+R02,Hospital Administrator,Administration,OPD Scheduling Master,View; Create; Edit; Approve
+R03,Consultant Doctor,Dashboard,Executive Dashboard,View
+R03,Consultant Doctor,OP Management,OP Registration,
+R03,Consultant Doctor,OP Management,OP Appointments,View
+R03,Consultant Doctor,OP Management,Walk-In,
+R03,Consultant Doctor,OP Management,Doctor Availability,View
+R03,Consultant Doctor,OP Management,Token Queue,View
+R03,Consultant Doctor,IP Management,Admission,View; Create
+R03,Consultant Doctor,IP Management,Bed Board,View
+R03,Consultant Doctor,IP Management,Inpatient Discharge,View; Create
+R03,Consultant Doctor,Doctor Workbench,Vital Signs Capture,View; Create; Edit
+R03,Consultant Doctor,Doctor Workbench,OP Consultation,View; Create; Edit
+R03,Consultant Doctor,Doctor Workbench,IP Consultation,View; Create; Edit
+R03,Consultant Doctor,Nursing,Nursing Station,View
+R03,Consultant Doctor,Nursing,Nursing Workbench,
+R03,Consultant Doctor,Nursing,Bed Transfer,
+R03,Consultant Doctor,OP Billing,Direct OP Billing,
+R03,Consultant Doctor,OP Billing,Doctor Ordered Pending Services,
+R03,Consultant Doctor,OP Billing,Bill Cancellation / Refund,
+R03,Consultant Doctor,IP Billing,IP Running Bill & Settlement,
+R03,Consultant Doctor,Pharmacy,OP Dispensing Queue,
+R03,Consultant Doctor,Pharmacy,IP Dispensing Queue,
+R03,Consultant Doctor,Pharmacy,Issue on Demand,
+R03,Consultant Doctor,Pharmacy,Pharmacy Stock Request,
+R03,Consultant Doctor,Pharmacy,Dispensed Item Return,
+R03,Consultant Doctor,Laboratory (LIS),Sample Worklist & Results,View
+R03,Consultant Doctor,Purchase,Purchase Order (PO) Create,
+R03,Consultant Doctor,Purchase,PO Creation with ROL,
+R03,Consultant Doctor,Purchase,Direct GRN & Convert PO to GRN,
+R03,Consultant Doctor,Purchase,Purchase Return,
+R03,Consultant Doctor,Inventory / Stores,Item Master,
+R03,Consultant Doctor,Inventory / Stores,Vendor Master,
+R03,Consultant Doctor,Inventory / Stores,Store Master,
+R03,Consultant Doctor,Inventory / Stores,UOM Master,
+R03,Consultant Doctor,Inventory / Stores,Generic Master,
+R03,Consultant Doctor,Inventory / Stores,Item Type Master,
+R03,Consultant Doctor,Inventory / Stores,Item Category Master,
+R03,Consultant Doctor,Inventory / Stores,Opening Stock Entry,
+R03,Consultant Doctor,Inventory / Stores,Inventory Adjustment,
+R03,Consultant Doctor,Inventory / Stores,Stock Request,
+R03,Consultant Doctor,Inventory / Stores,Stock Issue,
+R03,Consultant Doctor,Inventory / Stores,Stock Receipt,
+R03,Consultant Doctor,Inventory / Stores,Stock Return,
+R03,Consultant Doctor,Inventory / Stores,Item Current Stock Report,
+R03,Consultant Doctor,Administration,Service Center Master,
+R03,Consultant Doctor,Administration,Department Master,
+R03,Consultant Doctor,Administration,Group Master,
+R03,Consultant Doctor,Administration,Services & Tariff Master,
+R03,Consultant Doctor,Administration,Visit Type Master,
+R03,Consultant Doctor,Administration,Follow-up Duration Config,
+R03,Consultant Doctor,Administration,Employee Master,
+R03,Consultant Doctor,Administration,Role Master & Employee Role Map,
+R03,Consultant Doctor,Administration,SOAP Master,
+R03,Consultant Doctor,Administration,OPD Scheduling Master,
+R04,Staff Nurse,Dashboard,Executive Dashboard,
+R04,Staff Nurse,OP Management,OP Registration,
+R04,Staff Nurse,OP Management,OP Appointments,
+R04,Staff Nurse,OP Management,Walk-In,
+R04,Staff Nurse,OP Management,Doctor Availability,
+R04,Staff Nurse,OP Management,Token Queue,
+R04,Staff Nurse,IP Management,Admission,
+R04,Staff Nurse,IP Management,Bed Board,View
+R04,Staff Nurse,IP Management,Inpatient Discharge,
+R04,Staff Nurse,Doctor Workbench,Vital Signs Capture,View; Create
+R04,Staff Nurse,Doctor Workbench,OP Consultation,
+R04,Staff Nurse,Doctor Workbench,IP Consultation,
+R04,Staff Nurse,Nursing,Nursing Station,View; Create
+R04,Staff Nurse,Nursing,Nursing Workbench,View; Create; Edit
+R04,Staff Nurse,Nursing,Bed Transfer,View; Create
+R04,Staff Nurse,OP Billing,Direct OP Billing,
+R04,Staff Nurse,OP Billing,Doctor Ordered Pending Services,
+R04,Staff Nurse,OP Billing,Bill Cancellation / Refund,
+R04,Staff Nurse,IP Billing,IP Running Bill & Settlement,
+R04,Staff Nurse,Pharmacy,OP Dispensing Queue,
+R04,Staff Nurse,Pharmacy,IP Dispensing Queue,
+R04,Staff Nurse,Pharmacy,Issue on Demand,
+R04,Staff Nurse,Pharmacy,Pharmacy Stock Request,
+R04,Staff Nurse,Pharmacy,Dispensed Item Return,
+R04,Staff Nurse,Laboratory (LIS),Sample Worklist & Results,View
+R04,Staff Nurse,Purchase,Purchase Order (PO) Create,
+R04,Staff Nurse,Purchase,PO Creation with ROL,
+R04,Staff Nurse,Purchase,Direct GRN & Convert PO to GRN,
+R04,Staff Nurse,Purchase,Purchase Return,
+R04,Staff Nurse,Inventory / Stores,Item Master,
+R04,Staff Nurse,Inventory / Stores,Vendor Master,
+R04,Staff Nurse,Inventory / Stores,Store Master,
+R04,Staff Nurse,Inventory / Stores,UOM Master,
+R04,Staff Nurse,Inventory / Stores,Generic Master,
+R04,Staff Nurse,Inventory / Stores,Item Type Master,
+R04,Staff Nurse,Inventory / Stores,Item Category Master,
+R04,Staff Nurse,Inventory / Stores,Opening Stock Entry,
+R04,Staff Nurse,Inventory / Stores,Inventory Adjustment,
+R04,Staff Nurse,Inventory / Stores,Stock Request,View; Create
+R04,Staff Nurse,Inventory / Stores,Stock Issue,
+R04,Staff Nurse,Inventory / Stores,Stock Receipt,
+R04,Staff Nurse,Inventory / Stores,Stock Return,
+R04,Staff Nurse,Inventory / Stores,Item Current Stock Report,View
+R04,Staff Nurse,Administration,Service Center Master,
+R04,Staff Nurse,Administration,Department Master,
+R04,Staff Nurse,Administration,Group Master,
+R04,Staff Nurse,Administration,Services & Tariff Master,
+R04,Staff Nurse,Administration,Visit Type Master,
+R04,Staff Nurse,Administration,Follow-up Duration Config,
+R04,Staff Nurse,Administration,Employee Master,
+R04,Staff Nurse,Administration,Role Master & Employee Role Map,
+R04,Staff Nurse,Administration,SOAP Master,
+R04,Staff Nurse,Administration,OPD Scheduling Master,
+R12,Senior Nurse,Dashboard,Executive Dashboard,
+R12,Senior Nurse,OP Management,OP Registration,
+R12,Senior Nurse,OP Management,OP Appointments,
+R12,Senior Nurse,OP Management,Walk-In,
+R12,Senior Nurse,OP Management,Doctor Availability,
+R12,Senior Nurse,OP Management,Token Queue,
+R12,Senior Nurse,IP Management,Admission,View
+R12,Senior Nurse,IP Management,Bed Board,View; Edit
+R12,Senior Nurse,IP Management,Inpatient Discharge,
+R12,Senior Nurse,Doctor Workbench,Vital Signs Capture,View; Create; Edit
+R12,Senior Nurse,Doctor Workbench,OP Consultation,
+R12,Senior Nurse,Doctor Workbench,IP Consultation,
+R12,Senior Nurse,Nursing,Nursing Station,View; Create; Edit; Approve
+R12,Senior Nurse,Nursing,Nursing Workbench,View; Create; Edit; Approve
+R12,Senior Nurse,Nursing,Bed Transfer,View; Create; Edit; Approve
+R12,Senior Nurse,OP Billing,Direct OP Billing,
+R12,Senior Nurse,OP Billing,Doctor Ordered Pending Services,
+R12,Senior Nurse,OP Billing,Bill Cancellation / Refund,
+R12,Senior Nurse,IP Billing,IP Running Bill & Settlement,
+R12,Senior Nurse,Pharmacy,OP Dispensing Queue,
+R12,Senior Nurse,Pharmacy,IP Dispensing Queue,
+R12,Senior Nurse,Pharmacy,Issue on Demand,
+R12,Senior Nurse,Pharmacy,Pharmacy Stock Request,
+R12,Senior Nurse,Pharmacy,Dispensed Item Return,
+R12,Senior Nurse,Laboratory (LIS),Sample Worklist & Results,View
+R12,Senior Nurse,Purchase,Purchase Order (PO) Create,
+R12,Senior Nurse,Purchase,PO Creation with ROL,
+R12,Senior Nurse,Purchase,Direct GRN & Convert PO to GRN,
+R12,Senior Nurse,Purchase,Purchase Return,
+R12,Senior Nurse,Inventory / Stores,Item Master,
+R12,Senior Nurse,Inventory / Stores,Vendor Master,
+R12,Senior Nurse,Inventory / Stores,Store Master,
+R12,Senior Nurse,Inventory / Stores,UOM Master,
+R12,Senior Nurse,Inventory / Stores,Generic Master,
+R12,Senior Nurse,Inventory / Stores,Item Type Master,
+R12,Senior Nurse,Inventory / Stores,Item Category Master,
+R12,Senior Nurse,Inventory / Stores,Opening Stock Entry,
+R12,Senior Nurse,Inventory / Stores,Inventory Adjustment,
+R12,Senior Nurse,Inventory / Stores,Stock Request,View; Create; Edit
+R12,Senior Nurse,Inventory / Stores,Stock Issue,
+R12,Senior Nurse,Inventory / Stores,Stock Receipt,View; Create
+R12,Senior Nurse,Inventory / Stores,Stock Return,
+R12,Senior Nurse,Inventory / Stores,Item Current Stock Report,View
+R12,Senior Nurse,Administration,Service Center Master,
+R12,Senior Nurse,Administration,Department Master,
+R12,Senior Nurse,Administration,Group Master,
+R12,Senior Nurse,Administration,Services & Tariff Master,
+R12,Senior Nurse,Administration,Visit Type Master,
+R12,Senior Nurse,Administration,Follow-up Duration Config,
+R12,Senior Nurse,Administration,Employee Master,
+R12,Senior Nurse,Administration,Role Master & Employee Role Map,
+R12,Senior Nurse,Administration,SOAP Master,
+R12,Senior Nurse,Administration,OPD Scheduling Master,
+R05,OP Receptionist,Dashboard,Executive Dashboard,View
+R05,OP Receptionist,OP Management,OP Registration,View; Create; Edit
+R05,OP Receptionist,OP Management,OP Appointments,View; Create; Edit
+R05,OP Receptionist,OP Management,Walk-In,View; Create; Edit
+R05,OP Receptionist,OP Management,Doctor Availability,View
+R05,OP Receptionist,OP Management,Token Queue,View; Create; Edit
+R05,OP Receptionist,IP Management,Admission,View; Create
+R05,OP Receptionist,IP Management,Bed Board,View
+R05,OP Receptionist,IP Management,Inpatient Discharge,
+R05,OP Receptionist,Doctor Workbench,Vital Signs Capture,
+R05,OP Receptionist,Doctor Workbench,OP Consultation,
+R05,OP Receptionist,Doctor Workbench,IP Consultation,
+R05,OP Receptionist,Nursing,Nursing Station,
+R05,OP Receptionist,Nursing,Nursing Workbench,
+R05,OP Receptionist,Nursing,Bed Transfer,
+R05,OP Receptionist,OP Billing,Direct OP Billing,View; Create
+R05,OP Receptionist,OP Billing,Doctor Ordered Pending Services,
+R05,OP Receptionist,OP Billing,Bill Cancellation / Refund,
+R05,OP Receptionist,IP Billing,IP Running Bill & Settlement,
+R05,OP Receptionist,Pharmacy,OP Dispensing Queue,
+R05,OP Receptionist,Pharmacy,IP Dispensing Queue,
+R05,OP Receptionist,Pharmacy,Issue on Demand,
+R05,OP Receptionist,Pharmacy,Pharmacy Stock Request,
+R05,OP Receptionist,Pharmacy,Dispensed Item Return,
+R05,OP Receptionist,Laboratory (LIS),Sample Worklist & Results,
+R05,OP Receptionist,Purchase,Purchase Order (PO) Create,
+R05,OP Receptionist,Purchase,PO Creation with ROL,
+R05,OP Receptionist,Purchase,Direct GRN & Convert PO to GRN,
+R05,OP Receptionist,Purchase,Purchase Return,
+R05,OP Receptionist,Inventory / Stores,Item Master,
+R05,OP Receptionist,Inventory / Stores,Vendor Master,
+R05,OP Receptionist,Inventory / Stores,Store Master,
+R05,OP Receptionist,Inventory / Stores,UOM Master,
+R05,OP Receptionist,Inventory / Stores,Generic Master,
+R05,OP Receptionist,Inventory / Stores,Item Type Master,
+R05,OP Receptionist,Inventory / Stores,Item Category Master,
+R05,OP Receptionist,Inventory / Stores,Opening Stock Entry,
+R05,OP Receptionist,Inventory / Stores,Inventory Adjustment,
+R05,OP Receptionist,Inventory / Stores,Stock Request,
+R05,OP Receptionist,Inventory / Stores,Stock Issue,
+R05,OP Receptionist,Inventory / Stores,Stock Receipt,
+R05,OP Receptionist,Inventory / Stores,Stock Return,
+R05,OP Receptionist,Inventory / Stores,Item Current Stock Report,
+R05,OP Receptionist,Administration,Service Center Master,
+R05,OP Receptionist,Administration,Department Master,
+R05,OP Receptionist,Administration,Group Master,
+R05,OP Receptionist,Administration,Services & Tariff Master,
+R05,OP Receptionist,Administration,Visit Type Master,
+R05,OP Receptionist,Administration,Follow-up Duration Config,
+R05,OP Receptionist,Administration,Employee Master,
+R05,OP Receptionist,Administration,Role Master & Employee Role Map,
+R05,OP Receptionist,Administration,SOAP Master,
+R05,OP Receptionist,Administration,OPD Scheduling Master,
+R06,OP Cashier,Dashboard,Executive Dashboard,
+R06,OP Cashier,OP Management,OP Registration,
+R06,OP Cashier,OP Management,OP Appointments,
+R06,OP Cashier,OP Management,Walk-In,View
+R06,OP Cashier,OP Management,Doctor Availability,
+R06,OP Cashier,OP Management,Token Queue,View
+R06,OP Cashier,IP Management,Admission,
+R06,OP Cashier,IP Management,Bed Board,
+R06,OP Cashier,IP Management,Inpatient Discharge,
+R06,OP Cashier,Doctor Workbench,Vital Signs Capture,
+R06,OP Cashier,Doctor Workbench,OP Consultation,
+R06,OP Cashier,Doctor Workbench,IP Consultation,
+R06,OP Cashier,Nursing,Nursing Station,
+R06,OP Cashier,Nursing,Nursing Workbench,
+R06,OP Cashier,Nursing,Bed Transfer,
+R06,OP Cashier,OP Billing,Direct OP Billing,View; Create; Edit
+R06,OP Cashier,OP Billing,Doctor Ordered Pending Services,View; Create; Edit
+R06,OP Cashier,OP Billing,Bill Cancellation / Refund,View; Create
+R06,OP Cashier,IP Billing,IP Running Bill & Settlement,
+R06,OP Cashier,Pharmacy,OP Dispensing Queue,
+R06,OP Cashier,Pharmacy,IP Dispensing Queue,
+R06,OP Cashier,Pharmacy,Issue on Demand,
+R06,OP Cashier,Pharmacy,Pharmacy Stock Request,
+R06,OP Cashier,Pharmacy,Dispensed Item Return,
+R06,OP Cashier,Laboratory (LIS),Sample Worklist & Results,
+R06,OP Cashier,Purchase,Purchase Order (PO) Create,
+R06,OP Cashier,Purchase,PO Creation with ROL,
+R06,OP Cashier,Purchase,Direct GRN & Convert PO to GRN,
+R06,OP Cashier,Purchase,Purchase Return,
+R06,OP Cashier,Inventory / Stores,Item Master,
+R06,OP Cashier,Inventory / Stores,Vendor Master,
+R06,OP Cashier,Inventory / Stores,Store Master,
+R06,OP Cashier,Inventory / Stores,UOM Master,
+R06,OP Cashier,Inventory / Stores,Generic Master,
+R06,OP Cashier,Inventory / Stores,Item Type Master,
+R06,OP Cashier,Inventory / Stores,Item Category Master,
+R06,OP Cashier,Inventory / Stores,Opening Stock Entry,
+R06,OP Cashier,Inventory / Stores,Inventory Adjustment,
+R06,OP Cashier,Inventory / Stores,Stock Request,
+R06,OP Cashier,Inventory / Stores,Stock Issue,
+R06,OP Cashier,Inventory / Stores,Stock Receipt,
+R06,OP Cashier,Inventory / Stores,Stock Return,
+R06,OP Cashier,Inventory / Stores,Item Current Stock Report,
+R06,OP Cashier,Administration,Service Center Master,
+R06,OP Cashier,Administration,Department Master,
+R06,OP Cashier,Administration,Group Master,
+R06,OP Cashier,Administration,Services & Tariff Master,
+R06,OP Cashier,Administration,Visit Type Master,
+R06,OP Cashier,Administration,Follow-up Duration Config,
+R06,OP Cashier,Administration,Employee Master,
+R06,OP Cashier,Administration,Role Master & Employee Role Map,
+R06,OP Cashier,Administration,SOAP Master,
+R06,OP Cashier,Administration,OPD Scheduling Master,
+R07,IP Billing Executive,Dashboard,Executive Dashboard,
+R07,IP Billing Executive,OP Management,OP Registration,
+R07,IP Billing Executive,OP Management,OP Appointments,
+R07,IP Billing Executive,OP Management,Walk-In,
+R07,IP Billing Executive,OP Management,Doctor Availability,
+R07,IP Billing Executive,OP Management,Token Queue,
+R07,IP Billing Executive,IP Management,Admission,
+R07,IP Billing Executive,IP Management,Bed Board,View
+R07,IP Billing Executive,IP Management,Inpatient Discharge,View
+R07,IP Billing Executive,Doctor Workbench,Vital Signs Capture,
+R07,IP Billing Executive,Doctor Workbench,OP Consultation,
+R07,IP Billing Executive,Doctor Workbench,IP Consultation,
+R07,IP Billing Executive,Nursing,Nursing Station,
+R07,IP Billing Executive,Nursing,Nursing Workbench,
+R07,IP Billing Executive,Nursing,Bed Transfer,
+R07,IP Billing Executive,OP Billing,Direct OP Billing,
+R07,IP Billing Executive,OP Billing,Doctor Ordered Pending Services,
+R07,IP Billing Executive,OP Billing,Bill Cancellation / Refund,
+R07,IP Billing Executive,IP Billing,IP Running Bill & Settlement,View; Create; Edit
+R07,IP Billing Executive,Pharmacy,OP Dispensing Queue,
+R07,IP Billing Executive,Pharmacy,IP Dispensing Queue,
+R07,IP Billing Executive,Pharmacy,Issue on Demand,
+R07,IP Billing Executive,Pharmacy,Pharmacy Stock Request,
+R07,IP Billing Executive,Pharmacy,Dispensed Item Return,
+R07,IP Billing Executive,Laboratory (LIS),Sample Worklist & Results,
+R07,IP Billing Executive,Purchase,Purchase Order (PO) Create,
+R07,IP Billing Executive,Purchase,PO Creation with ROL,
+R07,IP Billing Executive,Purchase,Direct GRN & Convert PO to GRN,
+R07,IP Billing Executive,Purchase,Purchase Return,
+R07,IP Billing Executive,Inventory / Stores,Item Master,
+R07,IP Billing Executive,Inventory / Stores,Vendor Master,
+R07,IP Billing Executive,Inventory / Stores,Store Master,
+R07,IP Billing Executive,Inventory / Stores,UOM Master,
+R07,IP Billing Executive,Inventory / Stores,Generic Master,
+R07,IP Billing Executive,Inventory / Stores,Item Type Master,
+R07,IP Billing Executive,Inventory / Stores,Item Category Master,
+R07,IP Billing Executive,Inventory / Stores,Opening Stock Entry,
+R07,IP Billing Executive,Inventory / Stores,Inventory Adjustment,
+R07,IP Billing Executive,Inventory / Stores,Stock Request,
+R07,IP Billing Executive,Inventory / Stores,Stock Issue,
+R07,IP Billing Executive,Inventory / Stores,Stock Receipt,
+R07,IP Billing Executive,Inventory / Stores,Stock Return,
+R07,IP Billing Executive,Inventory / Stores,Item Current Stock Report,
+R07,IP Billing Executive,Administration,Service Center Master,
+R07,IP Billing Executive,Administration,Department Master,
+R07,IP Billing Executive,Administration,Group Master,
+R07,IP Billing Executive,Administration,Services & Tariff Master,
+R07,IP Billing Executive,Administration,Visit Type Master,
+R07,IP Billing Executive,Administration,Follow-up Duration Config,
+R07,IP Billing Executive,Administration,Employee Master,
+R07,IP Billing Executive,Administration,Role Master & Employee Role Map,
+R07,IP Billing Executive,Administration,SOAP Master,
+R07,IP Billing Executive,Administration,OPD Scheduling Master,
+R08,Lab Technician,Dashboard,Executive Dashboard,
+R08,Lab Technician,OP Management,OP Registration,
+R08,Lab Technician,OP Management,OP Appointments,
+R08,Lab Technician,OP Management,Walk-In,
+R08,Lab Technician,OP Management,Doctor Availability,
+R08,Lab Technician,OP Management,Token Queue,
+R08,Lab Technician,IP Management,Admission,
+R08,Lab Technician,IP Management,Bed Board,
+R08,Lab Technician,IP Management,Inpatient Discharge,
+R08,Lab Technician,Doctor Workbench,Vital Signs Capture,
+R08,Lab Technician,Doctor Workbench,OP Consultation,
+R08,Lab Technician,Doctor Workbench,IP Consultation,
+R08,Lab Technician,Nursing,Nursing Station,
+R08,Lab Technician,Nursing,Nursing Workbench,
+R08,Lab Technician,Nursing,Bed Transfer,
+R08,Lab Technician,OP Billing,Direct OP Billing,
+R08,Lab Technician,OP Billing,Doctor Ordered Pending Services,
+R08,Lab Technician,OP Billing,Bill Cancellation / Refund,
+R08,Lab Technician,IP Billing,IP Running Bill & Settlement,
+R08,Lab Technician,Pharmacy,OP Dispensing Queue,
+R08,Lab Technician,Pharmacy,IP Dispensing Queue,
+R08,Lab Technician,Pharmacy,Issue on Demand,
+R08,Lab Technician,Pharmacy,Pharmacy Stock Request,
+R08,Lab Technician,Pharmacy,Dispensed Item Return,
+R08,Lab Technician,Laboratory (LIS),Sample Worklist & Results,View; Create; Edit
+R08,Lab Technician,Purchase,Purchase Order (PO) Create,
+R08,Lab Technician,Purchase,PO Creation with ROL,
+R08,Lab Technician,Purchase,Direct GRN & Convert PO to GRN,
+R08,Lab Technician,Purchase,Purchase Return,
+R08,Lab Technician,Inventory / Stores,Item Master,
+R08,Lab Technician,Inventory / Stores,Vendor Master,
+R08,Lab Technician,Inventory / Stores,Store Master,
+R08,Lab Technician,Inventory / Stores,UOM Master,
+R08,Lab Technician,Inventory / Stores,Generic Master,
+R08,Lab Technician,Inventory / Stores,Item Type Master,
+R08,Lab Technician,Inventory / Stores,Item Category Master,
+R08,Lab Technician,Inventory / Stores,Opening Stock Entry,
+R08,Lab Technician,Inventory / Stores,Inventory Adjustment,
+R08,Lab Technician,Inventory / Stores,Stock Request,
+R08,Lab Technician,Inventory / Stores,Stock Issue,
+R08,Lab Technician,Inventory / Stores,Stock Receipt,
+R08,Lab Technician,Inventory / Stores,Stock Return,
+R08,Lab Technician,Inventory / Stores,Item Current Stock Report,
+R08,Lab Technician,Administration,Service Center Master,
+R08,Lab Technician,Administration,Department Master,
+R08,Lab Technician,Administration,Group Master,
+R08,Lab Technician,Administration,Services & Tariff Master,
+R08,Lab Technician,Administration,Visit Type Master,
+R08,Lab Technician,Administration,Follow-up Duration Config,
+R08,Lab Technician,Administration,Employee Master,
+R08,Lab Technician,Administration,Role Master & Employee Role Map,
+R08,Lab Technician,Administration,SOAP Master,
+R08,Lab Technician,Administration,OPD Scheduling Master,
+R09,Pharmacist,Dashboard,Executive Dashboard,
+R09,Pharmacist,OP Management,OP Registration,
+R09,Pharmacist,OP Management,OP Appointments,
+R09,Pharmacist,OP Management,Walk-In,
+R09,Pharmacist,OP Management,Doctor Availability,
+R09,Pharmacist,OP Management,Token Queue,
+R09,Pharmacist,IP Management,Admission,
+R09,Pharmacist,IP Management,Bed Board,
+R09,Pharmacist,IP Management,Inpatient Discharge,
+R09,Pharmacist,Doctor Workbench,Vital Signs Capture,
+R09,Pharmacist,Doctor Workbench,OP Consultation,
+R09,Pharmacist,Doctor Workbench,IP Consultation,
+R09,Pharmacist,Nursing,Nursing Station,
+R09,Pharmacist,Nursing,Nursing Workbench,
+R09,Pharmacist,Nursing,Bed Transfer,
+R09,Pharmacist,OP Billing,Direct OP Billing,
+R09,Pharmacist,OP Billing,Doctor Ordered Pending Services,
+R09,Pharmacist,OP Billing,Bill Cancellation / Refund,
+R09,Pharmacist,IP Billing,IP Running Bill & Settlement,
+R09,Pharmacist,Pharmacy,OP Dispensing Queue,View; Create; Edit
+R09,Pharmacist,Pharmacy,IP Dispensing Queue,View; Create; Edit
+R09,Pharmacist,Pharmacy,Issue on Demand,View; Create; Edit
+R09,Pharmacist,Pharmacy,Pharmacy Stock Request,View; Create; Edit
+R09,Pharmacist,Pharmacy,Dispensed Item Return,View; Create; Edit
+R09,Pharmacist,Laboratory (LIS),Sample Worklist & Results,
+R09,Pharmacist,Purchase,Purchase Order (PO) Create,
+R09,Pharmacist,Purchase,PO Creation with ROL,
+R09,Pharmacist,Purchase,Direct GRN & Convert PO to GRN,
+R09,Pharmacist,Purchase,Purchase Return,
+R09,Pharmacist,Inventory / Stores,Item Master,View
+R09,Pharmacist,Inventory / Stores,Vendor Master,
+R09,Pharmacist,Inventory / Stores,Store Master,
+R09,Pharmacist,Inventory / Stores,UOM Master,
+R09,Pharmacist,Inventory / Stores,Generic Master,
+R09,Pharmacist,Inventory / Stores,Item Type Master,
+R09,Pharmacist,Inventory / Stores,Item Category Master,
+R09,Pharmacist,Inventory / Stores,Opening Stock Entry,
+R09,Pharmacist,Inventory / Stores,Inventory Adjustment,
+R09,Pharmacist,Inventory / Stores,Stock Request,View; Create
+R09,Pharmacist,Inventory / Stores,Stock Issue,
+R09,Pharmacist,Inventory / Stores,Stock Receipt,
+R09,Pharmacist,Inventory / Stores,Stock Return,
+R09,Pharmacist,Inventory / Stores,Item Current Stock Report,View
+R09,Pharmacist,Administration,Service Center Master,
+R09,Pharmacist,Administration,Department Master,
+R09,Pharmacist,Administration,Group Master,
+R09,Pharmacist,Administration,Services & Tariff Master,
+R09,Pharmacist,Administration,Visit Type Master,
+R09,Pharmacist,Administration,Follow-up Duration Config,
+R09,Pharmacist,Administration,Employee Master,
+R09,Pharmacist,Administration,Role Master & Employee Role Map,
+R09,Pharmacist,Administration,SOAP Master,
+R09,Pharmacist,Administration,OPD Scheduling Master,
+R10,Purchase Manager,Dashboard,Executive Dashboard,View
+R10,Purchase Manager,OP Management,OP Registration,
+R10,Purchase Manager,OP Management,OP Appointments,
+R10,Purchase Manager,OP Management,Walk-In,
+R10,Purchase Manager,OP Management,Doctor Availability,
+R10,Purchase Manager,OP Management,Token Queue,
+R10,Purchase Manager,IP Management,Admission,
+R10,Purchase Manager,IP Management,Bed Board,
+R10,Purchase Manager,IP Management,Inpatient Discharge,
+R10,Purchase Manager,Doctor Workbench,Vital Signs Capture,
+R10,Purchase Manager,Doctor Workbench,OP Consultation,
+R10,Purchase Manager,Doctor Workbench,IP Consultation,
+R10,Purchase Manager,Nursing,Nursing Station,
+R10,Purchase Manager,Nursing,Nursing Workbench,
+R10,Purchase Manager,Nursing,Bed Transfer,
+R10,Purchase Manager,OP Billing,Direct OP Billing,
+R10,Purchase Manager,OP Billing,Doctor Ordered Pending Services,
+R10,Purchase Manager,OP Billing,Bill Cancellation / Refund,
+R10,Purchase Manager,IP Billing,IP Running Bill & Settlement,
+R10,Purchase Manager,Pharmacy,OP Dispensing Queue,
+R10,Purchase Manager,Pharmacy,IP Dispensing Queue,
+R10,Purchase Manager,Pharmacy,Issue on Demand,
+R10,Purchase Manager,Pharmacy,Pharmacy Stock Request,
+R10,Purchase Manager,Pharmacy,Dispensed Item Return,
+R10,Purchase Manager,Laboratory (LIS),Sample Worklist & Results,
+R10,Purchase Manager,Purchase,Purchase Order (PO) Create,View; Create; Edit; Approve
+R10,Purchase Manager,Purchase,PO Creation with ROL,View; Create; Edit; Approve
+R10,Purchase Manager,Purchase,Direct GRN & Convert PO to GRN,View; Create; Edit; Approve
+R10,Purchase Manager,Purchase,Purchase Return,View; Create; Edit; Approve
+R10,Purchase Manager,Inventory / Stores,Item Master,View; Create; Edit; Approve
+R10,Purchase Manager,Inventory / Stores,Vendor Master,View; Create; Edit; Approve
+R10,Purchase Manager,Inventory / Stores,Store Master,View
+R10,Purchase Manager,Inventory / Stores,UOM Master,View; Create; Edit
+R10,Purchase Manager,Inventory / Stores,Generic Master,View; Create; Edit
+R10,Purchase Manager,Inventory / Stores,Item Type Master,View; Create; Edit
+R10,Purchase Manager,Inventory / Stores,Item Category Master,View; Create; Edit
+R10,Purchase Manager,Inventory / Stores,Opening Stock Entry,View
+R10,Purchase Manager,Inventory / Stores,Inventory Adjustment,
+R10,Purchase Manager,Inventory / Stores,Stock Request,
+R10,Purchase Manager,Inventory / Stores,Stock Issue,
+R10,Purchase Manager,Inventory / Stores,Stock Receipt,
+R10,Purchase Manager,Inventory / Stores,Stock Return,
+R10,Purchase Manager,Inventory / Stores,Item Current Stock Report,View
+R10,Purchase Manager,Administration,Service Center Master,
+R10,Purchase Manager,Administration,Department Master,
+R10,Purchase Manager,Administration,Group Master,
+R10,Purchase Manager,Administration,Services & Tariff Master,
+R10,Purchase Manager,Administration,Visit Type Master,
+R10,Purchase Manager,Administration,Follow-up Duration Config,
+R10,Purchase Manager,Administration,Employee Master,
+R10,Purchase Manager,Administration,Role Master & Employee Role Map,
+R10,Purchase Manager,Administration,SOAP Master,
+R10,Purchase Manager,Administration,OPD Scheduling Master,
+R13,Purchase Executive,Dashboard,Executive Dashboard,
+R13,Purchase Executive,OP Management,OP Registration,
+R13,Purchase Executive,OP Management,OP Appointments,
+R13,Purchase Executive,OP Management,Walk-In,
+R13,Purchase Executive,OP Management,Doctor Availability,
+R13,Purchase Executive,OP Management,Token Queue,
+R13,Purchase Executive,IP Management,Admission,
+R13,Purchase Executive,IP Management,Bed Board,
+R13,Purchase Executive,IP Management,Inpatient Discharge,
+R13,Purchase Executive,Doctor Workbench,Vital Signs Capture,
+R13,Purchase Executive,Doctor Workbench,OP Consultation,
+R13,Purchase Executive,Doctor Workbench,IP Consultation,
+R13,Purchase Executive,Nursing,Nursing Station,
+R13,Purchase Executive,Nursing,Nursing Workbench,
+R13,Purchase Executive,Nursing,Bed Transfer,
+R13,Purchase Executive,OP Billing,Direct OP Billing,
+R13,Purchase Executive,OP Billing,Doctor Ordered Pending Services,
+R13,Purchase Executive,OP Billing,Bill Cancellation / Refund,
+R13,Purchase Executive,IP Billing,IP Running Bill & Settlement,
+R13,Purchase Executive,Pharmacy,OP Dispensing Queue,
+R13,Purchase Executive,Pharmacy,IP Dispensing Queue,
+R13,Purchase Executive,Pharmacy,Issue on Demand,
+R13,Purchase Executive,Pharmacy,Pharmacy Stock Request,
+R13,Purchase Executive,Pharmacy,Dispensed Item Return,
+R13,Purchase Executive,Laboratory (LIS),Sample Worklist & Results,
+R13,Purchase Executive,Purchase,Purchase Order (PO) Create,View; Create; Edit
+R13,Purchase Executive,Purchase,PO Creation with ROL,View; Create
+R13,Purchase Executive,Purchase,Direct GRN & Convert PO to GRN,View
+R13,Purchase Executive,Purchase,Purchase Return,View
+R13,Purchase Executive,Inventory / Stores,Item Master,View
+R13,Purchase Executive,Inventory / Stores,Vendor Master,View
+R13,Purchase Executive,Inventory / Stores,Store Master,
+R13,Purchase Executive,Inventory / Stores,UOM Master,
+R13,Purchase Executive,Inventory / Stores,Generic Master,
+R13,Purchase Executive,Inventory / Stores,Item Type Master,
+R13,Purchase Executive,Inventory / Stores,Item Category Master,
+R13,Purchase Executive,Inventory / Stores,Opening Stock Entry,
+R13,Purchase Executive,Inventory / Stores,Inventory Adjustment,
+R13,Purchase Executive,Inventory / Stores,Stock Request,
+R13,Purchase Executive,Inventory / Stores,Stock Issue,
+R13,Purchase Executive,Inventory / Stores,Stock Receipt,
+R13,Purchase Executive,Inventory / Stores,Stock Return,
+R13,Purchase Executive,Inventory / Stores,Item Current Stock Report,View
+R13,Purchase Executive,Administration,Service Center Master,
+R13,Purchase Executive,Administration,Department Master,
+R13,Purchase Executive,Administration,Group Master,
+R13,Purchase Executive,Administration,Services & Tariff Master,
+R13,Purchase Executive,Administration,Visit Type Master,
+R13,Purchase Executive,Administration,Follow-up Duration Config,
+R13,Purchase Executive,Administration,Employee Master,
+R13,Purchase Executive,Administration,Role Master & Employee Role Map,
+R13,Purchase Executive,Administration,SOAP Master,
+R13,Purchase Executive,Administration,OPD Scheduling Master,
+R11,Store Keeper,Dashboard,Executive Dashboard,
+R11,Store Keeper,OP Management,OP Registration,
+R11,Store Keeper,OP Management,OP Appointments,
+R11,Store Keeper,OP Management,Walk-In,
+R11,Store Keeper,OP Management,Doctor Availability,
+R11,Store Keeper,OP Management,Token Queue,
+R11,Store Keeper,IP Management,Admission,
+R11,Store Keeper,IP Management,Bed Board,
+R11,Store Keeper,IP Management,Inpatient Discharge,
+R11,Store Keeper,Doctor Workbench,Vital Signs Capture,
+R11,Store Keeper,Doctor Workbench,OP Consultation,
+R11,Store Keeper,Doctor Workbench,IP Consultation,
+R11,Store Keeper,Nursing,Nursing Station,
+R11,Store Keeper,Nursing,Nursing Workbench,
+R11,Store Keeper,Nursing,Bed Transfer,
+R11,Store Keeper,OP Billing,Direct OP Billing,
+R11,Store Keeper,OP Billing,Doctor Ordered Pending Services,
+R11,Store Keeper,OP Billing,Bill Cancellation / Refund,
+R11,Store Keeper,IP Billing,IP Running Bill & Settlement,
+R11,Store Keeper,Pharmacy,OP Dispensing Queue,
+R11,Store Keeper,Pharmacy,IP Dispensing Queue,
+R11,Store Keeper,Pharmacy,Issue on Demand,
+R11,Store Keeper,Pharmacy,Pharmacy Stock Request,
+R11,Store Keeper,Pharmacy,Dispensed Item Return,
+R11,Store Keeper,Laboratory (LIS),Sample Worklist & Results,
+R11,Store Keeper,Purchase,Purchase Order (PO) Create,View
+R11,Store Keeper,Purchase,PO Creation with ROL,
+R11,Store Keeper,Purchase,Direct GRN & Convert PO to GRN,View; Create
+R11,Store Keeper,Purchase,Purchase Return,
+R11,Store Keeper,Inventory / Stores,Item Master,View
+R11,Store Keeper,Inventory / Stores,Vendor Master,View
+R11,Store Keeper,Inventory / Stores,Store Master,View
+R11,Store Keeper,Inventory / Stores,UOM Master,
+R11,Store Keeper,Inventory / Stores,Generic Master,
+R11,Store Keeper,Inventory / Stores,Item Type Master,
+R11,Store Keeper,Inventory / Stores,Item Category Master,
+R11,Store Keeper,Inventory / Stores,Opening Stock Entry,View; Create; Edit
+R11,Store Keeper,Inventory / Stores,Inventory Adjustment,View; Create
+R11,Store Keeper,Inventory / Stores,Stock Request,View; Create; Edit
+R11,Store Keeper,Inventory / Stores,Stock Issue,View; Create; Edit
+R11,Store Keeper,Inventory / Stores,Stock Receipt,View; Create; Edit
+R11,Store Keeper,Inventory / Stores,Stock Return,View; Create; Edit
+R11,Store Keeper,Inventory / Stores,Item Current Stock Report,View
+R11,Store Keeper,Administration,Service Center Master,
+R11,Store Keeper,Administration,Department Master,
+R11,Store Keeper,Administration,Group Master,
+R11,Store Keeper,Administration,Services & Tariff Master,
+R11,Store Keeper,Administration,Visit Type Master,
+R11,Store Keeper,Administration,Follow-up Duration Config,
+R11,Store Keeper,Administration,Employee Master,
+R11,Store Keeper,Administration,Role Master & Employee Role Map,
+R11,Store Keeper,Administration,SOAP Master,
+R11,Store Keeper,Administration,OPD Scheduling Master,

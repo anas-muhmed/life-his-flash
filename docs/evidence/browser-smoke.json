@@ -1,0 +1,749 @@
+{
+  "command": "node docs/evidence/tools/smoke.cjs",
+  "http": 200,
+  "chrome": "156.0.8078.47",
+  "playwright": "1.65.1",
+  "timezone": "Asia/Kolkata",
+  "viewport": [
+    1440,
+    1000
+  ],
+  "info": {
+    "routes": [
+      "dashboard",
+      "op",
+      "ip",
+      "workbench",
+      "nursing",
+      "op-billing",
+      "ip-billing",
+      "pharmacy",
+      "lab",
+      "purchase",
+      "inventory",
+      "admin"
+    ],
+    "runtimeHandlers": 311,
+    "features": 53,
+    "roles": [
+      {
+        "id": "R01",
+        "name": "System Admin",
+        "all": true,
+        "modules": [
+          "Dashboard",
+          "OP Management",
+          "IP Management",
+          "Doctor Workbench",
+          "Nursing",
+          "OP Billing",
+          "IP Billing",
+          "Pharmacy",
+          "Laboratory (LIS)",
+          "Purchase",
+          "Inventory / Stores",
+          "Administration"
+        ]
+      },
+      {
+        "id": "R02",
+        "name": "Hospital Administrator",
+        "all": false,
+        "modules": [
+          "Dashboard",
+          "OP Management",
+          "IP Management",
+          "Doctor Workbench",
+          "Nursing",
+          "OP Billing",
+          "IP Billing",
+          "Pharmacy",
+          "Laboratory (LIS)",
+          "Purchase",
+          "Inventory / Stores",
+          "Administration"
+        ]
+      },
+      {
+        "id": "R03",
+        "name": "Consultant Doctor",
+        "all": false,
+        "modules": [
+          "Dashboard",
+          "OP Management",
+          "IP Management",
+          "Doctor Workbench",
+          "Nursing",
+          "OP Billing",
+          "IP Billing",
+          "Pharmacy",
+          "Laboratory (LIS)",
+          "Purchase",
+          "Inventory / Stores",
+          "Administration"
+        ]
+      },
+      {
+        "id": "R04",
+        "name": "Staff Nurse",
+        "all": false,
+        "modules": [
+          "Dashboard",
+          "OP Management",
+          "IP Management",
+          "Doctor Workbench",
+          "Nursing",
+          "OP Billing",
+          "IP Billing",
+          "Pharmacy",
+          "Laboratory (LIS)",
+          "Purchase",
+          "Inventory / Stores",
+          "Administration"
+        ]
+      },
+      {
+        "id": "R12",
+        "name": "Senior Nurse",
+        "all": false,
+        "modules": [
+          "Dashboard",
+          "OP Management",
+          "IP Management",
+          "Doctor Workbench",
+          "Nursing",
+          "OP Billing",
+          "IP Billing",
+          "Pharmacy",
+          "Laboratory (LIS)",
+          "Purchase",
+          "Inventory / Stores",
+          "Administration"
+        ]
+      },
+      {
+        "id": "R05",
+        "name": "OP Receptionist",
+        "all": false,
+        "modules": [
+          "Dashboard",
+          "OP Management",
+          "IP Management",
+          "Doctor Workbench",
+          "Nursing",
+          "OP Billing",
+          "IP Billing",
+          "Pharmacy",
+          "Laboratory (LIS)",
+          "Purchase",
+          "Inventory / Stores",
+          "Administration"
+        ]
+      },
+      {
+        "id": "R06",
+        "name": "OP Cashier",
+        "all": false,
+        "modules": [
+          "Dashboard",
+          "OP Management",
+          "IP Management",
+          "Doctor Workbench",
+          "Nursing",
+          "OP Billing",
+          "IP Billing",
+          "Pharmacy",
+          "Laboratory (LIS)",
+          "Purchase",
+          "Inventory / Stores",
+          "Administration"
+        ]
+      },
+      {
+        "id": "R07",
+        "name": "IP Billing Executive",
+        "all": false,
+        "modules": [
+          "Dashboard",
+          "OP Management",
+          "IP Management",
+          "Doctor Workbench",
+          "Nursing",
+          "OP Billing",
+          "IP Billing",
+          "Pharmacy",
+          "Laboratory (LIS)",
+          "Purchase",
+          "Inventory / Stores",
+          "Administration"
+        ]
+      },
+      {
+        "id": "R08",
+        "name": "Lab Technician",
+        "all": false,
+        "modules": [
+          "Dashboard",
+          "OP Management",
+          "IP Management",
+          "Doctor Workbench",
+          "Nursing",
+          "OP Billing",
+          "IP Billing",
+          "Pharmacy",
+          "Laboratory (LIS)",
+          "Purchase",
+          "Inventory / Stores",
+          "Administration"
+        ]
+      },
+      {
+        "id": "R09",
+        "name": "Pharmacist",
+        "all": false,
+        "modules": [
+          "Dashboard",
+          "OP Management",
+          "IP Management",
+          "Doctor Workbench",
+          "Nursing",
+          "OP Billing",
+          "IP Billing",
+          "Pharmacy",
+          "Laboratory (LIS)",
+          "Purchase",
+          "Inventory / Stores",
+          "Administration"
+        ]
+      },
+      {
+        "id": "R10",
+        "name": "Purchase Manager",
+        "all": false,
+        "modules": [
+          "Dashboard",
+          "OP Management",
+          "IP Management",
+          "Doctor Workbench",
+          "Nursing",
+          "OP Billing",
+          "IP Billing",
+          "Pharmacy",
+          "Laboratory (LIS)",
+          "Purchase",
+          "Inventory / Stores",
+          "Administration"
+        ]
+      },
+      {
+        "id": "R13",
+        "name": "Purchase Executive",
+        "all": false,
+        "modules": [
+          "Dashboard",
+          "OP Management",
+          "IP Management",
+          "Doctor Workbench",
+          "Nursing",
+          "OP Billing",
+          "IP Billing",
+          "Pharmacy",
+          "Laboratory (LIS)",
+          "Purchase",
+          "Inventory / Stores",
+          "Administration"
+        ]
+      },
+      {
+        "id": "R11",
+        "name": "Store Keeper",
+        "all": false,
+        "modules": [
+          "Dashboard",
+          "OP Management",
+          "IP Management",
+          "Doctor Workbench",
+          "Nursing",
+          "OP Billing",
+          "IP Billing",
+          "Pharmacy",
+          "Laboratory (LIS)",
+          "Purchase",
+          "Inventory / Stores",
+          "Administration"
+        ]
+      }
+    ],
+    "counts": {
+      "v": 14,
+      "mar": 2,
+      "session": 1,
+      "visitTypes": 4,
+      "settings": 5,
+      "consultTariff": 38,
+      "opVisits": 0,
+      "bedTransfers": 3,
+      "orderHist": 52,
+      "visits": 41,
+      "orderSets": 34,
+      "serviceCenters": 8,
+      "departments": 18,
+      "groups": 8,
+      "services": 34,
+      "employees": 26,
+      "schedules": 12,
+      "soap": 25,
+      "vitalParams": 10,
+      "vitals": 3,
+      "patients": 20,
+      "beds": 66,
+      "inpatients": 11,
+      "queue": 9,
+      "appointments": 13,
+      "opBills": 4,
+      "refunds": 0,
+      "opOrders": 3,
+      "stores": 5,
+      "uoms": 12,
+      "generics": 25,
+      "itemTypes": 4,
+      "itemCats": 12,
+      "items": 25,
+      "batches": 46,
+      "vendors": 7,
+      "purchaseOrders": 4,
+      "grns": 3,
+      "purReturns": 0,
+      "stockDocs": 5,
+      "adjDocs": 1,
+      "openingDocs": 1,
+      "labOrders": 11,
+      "prescriptions": 5,
+      "phBills": 3,
+      "phReturns": 0,
+      "nursingOrders": 3,
+      "roles": 13,
+      "empRoles": 26,
+      "audit": 5,
+      "MODULES": 12,
+      "PERMS": 4,
+      "seq": 25
+    },
+    "tailwind": true,
+    "lucide": true,
+    "sessionExists": true,
+    "nav": [
+      [
+        "dashboard",
+        "Dashboard"
+      ],
+      [
+        "op",
+        "OP Management"
+      ],
+      [
+        "ip",
+        "IP Management"
+      ],
+      [
+        "workbench",
+        "Doctor Workbench"
+      ],
+      [
+        "nursing",
+        "Nursing"
+      ],
+      [
+        "op-billing",
+        "OP Billing"
+      ],
+      [
+        "ip-billing",
+        "IP Billing"
+      ],
+      [
+        "pharmacy",
+        "Pharmacy"
+      ],
+      [
+        "lab",
+        "Laboratory (LIS)"
+      ],
+      [
+        "purchase",
+        "Purchase"
+      ],
+      [
+        "inventory",
+        "Inventory / Stores"
+      ],
+      [
+        "admin",
+        "Administration"
+      ]
+    ]
+  },
+  "screens": [
+    {
+      "route": "dashboard",
+      "current": "dashboard",
+      "allowed": true,
+      "main": true,
+      "hash": "#dashboard"
+    },
+    {
+      "route": "op",
+      "current": "op",
+      "allowed": true,
+      "main": true,
+      "hash": "#op"
+    },
+    {
+      "route": "ip",
+      "current": "ip",
+      "allowed": true,
+      "main": true,
+      "hash": "#ip"
+    },
+    {
+      "route": "workbench",
+      "current": "workbench",
+      "allowed": true,
+      "main": true,
+      "hash": "#workbench"
+    },
+    {
+      "route": "nursing",
+      "current": "nursing",
+      "allowed": true,
+      "main": true,
+      "hash": "#nursing"
+    },
+    {
+      "route": "op-billing",
+      "current": "op-billing",
+      "allowed": true,
+      "main": true,
+      "hash": "#op-billing"
+    },
+    {
+      "route": "ip-billing",
+      "current": "ip-billing",
+      "allowed": true,
+      "main": true,
+      "hash": "#ip-billing"
+    },
+    {
+      "route": "pharmacy",
+      "current": "pharmacy",
+      "allowed": true,
+      "main": true,
+      "hash": "#pharmacy"
+    },
+    {
+      "route": "lab",
+      "current": "lab",
+      "allowed": true,
+      "main": true,
+      "hash": "#lab"
+    },
+    {
+      "route": "purchase",
+      "current": "purchase",
+      "allowed": true,
+      "main": true,
+      "hash": "#purchase"
+    },
+    {
+      "route": "inventory",
+      "current": "inventory",
+      "allowed": true,
+      "main": true,
+      "hash": "#inventory"
+    },
+    {
+      "route": "admin",
+      "current": "admin",
+      "allowed": true,
+      "main": true,
+      "hash": "#admin"
+    }
+  ],
+  "features": [
+    {
+      "route": "dashboard",
+      "feature": "Executive Dashboard",
+      "interaction": "single-feature route"
+    },
+    {
+      "route": "op",
+      "feature": "OP Registration",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "op",
+      "feature": "OP Appointments",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "op",
+      "feature": "Walk-In",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "op",
+      "feature": "Doctor Availability",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "op",
+      "feature": "Token Queue",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "ip",
+      "feature": "Admission",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "ip",
+      "feature": "Bed Board",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "ip",
+      "feature": "Inpatient Discharge",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "workbench",
+      "feature": "Vital Signs Capture",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "workbench",
+      "feature": "OP Consultation",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "workbench",
+      "feature": "IP Consultation",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "nursing",
+      "feature": "Nursing Station",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "nursing",
+      "feature": "Nursing Workbench",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "nursing",
+      "feature": "Bed Transfer",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "op-billing",
+      "feature": "Direct OP Billing",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "op-billing",
+      "feature": "Doctor Ordered Pending Services",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "op-billing",
+      "feature": "Bill Cancellation / Refund",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "ip-billing",
+      "feature": "IP Running Bill & Settlement",
+      "interaction": "single-feature route"
+    },
+    {
+      "route": "pharmacy",
+      "feature": "OP Dispensing Queue",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "pharmacy",
+      "feature": "IP Dispensing Queue",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "pharmacy",
+      "feature": "Issue on Demand",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "pharmacy",
+      "feature": "Pharmacy Stock Request",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "pharmacy",
+      "feature": "Dispensed Item Return",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "lab",
+      "feature": "Sample Worklist & Results",
+      "interaction": "single-feature route"
+    },
+    {
+      "route": "purchase",
+      "feature": "Purchase Order (PO) Create",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "purchase",
+      "feature": "PO Creation with ROL",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "purchase",
+      "feature": "Direct GRN & Convert PO to GRN",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "purchase",
+      "feature": "Purchase Return",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "inventory",
+      "feature": "Item Master",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "inventory",
+      "feature": "Vendor Master",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "inventory",
+      "feature": "Store Master",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "inventory",
+      "feature": "UOM Master",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "inventory",
+      "feature": "Generic Master",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "inventory",
+      "feature": "Item Type Master",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "inventory",
+      "feature": "Item Category Master",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "inventory",
+      "feature": "Opening Stock Entry",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "inventory",
+      "feature": "Inventory Adjustment",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "inventory",
+      "feature": "Stock Request",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "inventory",
+      "feature": "Stock Issue",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "inventory",
+      "feature": "Stock Receipt",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "inventory",
+      "feature": "Stock Return",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "inventory",
+      "feature": "Item Current Stock Report",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "admin",
+      "feature": "Service Center Master",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "admin",
+      "feature": "Department Master",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "admin",
+      "feature": "Group Master",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "admin",
+      "feature": "Services & Tariff Master",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "admin",
+      "feature": "Visit Type Master",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "admin",
+      "feature": "Follow-up Duration Config",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "admin",
+      "feature": "Employee Master",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "admin",
+      "feature": "Role Master & Employee Role Map",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "admin",
+      "feature": "SOAP Master",
+      "interaction": "feature tab or launcher"
+    },
+    {
+      "route": "admin",
+      "feature": "OPD Scheduling Master",
+      "interaction": "feature tab or launcher"
+    }
+  ],
+  "assertions": {
+    "registrationAdded": true,
+    "registrationTokenAdded": true,
+    "storageContainsRegistration": true,
+    "registrationDoesNotPostBill": true,
+    "persistsAfterReload": true,
+    "absentInSecondContext": true
+  },
+  "pageErrors": [],
+  "failedRequests": []
+}
