@@ -203,6 +203,10 @@ function hydrate() {
 }
 
 function navigate(route) {
+  if (route==='admin' && can('admin.service-centers.view')) {
+    location.replace('/reference-admin.html#admin');
+    return;
+  }
   modal.close();
   state.route=route;
   if (route==='op' && state.tab==='OP Registration' && !can(view)) state.tab=can('op.queue.view') ? 'Token Queue' : 'OP Appointments';

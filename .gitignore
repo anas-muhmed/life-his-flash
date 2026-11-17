@@ -6,3 +6,5 @@ web/dist/
 !.env.example
 playwright-report/
 test-results/
+
+/web/reference-generated/

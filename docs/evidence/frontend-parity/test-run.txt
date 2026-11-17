@@ -1,0 +1,21 @@
+✔ Chrome verifies Service Center create, search, edit, duplicate handling and status (9859.331045ms)
+✔ Service Center API, append-only history and authenticated metadata (3311.177459ms)
+▶ Slice 1 against a provisioned PostgreSQL cluster
+  ✔ health, readiness, repeatable migration and generated OpenAPI (52.116857ms)
+  ✔ issued staff cookie, denied anonymous or disallowed role and origin (178.982934ms)
+  ✔ scoped options, core masters, normalized shared mobile and bounded reads (65.463765ms)
+  ✔ validation and cross-department/inactive consultant rejections have no side effects (73.146041ms)
+  ✔ one atomic registration for 12 simultaneous retries; independent staff and facility scopes (259.809479ms)
+  ✔ independent registration commands can share a mobile without ID collisions (184.832447ms)
+  ✔ injected audit failure rolls back all writes and permits a later retry (49.989114ms)
+  ✔ database enforces facility link and runtime cannot change audit (30.416294ms)
+  ✔ live grants and sign-out revocation are enforced (37.413664ms)
+✔ Slice 1 against a provisioned PostgreSQL cluster (3893.624388ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19298.361637
