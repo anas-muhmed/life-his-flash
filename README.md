@@ -52,3 +52,13 @@ npm test builds and runs on disposable PostgreSQL and Chrome. The benchmark expe
 | Review rules, data and legacy | [Client decisions](docs/BUSINESS_RULES_AND_GAPS.md), [model](docs/data-model.md), [legacy mapping](docs/legacy-schema-mapping.csv), [integration plan](docs/legacy-integration-plan.md) |
 | Performance | [Benchmark protocol](docs/metrics/README.md), [impact ledger](docs/metrics/engineering-impact-ledger.csv), [career evidence](docs/career/ENGINEERING_IMPACT.md) |
 | Subsequent slices | [Plan](docs/PLAN.md), [agent rules](AGENTS.md) |
+
+## Administration · Service Center Master
+
+Run the Administration build with a separate synthetic database profile.
+
+~~~sh
+HIS_LOCAL_PROFILE=administration PORT=4174 npm run local
+~~~
+
+Open `http://127.0.0.1:4174/#admin` and use the synthetic `it.admin@lifehis.test` account from the launcher’s credential file. [Owner walkthrough](docs/learn/ADMINISTRATION_SERVICE_CENTER.md) · [Architecture and audit policy](docs/ADMINISTRATION_ARCHITECTURE.md) · [Evidence](docs/evidence/administration/README.md)

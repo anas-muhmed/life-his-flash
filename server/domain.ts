@@ -8,6 +8,8 @@ export const permissions = {
   appointmentBook: 'op.appointments.book',
   appointmentCancel: 'op.appointments.cancel',
   appointmentCheckIn: 'op.appointments.check-in',
+  centerView: 'admin.service-centers.view',
+  centerWrite: 'admin.service-centers.write',
   mastersView: 'admin.masters.view',
 } as const;
 

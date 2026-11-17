@@ -5,7 +5,7 @@ import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import staticFiles from '@fastify/static';
 import swagger from '@fastify/swagger';
-import { Database, emptyMetrics, requestQueries } from './db.js';
+import { Database, emptyMetrics, requestQueries, requestAudit } from './db.js';
 import { DomainError, permissions } from './domain.js';
 import type { FastifyRequest } from 'fastify';
 import type { Permission, Registration } from './domain.js';
@@ -17,6 +17,8 @@ import { mobileNumber, RegistrationService } from './services/registration.js';
 import * as schema from './contracts.js';
 import { SchedulingService } from './services/scheduling.js';
 import { QueueService } from './services/queue.js';
+
+import { ServiceCenterService } from './services/service-centers.js';
 
 const SESSION = 'lifehis_staff';
 const service = '/api/v1';
@@ -43,13 +45,19 @@ export interface AppOptions {
 export async function makeApp(options: AppOptions) {
   const db = new Database(options.databaseUrl, options.poolMax);
   const auth = new AuthService(new IdentityRepository(db));
-  const scopedStaff = (request: FastifyRequest, permission?: Permission) =>
-    auth.requireStaff(request.cookies[SESSION], permission, request.headers['x-his-staff-context']);
+  const scopedStaff = async (request: FastifyRequest, permission?: Permission) => {
+    const staff = await auth.requireStaff(request.cookies[SESSION], permission, request.headers['x-his-staff-context']);
+    const context = requestAudit.getStore();
+    if (context) context.actor = {id: staff.id, name: staff.displayName, facility: staff.facilityId};
+    return staff;
+  };
   const reads = new ReadRepository(db);
   const registrations = new RegistrationService(db);
   const scheduling = new SchedulingService(db);
+  const centers = new ServiceCenterService(db);
   const queue = new QueueService(db);
   const app = fastify({
+    trustProxy: false,
     logger: options.logger ?? true,
     logController: new LogController({ disableRequestLogging: true }),
     genReqId: () => randomUUID(),
@@ -75,7 +83,7 @@ export async function makeApp(options: AppOptions) {
     const metrics = emptyMetrics();
     reply.header('x-request-id', request.id);
     if (request.url.startsWith('/api/')) reply.header('cache-control', 'no-store');
-    requestQueries.run(metrics, next);
+    requestQueries.run(metrics, () => requestAudit.run({ip: request.ip, request: request.id}, next));
   });
   app.addHook('preHandler', async request => {
     if (request.method !== 'POST' || !request.headers.origin) return;
@@ -207,6 +215,26 @@ export async function makeApp(options: AppOptions) {
   app.post<{Body:schema.QueueCommand}>(service+'/op/queue/actions',{
     schema:{body:schema.queueCommand,response:{200:schema.queueCommandResult}},
   },async request=>queue.change(await scopedStaff(request,permissions.queueManage),request.body,request.id));
+
+  const centerPath = service + '/admin/service-centers';
+  app.get<{Querystring:schema.CenterSearch}>(centerPath,{schema:{querystring:schema.centerSearch}},async request => {
+    const staff = await scopedStaff(request,permissions.centerView);
+    return centers.list(staff.facilityId,request.query.q ?? '',request.query.after ?? '');
+  });
+  app.post<{Body:schema.CenterCreate}>(centerPath,{schema:{body:schema.centerCreate}},async (request,reply) => {
+    const staff = await scopedStaff(request,permissions.centerWrite);
+    return reply.code(201).send(await centers.create(staff.facilityId,request.body));
+  });
+  app.post<{Params:schema.PatientId;Body:schema.CenterEdit}>(centerPath+'/:id/edit',
+    {schema:{params:schema.patientId,body:schema.centerEdit}},async request => {
+      const staff = await scopedStaff(request,permissions.centerWrite);
+      return centers.change(staff.facilityId,request.params.id,request.body.revision,request.body);
+    });
+  app.post<{Params:schema.PatientId;Body:schema.CenterActive}>(centerPath+'/:id/status',
+    {schema:{params:schema.patientId,body:schema.centerActive}},async request => {
+      const staff = await scopedStaff(request,permissions.centerWrite);
+      return centers.change(staff.facilityId,request.params.id,request.body.revision,request.body.active);
+    });
 
   if (options.staticPath) await app.register(staticFiles, { root: options.staticPath });
   return app;

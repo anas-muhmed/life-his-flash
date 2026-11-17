@@ -109,7 +109,7 @@ test('Slice 1 against a provisioned PostgreSQL cluster', {timeout:120_000}, asyn
     assert.equal(responses.filter(r=>r.status===200).length,11);
     const created=responses.find(r=>r.status===201);
     const trace=created.headers.get('x-request-id');
-    assert.match(created.headers.get('server-timing'),/queries;desc="12"/);
+    assert.match(created.headers.get('server-timing'),/queries;desc="13"/);
     const results=await Promise.all(responses.map(r=>r.json()));
     const result=results[0];
     assert.ok(results.every(x=>JSON.stringify(x)===JSON.stringify(result)));

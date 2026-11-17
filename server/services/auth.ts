@@ -1,5 +1,6 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
+import { requestAudit } from '../db.js';
 import { DomainError } from '../domain.js';
 import type { Permission, Staff } from '../domain.js';
 import type { IdentityRepository } from '../repositories/identity.js';
@@ -30,6 +31,8 @@ export class AuthService {
     const credential = await this.repository.credential(login.trim().toLowerCase());
     const valid = await checkPassword(password, credential?.passwordHash ?? dummyCredential);
     if (!credential || !valid) throw new DomainError(401, 'INVALID_CREDENTIALS', 'Sign-in failed.');
+    const context = requestAudit.getStore();
+    if (context) context.actor = {id: credential.employeeId, name: credential.name, facility: credential.facility};
     const token = randomBytes(32).toString('base64url');
     const hash = tokenHash(token);
     await this.repository.startSession(hash, credential.id, new Date(Date.now() + lifetime * 1000));
@@ -49,6 +52,12 @@ export class AuthService {
   }
 
   async signOut(token: string | undefined) {
-    if (token && bearerPattern.test(token)) await this.repository.endSession(tokenHash(token));
+    if (token && bearerPattern.test(token)) {
+      const hash = tokenHash(token);
+      const staff = await this.repository.principal(hash);
+      const context = requestAudit.getStore();
+      if (context && staff) context.actor = {id: staff.id, name: staff.displayName, facility: staff.facilityId};
+      await this.repository.endSession(hash);
+    }
   }
 }

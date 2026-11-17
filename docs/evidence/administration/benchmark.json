@@ -1,0 +1,1377 @@
+{
+  "timestamp": "2026-11-17T05:50:03.303Z",
+  "environment": {
+    "cpu": "Intel(R) Core(TM) i5-6300U CPU @ 2.40GHz",
+    "kernel": "7.0.0-43-generic",
+    "memory": 8196534272,
+    "node": "v24.22.1",
+    "version": "PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit",
+    "buffers": "128MB",
+    "durability": "on"
+  },
+  "dataset": "305 centers, 304 MAIN and 1 BRANCH; 300 synthetic list matches",
+  "methodology": "One closed-loop staff session over loopback; 90 reads in three runs; three paired 24-sample committed edit runs per arm; AB/BA/AB order; 12 read and 8 write warmups per arm; nearest rank; authorization, revision, dependency and metadata paths shared; control disables only snapshot trigger in disposable DB",
+  "reads": [
+    {
+      "samples": [
+        {
+          "ms": 8.275112000000263,
+          "timing": "db;dur=8.161, dbmax;dur=3.251, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 12.981740000000173,
+          "timing": "db;dur=12.404, dbmax;dur=5.035, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 12.935481999999865,
+          "timing": "db;dur=6.685, dbmax;dur=2.706, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 10.324163000000226,
+          "timing": "db;dur=8.647, dbmax;dur=3.730, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 13.350327999999536,
+          "timing": "db;dur=7.301, dbmax;dur=3.784, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 16.254767000000356,
+          "timing": "db;dur=19.385, dbmax;dur=7.766, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 14.183522999999695,
+          "timing": "db;dur=16.395, dbmax;dur=8.591, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 12.1056609999996,
+          "timing": "db;dur=11.434, dbmax;dur=5.738, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 8.028024999999616,
+          "timing": "db;dur=7.611, dbmax;dur=3.051, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 12.364712000000509,
+          "timing": "db;dur=14.934, dbmax;dur=5.721, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 13.13870499999939,
+          "timing": "db;dur=9.808, dbmax;dur=5.230, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 7.982150000000729,
+          "timing": "db;dur=7.436, dbmax;dur=3.243, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 12.176456000000144,
+          "timing": "db;dur=14.456, dbmax;dur=5.342, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 12.58225399999992,
+          "timing": "db;dur=8.959, dbmax;dur=4.770, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 8.257669999999962,
+          "timing": "db;dur=7.890, dbmax;dur=3.945, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 13.108266000000185,
+          "timing": "db;dur=11.708, dbmax;dur=5.797, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 9.324112000000241,
+          "timing": "db;dur=6.729, dbmax;dur=3.428, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 9.166290000000117,
+          "timing": "db;dur=6.747, dbmax;dur=3.049, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 13.387496999999712,
+          "timing": "db;dur=11.760, dbmax;dur=6.397, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 12.06992900000023,
+          "timing": "db;dur=6.867, dbmax;dur=3.391, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 8.748758000000635,
+          "timing": "db;dur=7.699, dbmax;dur=3.037, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 11.075273999999808,
+          "timing": "db;dur=11.311, dbmax;dur=4.626, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 11.127629999999954,
+          "timing": "db;dur=6.745, dbmax;dur=2.972, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 11.212950000000092,
+          "timing": "db;dur=9.951, dbmax;dur=3.945, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 10.348027000000002,
+          "timing": "db;dur=9.251, dbmax;dur=4.364, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 11.065126999999848,
+          "timing": "db;dur=6.731, dbmax;dur=2.978, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 10.84271600000011,
+          "timing": "db;dur=9.298, dbmax;dur=4.069, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 17.48149900000044,
+          "timing": "db;dur=20.046, dbmax;dur=8.066, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 17.028082000000722,
+          "timing": "db;dur=12.642, dbmax;dur=6.577, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 15.909151999999267,
+          "timing": "db;dur=11.677, dbmax;dur=6.513, queries;desc=\"3\", acquire;dur=0.000"
+        }
+      ],
+      "p50": 12.06992900000023,
+      "p95": 17.028082000000722,
+      "p99": 17.48149900000044
+    },
+    {
+      "samples": [
+        {
+          "ms": 19.26670699999977,
+          "timing": "db;dur=11.427, dbmax;dur=6.787, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 10.018143000000236,
+          "timing": "db;dur=7.060, dbmax;dur=2.863, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 11.568369999999959,
+          "timing": "db;dur=11.058, dbmax;dur=5.787, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 7.961728000000221,
+          "timing": "db;dur=5.727, dbmax;dur=2.947, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 11.808195999999953,
+          "timing": "db;dur=8.713, dbmax;dur=4.004, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 11.592513999999937,
+          "timing": "db;dur=9.151, dbmax;dur=5.775, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 8.736697000000277,
+          "timing": "db;dur=7.521, dbmax;dur=3.544, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 13.354887999999846,
+          "timing": "db;dur=11.709, dbmax;dur=6.373, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 11.013920000000326,
+          "timing": "db;dur=10.948, dbmax;dur=6.482, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 7.93175599999995,
+          "timing": "db;dur=8.028, dbmax;dur=3.234, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 9.91519900000003,
+          "timing": "db;dur=10.856, dbmax;dur=4.661, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 14.736407000000327,
+          "timing": "db;dur=10.336, dbmax;dur=5.246, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 8.618811999999707,
+          "timing": "db;dur=8.776, dbmax;dur=3.491, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 11.112235999999939,
+          "timing": "db;dur=11.493, dbmax;dur=6.001, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 8.61395100000027,
+          "timing": "db;dur=6.082, dbmax;dur=2.542, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 11.15969799999948,
+          "timing": "db;dur=8.674, dbmax;dur=3.666, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 9.632590000000164,
+          "timing": "db;dur=8.595, dbmax;dur=4.090, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 7.575848999999835,
+          "timing": "db;dur=7.590, dbmax;dur=3.535, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 10.31076899999971,
+          "timing": "db;dur=13.829, dbmax;dur=5.950, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 7.005444999999781,
+          "timing": "db;dur=6.342, dbmax;dur=2.800, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 9.677373000000443,
+          "timing": "db;dur=11.933, dbmax;dur=5.562, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 8.11113099999966,
+          "timing": "db;dur=9.362, dbmax;dur=3.603, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 11.875215000000026,
+          "timing": "db;dur=11.393, dbmax;dur=5.010, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 10.82845400000042,
+          "timing": "db;dur=8.905, dbmax;dur=5.293, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 6.427936999999474,
+          "timing": "db;dur=5.418, dbmax;dur=2.304, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 11.159497999999985,
+          "timing": "db;dur=7.253, dbmax;dur=3.948, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 13.043319999999767,
+          "timing": "db;dur=9.270, dbmax;dur=4.197, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 9.760690000000068,
+          "timing": "db;dur=7.622, dbmax;dur=3.978, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 10.376329000000624,
+          "timing": "db;dur=10.378, dbmax;dur=5.878, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 7.498286000000007,
+          "timing": "db;dur=7.371, dbmax;dur=3.150, queries;desc=\"3\", acquire;dur=0.000"
+        }
+      ],
+      "p50": 10.018143000000236,
+      "p95": 14.736407000000327,
+      "p99": 19.26670699999977
+    },
+    {
+      "samples": [
+        {
+          "ms": 9.333279000000402,
+          "timing": "db;dur=9.020, dbmax;dur=4.483, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 6.865995000000112,
+          "timing": "db;dur=5.723, dbmax;dur=2.534, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 8.951348999999936,
+          "timing": "db;dur=12.479, dbmax;dur=5.686, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 8.117345999999998,
+          "timing": "db;dur=8.728, dbmax;dur=3.945, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 11.066264000000047,
+          "timing": "db;dur=13.037, dbmax;dur=5.116, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 12.084337000000232,
+          "timing": "db;dur=12.741, dbmax;dur=5.228, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 8.470882999999958,
+          "timing": "db;dur=6.753, dbmax;dur=2.848, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 9.811924999999974,
+          "timing": "db;dur=9.824, dbmax;dur=5.198, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 6.744653999999173,
+          "timing": "db;dur=6.046, dbmax;dur=2.418, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 9.290250999999444,
+          "timing": "db;dur=8.238, dbmax;dur=4.240, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 7.794342000000142,
+          "timing": "db;dur=7.103, dbmax;dur=3.226, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 9.727958000000399,
+          "timing": "db;dur=10.401, dbmax;dur=6.221, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 6.9722869999995964,
+          "timing": "db;dur=6.021, dbmax;dur=2.485, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 10.980293999999958,
+          "timing": "db;dur=12.814, dbmax;dur=6.206, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 7.694308999999521,
+          "timing": "db;dur=7.759, dbmax;dur=3.343, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 12.301619000000755,
+          "timing": "db;dur=11.504, dbmax;dur=4.108, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 10.65301400000044,
+          "timing": "db;dur=10.354, dbmax;dur=6.061, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 7.420481000000109,
+          "timing": "db;dur=6.561, dbmax;dur=2.846, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 10.212722999999642,
+          "timing": "db;dur=11.619, dbmax;dur=5.952, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 6.863529999999628,
+          "timing": "db;dur=5.693, dbmax;dur=2.395, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 9.555277000000387,
+          "timing": "db;dur=10.501, dbmax;dur=5.836, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 8.811075999999957,
+          "timing": "db;dur=8.323, dbmax;dur=3.801, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 12.113620000000083,
+          "timing": "db;dur=9.275, dbmax;dur=4.346, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 10.804949000000306,
+          "timing": "db;dur=9.062, dbmax;dur=5.853, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 9.040433000000121,
+          "timing": "db;dur=10.045, dbmax;dur=4.411, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 18.56308100000024,
+          "timing": "db;dur=17.546, dbmax;dur=11.925, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 14.271967000000586,
+          "timing": "db;dur=10.464, dbmax;dur=3.969, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 12.74357400000008,
+          "timing": "db;dur=11.575, dbmax;dur=5.871, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 11.022625000000517,
+          "timing": "db;dur=7.617, dbmax;dur=3.875, queries;desc=\"3\", acquire;dur=0.000"
+        },
+        {
+          "ms": 9.234425999999985,
+          "timing": "db;dur=8.236, dbmax;dur=3.693, queries;desc=\"3\", acquire;dur=0.000"
+        }
+      ],
+      "p50": 9.333279000000402,
+      "p95": 14.271967000000586,
+      "p99": 18.56308100000024
+    }
+  ],
+  "comparisons": [
+    {
+      "metadata-only": {
+        "samples": [
+          {
+            "ms": 10.264306000000033,
+            "timing": "db;dur=6.767, dbmax;dur=3.058, queries;desc=\"6\", acquire;dur=0.051"
+          },
+          {
+            "ms": 14.494807000000037,
+            "timing": "db;dur=7.436, dbmax;dur=2.626, queries;desc=\"6\", acquire;dur=0.040"
+          },
+          {
+            "ms": 13.208911000000626,
+            "timing": "db;dur=9.895, dbmax;dur=3.592, queries;desc=\"6\", acquire;dur=0.111"
+          },
+          {
+            "ms": 12.761411000000408,
+            "timing": "db;dur=9.004, dbmax;dur=3.089, queries;desc=\"6\", acquire;dur=0.034"
+          },
+          {
+            "ms": 9.921284000000014,
+            "timing": "db;dur=7.282, dbmax;dur=3.293, queries;desc=\"6\", acquire;dur=0.037"
+          },
+          {
+            "ms": 13.500281000000541,
+            "timing": "db;dur=8.629, dbmax;dur=4.001, queries;desc=\"6\", acquire;dur=0.057"
+          },
+          {
+            "ms": 19.168582000000242,
+            "timing": "db;dur=16.011, dbmax;dur=8.168, queries;desc=\"6\", acquire;dur=0.056"
+          },
+          {
+            "ms": 12.88980999999967,
+            "timing": "db;dur=8.856, dbmax;dur=4.658, queries;desc=\"6\", acquire;dur=0.034"
+          },
+          {
+            "ms": 12.368391999999403,
+            "timing": "db;dur=9.550, dbmax;dur=2.458, queries;desc=\"6\", acquire;dur=0.036"
+          },
+          {
+            "ms": 9.620135000000118,
+            "timing": "db;dur=6.275, dbmax;dur=2.376, queries;desc=\"6\", acquire;dur=0.058"
+          },
+          {
+            "ms": 13.746600999999828,
+            "timing": "db;dur=7.330, dbmax;dur=2.730, queries;desc=\"6\", acquire;dur=0.047"
+          },
+          {
+            "ms": 13.81051000000025,
+            "timing": "db;dur=11.038, dbmax;dur=6.193, queries;desc=\"6\", acquire;dur=0.050"
+          },
+          {
+            "ms": 12.556509999999435,
+            "timing": "db;dur=10.137, dbmax;dur=2.848, queries;desc=\"6\", acquire;dur=0.037"
+          },
+          {
+            "ms": 10.715875000000779,
+            "timing": "db;dur=6.666, dbmax;dur=2.543, queries;desc=\"6\", acquire;dur=0.032"
+          },
+          {
+            "ms": 11.457285000000411,
+            "timing": "db;dur=6.603, dbmax;dur=2.335, queries;desc=\"6\", acquire;dur=0.051"
+          },
+          {
+            "ms": 12.86101299999973,
+            "timing": "db;dur=9.775, dbmax;dur=5.789, queries;desc=\"6\", acquire;dur=0.057"
+          },
+          {
+            "ms": 12.238499999999476,
+            "timing": "db;dur=7.102, dbmax;dur=2.556, queries;desc=\"6\", acquire;dur=0.078"
+          },
+          {
+            "ms": 9.248504000000139,
+            "timing": "db;dur=6.811, dbmax;dur=2.431, queries;desc=\"6\", acquire;dur=0.040"
+          },
+          {
+            "ms": 16.486061999999947,
+            "timing": "db;dur=13.326, dbmax;dur=7.299, queries;desc=\"6\", acquire;dur=0.057"
+          },
+          {
+            "ms": 15.332690000000184,
+            "timing": "db;dur=10.427, dbmax;dur=4.158, queries;desc=\"6\", acquire;dur=0.035"
+          },
+          {
+            "ms": 19.6139119999998,
+            "timing": "db;dur=14.101, dbmax;dur=7.074, queries;desc=\"6\", acquire;dur=0.235"
+          },
+          {
+            "ms": 16.545602000000144,
+            "timing": "db;dur=9.408, dbmax;dur=2.967, queries;desc=\"6\", acquire;dur=0.041"
+          },
+          {
+            "ms": 15.871860999999626,
+            "timing": "db;dur=8.933, dbmax;dur=2.796, queries;desc=\"6\", acquire;dur=0.098"
+          },
+          {
+            "ms": 14.378377,
+            "timing": "db;dur=9.791, dbmax;dur=4.569, queries;desc=\"6\", acquire;dur=0.039"
+          }
+        ],
+        "p50": 12.88980999999967,
+        "p95": 19.168582000000242,
+        "p99": 19.6139119999998,
+        "events": 0
+      },
+      "metadata-and-history": {
+        "samples": [
+          {
+            "ms": 14.788824999999633,
+            "timing": "db;dur=11.271, dbmax;dur=4.180, queries;desc=\"6\", acquire;dur=0.042"
+          },
+          {
+            "ms": 13.246683999999732,
+            "timing": "db;dur=9.317, dbmax;dur=2.106, queries;desc=\"6\", acquire;dur=0.028"
+          },
+          {
+            "ms": 13.177225000000362,
+            "timing": "db;dur=8.537, dbmax;dur=2.743, queries;desc=\"6\", acquire;dur=0.029"
+          },
+          {
+            "ms": 9.909765999999763,
+            "timing": "db;dur=7.512, dbmax;dur=2.695, queries;desc=\"6\", acquire;dur=0.036"
+          },
+          {
+            "ms": 11.668386000000282,
+            "timing": "db;dur=9.183, dbmax;dur=5.280, queries;desc=\"6\", acquire;dur=0.027"
+          },
+          {
+            "ms": 14.426469999999426,
+            "timing": "db;dur=9.410, dbmax;dur=2.820, queries;desc=\"6\", acquire;dur=0.031"
+          },
+          {
+            "ms": 14.466969000000063,
+            "timing": "db;dur=10.703, dbmax;dur=3.413, queries;desc=\"6\", acquire;dur=0.028"
+          },
+          {
+            "ms": 10.54616199999964,
+            "timing": "db;dur=8.170, dbmax;dur=3.570, queries;desc=\"6\", acquire;dur=0.034"
+          },
+          {
+            "ms": 14.500727999999981,
+            "timing": "db;dur=8.699, dbmax;dur=3.339, queries;desc=\"6\", acquire;dur=0.038"
+          },
+          {
+            "ms": 11.745278000000326,
+            "timing": "db;dur=9.283, dbmax;dur=4.035, queries;desc=\"6\", acquire;dur=0.195"
+          },
+          {
+            "ms": 12.893606000000545,
+            "timing": "db;dur=6.956, dbmax;dur=2.655, queries;desc=\"6\", acquire;dur=0.046"
+          },
+          {
+            "ms": 16.446679000000586,
+            "timing": "db;dur=10.185, dbmax;dur=3.758, queries;desc=\"6\", acquire;dur=0.041"
+          },
+          {
+            "ms": 9.206508999999642,
+            "timing": "db;dur=6.778, dbmax;dur=2.368, queries;desc=\"6\", acquire;dur=0.029"
+          },
+          {
+            "ms": 12.503989999999249,
+            "timing": "db;dur=10.378, dbmax;dur=4.540, queries;desc=\"6\", acquire;dur=0.034"
+          },
+          {
+            "ms": 11.79333300000053,
+            "timing": "db;dur=9.410, dbmax;dur=3.977, queries;desc=\"6\", acquire;dur=0.028"
+          },
+          {
+            "ms": 9.17777600000045,
+            "timing": "db;dur=7.230, dbmax;dur=2.385, queries;desc=\"6\", acquire;dur=0.050"
+          },
+          {
+            "ms": 12.089774000000034,
+            "timing": "db;dur=9.725, dbmax;dur=5.004, queries;desc=\"6\", acquire;dur=0.078"
+          },
+          {
+            "ms": 11.234328999999889,
+            "timing": "db;dur=7.652, dbmax;dur=2.193, queries;desc=\"6\", acquire;dur=0.027"
+          },
+          {
+            "ms": 9.672849000000497,
+            "timing": "db;dur=6.954, dbmax;dur=2.295, queries;desc=\"6\", acquire;dur=0.036"
+          },
+          {
+            "ms": 12.591719999999441,
+            "timing": "db;dur=10.528, dbmax;dur=4.090, queries;desc=\"6\", acquire;dur=0.042"
+          },
+          {
+            "ms": 13.412123999999494,
+            "timing": "db;dur=9.978, dbmax;dur=4.410, queries;desc=\"6\", acquire;dur=0.036"
+          },
+          {
+            "ms": 9.264141000000564,
+            "timing": "db;dur=6.475, dbmax;dur=2.222, queries;desc=\"6\", acquire;dur=0.033"
+          },
+          {
+            "ms": 14.783562999999958,
+            "timing": "db;dur=9.900, dbmax;dur=3.716, queries;desc=\"6\", acquire;dur=0.030"
+          },
+          {
+            "ms": 13.146236999999928,
+            "timing": "db;dur=10.595, dbmax;dur=4.441, queries;desc=\"6\", acquire;dur=0.028"
+          }
+        ],
+        "p50": 12.503989999999249,
+        "p95": 14.788824999999633,
+        "p99": 16.446679000000586,
+        "events": 32
+      }
+    },
+    {
+      "metadata-and-history": {
+        "samples": [
+          {
+            "ms": 14.35401499999989,
+            "timing": "db;dur=7.987, dbmax;dur=3.254, queries;desc=\"6\", acquire;dur=0.076"
+          },
+          {
+            "ms": 12.817900000000009,
+            "timing": "db;dur=10.326, dbmax;dur=5.523, queries;desc=\"6\", acquire;dur=0.083"
+          },
+          {
+            "ms": 11.045925999999781,
+            "timing": "db;dur=7.403, dbmax;dur=2.507, queries;desc=\"6\", acquire;dur=0.029"
+          },
+          {
+            "ms": 8.980399000000034,
+            "timing": "db;dur=6.552, dbmax;dur=2.519, queries;desc=\"6\", acquire;dur=0.034"
+          },
+          {
+            "ms": 12.414716000000226,
+            "timing": "db;dur=9.700, dbmax;dur=2.719, queries;desc=\"6\", acquire;dur=0.192"
+          },
+          {
+            "ms": 11.472193999999945,
+            "timing": "db;dur=7.112, dbmax;dur=2.426, queries;desc=\"6\", acquire;dur=0.027"
+          },
+          {
+            "ms": 9.220115999999507,
+            "timing": "db;dur=6.856, dbmax;dur=2.591, queries;desc=\"6\", acquire;dur=0.052"
+          },
+          {
+            "ms": 11.60720500000025,
+            "timing": "db;dur=9.205, dbmax;dur=3.150, queries;desc=\"6\", acquire;dur=0.165"
+          },
+          {
+            "ms": 14.913861999999426,
+            "timing": "db;dur=10.887, dbmax;dur=4.928, queries;desc=\"6\", acquire;dur=0.041"
+          },
+          {
+            "ms": 10.812402999999904,
+            "timing": "db;dur=7.182, dbmax;dur=3.019, queries;desc=\"6\", acquire;dur=0.027"
+          },
+          {
+            "ms": 21.95827399999962,
+            "timing": "db;dur=18.062, dbmax;dur=5.470, queries;desc=\"6\", acquire;dur=0.094"
+          },
+          {
+            "ms": 20.497220000000198,
+            "timing": "db;dur=11.297, dbmax;dur=4.194, queries;desc=\"6\", acquire;dur=0.028"
+          },
+          {
+            "ms": 18.431655999999748,
+            "timing": "db;dur=14.388, dbmax;dur=4.485, queries;desc=\"6\", acquire;dur=0.232"
+          },
+          {
+            "ms": 15.805129000000306,
+            "timing": "db;dur=12.211, dbmax;dur=4.730, queries;desc=\"6\", acquire;dur=0.076"
+          },
+          {
+            "ms": 13.697148000000197,
+            "timing": "db;dur=10.567, dbmax;dur=4.080, queries;desc=\"6\", acquire;dur=0.026"
+          },
+          {
+            "ms": 14.35321600000043,
+            "timing": "db;dur=9.488, dbmax;dur=4.221, queries;desc=\"6\", acquire;dur=0.025"
+          },
+          {
+            "ms": 9.472050999999738,
+            "timing": "db;dur=7.074, dbmax;dur=3.205, queries;desc=\"6\", acquire;dur=0.028"
+          },
+          {
+            "ms": 12.687380999999732,
+            "timing": "db;dur=9.326, dbmax;dur=4.372, queries;desc=\"6\", acquire;dur=0.039"
+          },
+          {
+            "ms": 12.29293400000006,
+            "timing": "db;dur=9.788, dbmax;dur=5.028, queries;desc=\"6\", acquire;dur=0.026"
+          },
+          {
+            "ms": 9.094661000000087,
+            "timing": "db;dur=6.237, dbmax;dur=2.050, queries;desc=\"6\", acquire;dur=0.029"
+          },
+          {
+            "ms": 14.173917000000074,
+            "timing": "db;dur=8.016, dbmax;dur=3.242, queries;desc=\"6\", acquire;dur=0.043"
+          },
+          {
+            "ms": 13.05919399999948,
+            "timing": "db;dur=10.075, dbmax;dur=4.156, queries;desc=\"6\", acquire;dur=0.045"
+          },
+          {
+            "ms": 14.508705000000191,
+            "timing": "db;dur=12.030, dbmax;dur=5.369, queries;desc=\"6\", acquire;dur=0.028"
+          },
+          {
+            "ms": 15.627926000000116,
+            "timing": "db;dur=13.036, dbmax;dur=5.517, queries;desc=\"6\", acquire;dur=0.037"
+          }
+        ],
+        "p50": 12.817900000000009,
+        "p95": 20.497220000000198,
+        "p99": 21.95827399999962,
+        "events": 32
+      },
+      "metadata-only": {
+        "samples": [
+          {
+            "ms": 12.147861000000375,
+            "timing": "db;dur=10.045, dbmax;dur=3.177, queries;desc=\"6\", acquire;dur=0.029"
+          },
+          {
+            "ms": 7.948019000000386,
+            "timing": "db;dur=5.411, dbmax;dur=2.113, queries;desc=\"6\", acquire;dur=0.026"
+          },
+          {
+            "ms": 13.157150000000001,
+            "timing": "db;dur=8.977, dbmax;dur=4.159, queries;desc=\"6\", acquire;dur=0.028"
+          },
+          {
+            "ms": 10.112061999999241,
+            "timing": "db;dur=8.318, dbmax;dur=3.756, queries;desc=\"6\", acquire;dur=0.032"
+          },
+          {
+            "ms": 8.880333000000064,
+            "timing": "db;dur=6.398, dbmax;dur=2.325, queries;desc=\"6\", acquire;dur=0.031"
+          },
+          {
+            "ms": 13.768018000000666,
+            "timing": "db;dur=9.531, dbmax;dur=4.540, queries;desc=\"6\", acquire;dur=0.166"
+          },
+          {
+            "ms": 11.416842999999972,
+            "timing": "db;dur=8.910, dbmax;dur=2.684, queries;desc=\"6\", acquire;dur=0.025"
+          },
+          {
+            "ms": 8.06887099999949,
+            "timing": "db;dur=5.866, dbmax;dur=2.727, queries;desc=\"6\", acquire;dur=0.026"
+          },
+          {
+            "ms": 11.021146000000044,
+            "timing": "db;dur=9.038, dbmax;dur=5.462, queries;desc=\"6\", acquire;dur=0.042"
+          },
+          {
+            "ms": 9.955915999999888,
+            "timing": "db;dur=5.402, dbmax;dur=1.960, queries;desc=\"6\", acquire;dur=0.027"
+          },
+          {
+            "ms": 11.065337,
+            "timing": "db;dur=6.278, dbmax;dur=2.232, queries;desc=\"6\", acquire;dur=0.049"
+          },
+          {
+            "ms": 11.393865999999434,
+            "timing": "db;dur=8.874, dbmax;dur=2.216, queries;desc=\"6\", acquire;dur=0.102"
+          },
+          {
+            "ms": 8.680752000000211,
+            "timing": "db;dur=5.739, dbmax;dur=2.427, queries;desc=\"6\", acquire;dur=0.029"
+          },
+          {
+            "ms": 10.860829999999623,
+            "timing": "db;dur=5.795, dbmax;dur=2.218, queries;desc=\"6\", acquire;dur=0.027"
+          },
+          {
+            "ms": 10.828505000000405,
+            "timing": "db;dur=8.045, dbmax;dur=2.420, queries;desc=\"6\", acquire;dur=0.042"
+          },
+          {
+            "ms": 9.382740000000013,
+            "timing": "db;dur=7.068, dbmax;dur=2.818, queries;desc=\"6\", acquire;dur=0.043"
+          },
+          {
+            "ms": 11.76804599999923,
+            "timing": "db;dur=9.093, dbmax;dur=5.397, queries;desc=\"6\", acquire;dur=0.037"
+          },
+          {
+            "ms": 9.506429000000026,
+            "timing": "db;dur=4.776, dbmax;dur=2.199, queries;desc=\"6\", acquire;dur=0.031"
+          },
+          {
+            "ms": 10.84931400000005,
+            "timing": "db;dur=6.812, dbmax;dur=2.354, queries;desc=\"6\", acquire;dur=0.077"
+          },
+          {
+            "ms": 10.90252799999962,
+            "timing": "db;dur=8.915, dbmax;dur=3.694, queries;desc=\"6\", acquire;dur=0.132"
+          },
+          {
+            "ms": 9.383934999999838,
+            "timing": "db;dur=5.715, dbmax;dur=2.161, queries;desc=\"6\", acquire;dur=0.027"
+          },
+          {
+            "ms": 13.278454999999667,
+            "timing": "db;dur=7.888, dbmax;dur=4.369, queries;desc=\"6\", acquire;dur=0.071"
+          },
+          {
+            "ms": 15.278295000000071,
+            "timing": "db;dur=12.089, dbmax;dur=5.690, queries;desc=\"6\", acquire;dur=0.028"
+          },
+          {
+            "ms": 15.084985000000415,
+            "timing": "db;dur=11.465, dbmax;dur=7.332, queries;desc=\"6\", acquire;dur=0.039"
+          }
+        ],
+        "p50": 10.860829999999623,
+        "p95": 15.084985000000415,
+        "p99": 15.278295000000071,
+        "events": 0
+      }
+    },
+    {
+      "metadata-only": {
+        "samples": [
+          {
+            "ms": 11.880143000000317,
+            "timing": "db;dur=8.531, dbmax;dur=4.544, queries;desc=\"6\", acquire;dur=0.025"
+          },
+          {
+            "ms": 11.792999999999665,
+            "timing": "db;dur=8.930, dbmax;dur=2.853, queries;desc=\"6\", acquire;dur=0.029"
+          },
+          {
+            "ms": 8.891182999999728,
+            "timing": "db;dur=6.396, dbmax;dur=2.652, queries;desc=\"6\", acquire;dur=0.037"
+          },
+          {
+            "ms": 11.373177999999825,
+            "timing": "db;dur=9.144, dbmax;dur=5.302, queries;desc=\"6\", acquire;dur=0.060"
+          },
+          {
+            "ms": 9.280855000000884,
+            "timing": "db;dur=5.241, dbmax;dur=2.353, queries;desc=\"6\", acquire;dur=0.023"
+          },
+          {
+            "ms": 11.39367300000049,
+            "timing": "db;dur=7.147, dbmax;dur=3.272, queries;desc=\"6\", acquire;dur=0.038"
+          },
+          {
+            "ms": 11.887246000000232,
+            "timing": "db;dur=9.144, dbmax;dur=3.214, queries;desc=\"6\", acquire;dur=0.161"
+          },
+          {
+            "ms": 9.696787999999287,
+            "timing": "db;dur=5.504, dbmax;dur=2.408, queries;desc=\"6\", acquire;dur=0.025"
+          },
+          {
+            "ms": 11.270254999999452,
+            "timing": "db;dur=6.593, dbmax;dur=2.518, queries;desc=\"6\", acquire;dur=0.037"
+          },
+          {
+            "ms": 11.347846000000573,
+            "timing": "db;dur=9.150, dbmax;dur=2.950, queries;desc=\"6\", acquire;dur=0.056"
+          },
+          {
+            "ms": 10.7056479999992,
+            "timing": "db;dur=5.954, dbmax;dur=2.306, queries;desc=\"6\", acquire;dur=0.025"
+          },
+          {
+            "ms": 9.410657000000356,
+            "timing": "db;dur=5.596, dbmax;dur=2.115, queries;desc=\"6\", acquire;dur=0.023"
+          },
+          {
+            "ms": 11.082555999999386,
+            "timing": "db;dur=7.779, dbmax;dur=2.147, queries;desc=\"6\", acquire;dur=0.025"
+          },
+          {
+            "ms": 17.829805999999735,
+            "timing": "db;dur=8.792, dbmax;dur=2.081, queries;desc=\"6\", acquire;dur=0.057"
+          },
+          {
+            "ms": 9.440206000001126,
+            "timing": "db;dur=6.497, dbmax;dur=3.304, queries;desc=\"6\", acquire;dur=0.023"
+          },
+          {
+            "ms": 13.531478000000789,
+            "timing": "db;dur=7.123, dbmax;dur=3.058, queries;desc=\"6\", acquire;dur=0.034"
+          },
+          {
+            "ms": 13.316006000000925,
+            "timing": "db;dur=9.401, dbmax;dur=5.662, queries;desc=\"6\", acquire;dur=0.033"
+          },
+          {
+            "ms": 13.363132000000405,
+            "timing": "db;dur=9.821, dbmax;dur=2.925, queries;desc=\"6\", acquire;dur=0.028"
+          },
+          {
+            "ms": 8.028473999998823,
+            "timing": "db;dur=5.972, dbmax;dur=2.615, queries;desc=\"6\", acquire;dur=0.030"
+          },
+          {
+            "ms": 11.36753200000021,
+            "timing": "db;dur=8.736, dbmax;dur=5.078, queries;desc=\"6\", acquire;dur=0.034"
+          },
+          {
+            "ms": 9.398898999999801,
+            "timing": "db;dur=6.020, dbmax;dur=2.365, queries;desc=\"6\", acquire;dur=0.023"
+          },
+          {
+            "ms": 10.553277999999409,
+            "timing": "db;dur=6.618, dbmax;dur=2.499, queries;desc=\"6\", acquire;dur=0.039"
+          },
+          {
+            "ms": 12.281365999999252,
+            "timing": "db;dur=9.886, dbmax;dur=3.858, queries;desc=\"6\", acquire;dur=0.097"
+          },
+          {
+            "ms": 9.039287999999942,
+            "timing": "db;dur=5.333, dbmax;dur=2.584, queries;desc=\"6\", acquire;dur=0.024"
+          }
+        ],
+        "p50": 11.270254999999452,
+        "p95": 13.531478000000789,
+        "p99": 17.829805999999735,
+        "events": 0
+      },
+      "metadata-and-history": {
+        "samples": [
+          {
+            "ms": 9.19690300000002,
+            "timing": "db;dur=6.951, dbmax;dur=2.363, queries;desc=\"6\", acquire;dur=0.024"
+          },
+          {
+            "ms": 12.17387200000121,
+            "timing": "db;dur=10.161, dbmax;dur=3.775, queries;desc=\"6\", acquire;dur=0.101"
+          },
+          {
+            "ms": 12.982896000001347,
+            "timing": "db;dur=8.716, dbmax;dur=2.611, queries;desc=\"6\", acquire;dur=0.021"
+          },
+          {
+            "ms": 11.409427999999025,
+            "timing": "db;dur=7.421, dbmax;dur=2.917, queries;desc=\"6\", acquire;dur=0.025"
+          },
+          {
+            "ms": 13.396736000000601,
+            "timing": "db;dur=7.106, dbmax;dur=2.322, queries;desc=\"6\", acquire;dur=0.024"
+          },
+          {
+            "ms": 13.50970099999904,
+            "timing": "db;dur=11.227, dbmax;dur=4.592, queries;desc=\"6\", acquire;dur=0.110"
+          },
+          {
+            "ms": 10.91641300000083,
+            "timing": "db;dur=7.162, dbmax;dur=2.303, queries;desc=\"6\", acquire;dur=0.024"
+          },
+          {
+            "ms": 8.101705000000948,
+            "timing": "db;dur=5.857, dbmax;dur=2.061, queries;desc=\"6\", acquire;dur=0.042"
+          },
+          {
+            "ms": 12.256270999998378,
+            "timing": "db;dur=10.226, dbmax;dur=2.457, queries;desc=\"6\", acquire;dur=0.047"
+          },
+          {
+            "ms": 10.940377999999328,
+            "timing": "db;dur=7.481, dbmax;dur=2.284, queries;desc=\"6\", acquire;dur=0.043"
+          },
+          {
+            "ms": 18.415546000000177,
+            "timing": "db;dur=11.664, dbmax;dur=4.902, queries;desc=\"6\", acquire;dur=0.040"
+          },
+          {
+            "ms": 10.233393000000433,
+            "timing": "db;dur=7.584, dbmax;dur=2.695, queries;desc=\"6\", acquire;dur=0.036"
+          },
+          {
+            "ms": 15.910627999999633,
+            "timing": "db;dur=12.548, dbmax;dur=5.885, queries;desc=\"6\", acquire;dur=0.044"
+          },
+          {
+            "ms": 18.135471999999936,
+            "timing": "db;dur=14.157, dbmax;dur=8.516, queries;desc=\"6\", acquire;dur=0.049"
+          },
+          {
+            "ms": 15.437103999998726,
+            "timing": "db;dur=9.375, dbmax;dur=4.917, queries;desc=\"6\", acquire;dur=0.025"
+          },
+          {
+            "ms": 19.417037999999593,
+            "timing": "db;dur=14.279, dbmax;dur=6.451, queries;desc=\"6\", acquire;dur=0.064"
+          },
+          {
+            "ms": 15.65313999999853,
+            "timing": "db;dur=10.639, dbmax;dur=3.539, queries;desc=\"6\", acquire;dur=0.225"
+          },
+          {
+            "ms": 25.255982999999105,
+            "timing": "db;dur=16.604, dbmax;dur=6.275, queries;desc=\"6\", acquire;dur=0.082"
+          },
+          {
+            "ms": 13.337835000000268,
+            "timing": "db;dur=10.655, dbmax;dur=3.469, queries;desc=\"6\", acquire;dur=0.069"
+          },
+          {
+            "ms": 16.317253999999593,
+            "timing": "db;dur=9.844, dbmax;dur=2.980, queries;desc=\"6\", acquire;dur=0.047"
+          },
+          {
+            "ms": 12.051871000001483,
+            "timing": "db;dur=8.407, dbmax;dur=2.962, queries;desc=\"6\", acquire;dur=0.026"
+          },
+          {
+            "ms": 12.190919999999096,
+            "timing": "db;dur=7.464, dbmax;dur=3.250, queries;desc=\"6\", acquire;dur=0.037"
+          },
+          {
+            "ms": 14.824877999999444,
+            "timing": "db;dur=11.040, dbmax;dur=6.013, queries;desc=\"6\", acquire;dur=0.026"
+          },
+          {
+            "ms": 12.262887999999293,
+            "timing": "db;dur=9.488, dbmax;dur=3.955, queries;desc=\"6\", acquire;dur=0.032"
+          }
+        ],
+        "p50": 12.982896000001347,
+        "p95": 19.417037999999593,
+        "p99": 25.255982999999105,
+        "events": 32
+      }
+    }
+  ],
+  "plans": [
+    {
+      "sql": "\n      SELECT c.id,c.code,c.name,c.type,c.location,c.active,c.revision,\n        (SELECT count(*)::int FROM his.departments d WHERE (d.facility_id,d.service_center_id)=(c.facility_id,c.id)) AS departments,\n        (SELECT count(*)::int FROM his.services s WHERE (s.facility_id,s.service_center_id)=(c.facility_id,c.id)) AS services\n      FROM his.service_centers c\n      WHERE c.facility_id=$1 AND c.code COLLATE \"C\">$3\n        AND (strpos(lower(c.code),lower($2))>0 OR strpos(lower(c.name),lower($2))>0 OR strpos(lower(c.location),lower($2))>0 OR $2='')\n      ORDER BY c.code COLLATE \"C\" LIMIT 26\n    ",
+      "args": [
+        "MAIN",
+        "Benchmark",
+        ""
+      ],
+      "plan": {
+        "Plan": {
+          "Node Type": "Limit",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 23.54,
+          "Total Cost": 449.22,
+          "Plan Rows": 26,
+          "Plan Width": 110,
+          "Actual Startup Time": 1.034,
+          "Actual Total Time": 1.162,
+          "Actual Rows": 26,
+          "Actual Loops": 1,
+          "Disabled": false,
+          "Shared Hit Blocks": 58,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "Plans": [
+            {
+              "Node Type": "Result",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Startup Cost": 23.54,
+              "Total Cost": 3527.25,
+              "Plan Rows": 214,
+              "Plan Width": 110,
+              "Actual Startup Time": 1.033,
+              "Actual Total Time": 1.153,
+              "Actual Rows": 26,
+              "Actual Loops": 1,
+              "Disabled": false,
+              "Shared Hit Blocks": 58,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Plans": [
+                {
+                  "Node Type": "Sort",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Startup Cost": 23.54,
+                  "Total Cost": 24.07,
+                  "Plan Rows": 214,
+                  "Plan Width": 107,
+                  "Actual Startup Time": 0.966,
+                  "Actual Total Time": 0.972,
+                  "Actual Rows": 26,
+                  "Actual Loops": 1,
+                  "Disabled": false,
+                  "Sort Key": [
+                    "c.code COLLATE \"C\""
+                  ],
+                  "Sort Method": "top-N heapsort",
+                  "Sort Space Used": 28,
+                  "Sort Space Type": "Memory",
+                  "Shared Hit Blocks": 6,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Plans": [
+                    {
+                      "Node Type": "Seq Scan",
+                      "Parent Relationship": "Outer",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Relation Name": "service_centers",
+                      "Alias": "c",
+                      "Startup Cost": 0,
+                      "Total Cost": 17.44,
+                      "Plan Rows": 214,
+                      "Plan Width": 107,
+                      "Actual Startup Time": 0.048,
+                      "Actual Total Time": 0.75,
+                      "Actual Rows": 300,
+                      "Actual Loops": 1,
+                      "Disabled": false,
+                      "Filter": "(((code)::text > ''::text) AND (facility_id = 'MAIN'::text) AND ((strpos(lower(code), 'benchmark'::text) > 0) OR (strpos(lower(name), 'benchmark'::text) > 0) OR (strpos(lower(location), 'benchmark'::text) > 0)))",
+                      "Rows Removed by Filter": 5,
+                      "Shared Hit Blocks": 6,
+                      "Shared Read Blocks": 0,
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Dirtied Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0
+                    }
+                  ]
+                },
+                {
+                  "Node Type": "Aggregate",
+                  "Strategy": "Plain",
+                  "Partial Mode": "Simple",
+                  "Parent Relationship": "SubPlan",
+                  "Subplan Name": "SubPlan 1",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Startup Cost": 8.17,
+                  "Total Cost": 8.18,
+                  "Plan Rows": 1,
+                  "Plan Width": 4,
+                  "Actual Startup Time": 0.002,
+                  "Actual Total Time": 0.003,
+                  "Actual Rows": 1,
+                  "Actual Loops": 26,
+                  "Disabled": false,
+                  "Shared Hit Blocks": 26,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Plans": [
+                    {
+                      "Node Type": "Index Only Scan",
+                      "Parent Relationship": "Outer",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Scan Direction": "Forward",
+                      "Index Name": "departments_center",
+                      "Relation Name": "departments",
+                      "Alias": "d",
+                      "Startup Cost": 0.14,
+                      "Total Cost": 8.16,
+                      "Plan Rows": 1,
+                      "Plan Width": 0,
+                      "Actual Startup Time": 0.002,
+                      "Actual Total Time": 0.002,
+                      "Actual Rows": 0,
+                      "Actual Loops": 26,
+                      "Disabled": false,
+                      "Index Cond": "((facility_id = c.facility_id) AND (service_center_id = c.id))",
+                      "Rows Removed by Index Recheck": 0,
+                      "Heap Fetches": 0,
+                      "Index Searches": 26,
+                      "Shared Hit Blocks": 26,
+                      "Shared Read Blocks": 0,
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Dirtied Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0
+                    }
+                  ]
+                },
+                {
+                  "Node Type": "Aggregate",
+                  "Strategy": "Plain",
+                  "Partial Mode": "Simple",
+                  "Parent Relationship": "SubPlan",
+                  "Subplan Name": "SubPlan 2",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Startup Cost": 8.17,
+                  "Total Cost": 8.18,
+                  "Plan Rows": 1,
+                  "Plan Width": 4,
+                  "Actual Startup Time": 0.003,
+                  "Actual Total Time": 0.003,
+                  "Actual Rows": 1,
+                  "Actual Loops": 26,
+                  "Disabled": false,
+                  "Shared Hit Blocks": 26,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Plans": [
+                    {
+                      "Node Type": "Index Only Scan",
+                      "Parent Relationship": "Outer",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Scan Direction": "Forward",
+                      "Index Name": "services_center",
+                      "Relation Name": "services",
+                      "Alias": "s",
+                      "Startup Cost": 0.14,
+                      "Total Cost": 8.16,
+                      "Plan Rows": 1,
+                      "Plan Width": 0,
+                      "Actual Startup Time": 0.002,
+                      "Actual Total Time": 0.002,
+                      "Actual Rows": 0,
+                      "Actual Loops": 26,
+                      "Disabled": false,
+                      "Index Cond": "((facility_id = c.facility_id) AND (service_center_id = c.id))",
+                      "Rows Removed by Index Recheck": 0,
+                      "Heap Fetches": 0,
+                      "Index Searches": 26,
+                      "Shared Hit Blocks": 26,
+                      "Shared Read Blocks": 0,
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Dirtied Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "Planning": {
+          "Shared Hit Blocks": 221,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        },
+        "Planning Time": 1.346,
+        "Triggers": [],
+        "Execution Time": 1.268
+      }
+    },
+    {
+      "sql": "\n      SELECT count(*) FILTER (WHERE active)::int AS enabled,count(*)::int AS all\n      FROM his.service_centers WHERE facility_id=$1\n    ",
+      "args": [
+        "MAIN"
+      ],
+      "plan": {
+        "Plan": {
+          "Node Type": "Aggregate",
+          "Strategy": "Plain",
+          "Partial Mode": "Simple",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 11.33,
+          "Total Cost": 11.35,
+          "Plan Rows": 1,
+          "Plan Width": 8,
+          "Actual Startup Time": 0.123,
+          "Actual Total Time": 0.123,
+          "Actual Rows": 1,
+          "Actual Loops": 1,
+          "Disabled": false,
+          "Shared Hit Blocks": 6,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "Plans": [
+            {
+              "Node Type": "Seq Scan",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Relation Name": "service_centers",
+              "Alias": "service_centers",
+              "Startup Cost": 0,
+              "Total Cost": 9.81,
+              "Plan Rows": 304,
+              "Plan Width": 1,
+              "Actual Startup Time": 0.013,
+              "Actual Total Time": 0.075,
+              "Actual Rows": 304,
+              "Actual Loops": 1,
+              "Disabled": false,
+              "Filter": "(facility_id = 'MAIN'::text)",
+              "Rows Removed by Filter": 1,
+              "Shared Hit Blocks": 6,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            }
+          ]
+        },
+        "Planning": {
+          "Shared Hit Blocks": 0,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        },
+        "Planning Time": 0.114,
+        "Triggers": [],
+        "Execution Time": 0.147
+      }
+    }
+  ]
+}

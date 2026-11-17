@@ -23,3 +23,7 @@
 ## Slice 2 checkpoint
 
 Doctor roster/date, appointment claim, OP queue and their transition histories are physical PostgreSQL tables with provisional names. The scheduling, registration, read and queue repositories own SQL. The service contracts depend on scoped logical IDs and statuses. For a legacy adapter, first map the identity of a slot (facility, doctor, service date, local time), appointment status values and which legacy writer owns a claim. Preserve the immutable appointment-to-encounter linkage, legacy token code and queue order separately. Replay and competing writes must be verified across both systems before enabling a shared writer. External names and compatibility remain PENDING. [Updated mapping](legacy-schema-mapping.csv)
+
+## Administration foundation
+
+`his.service_centers` uses a UUID with scoped code/name uniqueness and a facility-composite FK destination. Current Department and Service rows can retain a null mapping until the legacy relationship is confirmed. A legacy reference might provide a business code instead of a UUID. A compatibility adapter must resolve the facility and stable center identity before applying a relationship. Keep migrations versioned and verify duplicate handling and audit provenance on an isolated upgrade.

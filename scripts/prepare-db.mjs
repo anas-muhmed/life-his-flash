@@ -10,6 +10,9 @@ export const staffFixtures = [
   ['queue.viewer', 'MAIN', 'VIEW01', 'Demo Queue Viewer', 'Queue Observer', 'queue-observer'],
   ['branch.reception', 'BRANCH', 'REC01', 'Demo Branch Reception', 'OP Receptionist', 'registration'],
   ['master.viewer', 'MAIN', 'ADM01', 'Demo Master Reviewer', 'Hospital Administrator', 'master-reviewer'],
+  ['it.admin', 'MAIN', 'IT01', 'Demo IT Admin', 'IT Administrator', 'it-admin'],
+  ['it.reviewer', 'MAIN', 'IT02', 'Demo IT Reviewer', 'IT Administrator', 'it-admin'],
+  ['branch.it', 'BRANCH', 'IT01', 'Demo Branch IT', 'IT Administrator', 'it-admin'],
 ];
 
 export async function migrate(client) {
@@ -50,6 +53,7 @@ export async function seed(client, passwords) {
   try {
     await client.query(await readFile(new URL('../db/seed.sql', import.meta.url), 'utf8'));
     await client.query(await readFile(new URL('../db/scheduling-fixtures.sql', import.meta.url), 'utf8'));
+    await client.query(await readFile(new URL('../db/administration-fixtures.sql', import.meta.url), 'utf8'));
     for (const [i, [alias, site, id, name, designation, role]] of staffFixtures.entries()) {
       await client.query('INSERT INTO his.employees(facility_id,id,display_name,designation) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING', [site,id,name,designation]);
       await client.query('INSERT INTO his.employee_roles(facility_id,employee_id,role_id) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [site,id,role]);

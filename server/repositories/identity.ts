@@ -1,12 +1,12 @@
-import type { Queryable } from '../db.js';
+import type { Database } from '../db.js';
 import type { Staff } from '../domain.js';
 
 export class IdentityRepository {
-  constructor(private readonly db: Queryable) {}
+  constructor(private readonly db: Database) {}
 
   async credential(login: string) {
-    return (await this.db.query<{ id: string; passwordHash: string }>(`
-      SELECT i.id, i.password_hash AS "passwordHash"
+    return (await this.db.query<{ id: string; passwordHash: string; employeeId: string; facility: string; name: string }>(`
+      SELECT i.id, i.password_hash AS "passwordHash", e.id AS "employeeId", e.facility_id AS facility, e.display_name AS name
       FROM his.staff_identities i
       JOIN his.employees e ON (e.facility_id, e.id) = (i.facility_id, i.employee_id)
       WHERE i.login = $1 AND e.active
@@ -14,10 +14,10 @@ export class IdentityRepository {
   }
 
   async startSession(hash: string, identityId: string, expiresAt: Date) {
-    await this.db.query(`
+    await this.db.transaction(tx => tx.query(`
       INSERT INTO his.staff_sessions(token_hash, identity_id, expires_at)
       VALUES ($1, $2, $3)
-    `, [hash, identityId, expiresAt]);
+    `, [hash, identityId, expiresAt]));
   }
 
   async principal(hash: string) {
@@ -40,6 +40,6 @@ export class IdentityRepository {
   }
 
   async endSession(hash: string) {
-    await this.db.query('UPDATE his.staff_sessions SET revoked_at = now() WHERE token_hash = $1 AND revoked_at IS NULL', [hash]);
+    await this.db.transaction(tx => tx.query('UPDATE his.staff_sessions SET revoked_at = now() WHERE token_hash = $1 AND revoked_at IS NULL', [hash]));
   }
 }
