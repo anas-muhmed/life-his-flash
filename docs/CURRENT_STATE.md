@@ -11,3 +11,7 @@
 **Pending** [CLIENT DECISION] Production roster/timezone/capacity, repeat-visit rules and no-shows, permissions, leave effects, notification/charging, legacy compatibility and deployment authority. [Policy record](BUSINESS_RULES_AND_GAPS.md) · [Remaining regressions](RISK_REGRESSION_TRACKER.md)
 
 **Next executable task** [PROPOSED] On separate Slice 3 authorization, start from the existing exact encounter and token IDs, verify the source Workbench handoff and confirm authorship/sign-off rules for the synthetic consultation flow. Keep the original HTML and both baselines pinned. [Slice plan](PLAN.md)
+
+## Administration-first checkpoint · 17 November 2026
+
+The CEO prioritized Administration. The repository retains the completed local OP slices. The current Administration milestone is Service Center Master with database-enforced metadata and history. Begin with the [source audit](ADMINISTRATION_SOURCE_AUDIT.md), [Administration evidence](evidence/administration/README.md) and [owner walkthrough](learn/ADMINISTRATION_SERVICE_CENTER.md). Department Master awaits separate authorization.

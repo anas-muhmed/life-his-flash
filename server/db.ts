@@ -10,6 +10,10 @@ export interface QueryMetrics {
   acquireMs: number;
 }
 
+export const requestAudit = new AsyncLocalStorage<{ ip: string; request: string; actor?: {
+  id: string; name: string; facility: string;
+} }>();
+
 export const requestQueries = new AsyncLocalStorage<QueryMetrics>();
 export const emptyMetrics = (): QueryMetrics => ({ calls: 0, totalMs: 0, maxMs: 0, acquireMs: 0 });
 
@@ -44,6 +48,12 @@ export class Database implements Queryable {
     let discard = false;
     try {
       await tx.query('BEGIN');
+      const context = requestAudit.getStore();
+      if (context?.actor) {
+        await tx.query("SELECT set_config('his.verified_actor',$1,true)", [
+          JSON.stringify({ ...context.actor, ip: context.ip, request: context.request }),
+        ]);
+      }
       const result = await operation(tx);
       await tx.query('COMMIT');
       return result;

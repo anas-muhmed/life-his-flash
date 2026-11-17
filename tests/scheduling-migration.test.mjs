@@ -44,12 +44,15 @@ test('migration 003 preserves existing OP registrations and the Slice 1 mobile i
     await migrate(client);
     await migrate(client);
     const installed=(await client.query('SELECT filename FROM public.his_migrations ORDER BY filename')).rows.map(x=>x.filename);
-    assert.deepEqual(installed,['001_foundation.sql','002_mobile_lookup.sql','003_op_scheduling.sql']);
+    assert.deepEqual(installed,['001_foundation.sql','002_mobile_lookup.sql','003_op_scheduling.sql','004_administration_audit.sql']);
     assert.deepEqual((await client.query('SELECT '+tokenColumns+' FROM his.op_tokens ORDER BY queue_position')).rows,oldRows);
     assert.deepEqual((await index()).rows,oldIndex);
     assert.deepEqual((await client.query('SELECT queue_position,revision FROM his.op_tokens ORDER BY queue_position')).rows,
       [{queue_position:'1',revision:0},{queue_position:'2',revision:0}]);
     assert.equal((await client.query('SELECT count(*)::int n FROM his.encounters WHERE appointment_id IS NOT NULL')).rows[0].n,0);
+    const unknown=(await client.query('SELECT created_user,created_ip,updated_at FROM his.op_tokens')).rows;
+    assert.deepEqual(unknown,[{created_user:null,created_ip:null,updated_at:null},{created_user:null,created_ip:null,updated_at:null}]);
+    assert.equal((await client.query('SELECT count(*)::int n FROM audit.z_op_tokens')).rows[0].n,0);
     assert.equal((await client.query("SELECT nextval('his.op_queue_order') AS n")).rows[0].n,'3');
   } finally { await client.end(); }
 });

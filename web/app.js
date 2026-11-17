@@ -4,6 +4,7 @@ import '@fontsource/inter/latin-600.css';
 import '@fontsource/inter/latin-700.css';
 import '@fontsource/jetbrains-mono/latin-500.css';
 import './style.css';
+import { createCenterManager } from './service-centers.js';
 import { api, RequestError, setApiStaff } from './http.js';
 import { btn, esc, ic, nav, opTabs, pageHead, drawIcons } from './ui.js';
 import { appointmentTabs, createScheduling } from './scheduling.js';
@@ -18,6 +19,7 @@ const routeFromUrl = () => nav.some(item => item[0] === location.hash.slice(1)) 
 const openTab = label => label === 'OP Registration' || label === 'Token Queue' || appointmentTabs.includes(label);
 const retryStorage = staff => 'lifehis.registration-command.' + staff.facilityId + '.' + staff.id;
 const modal = document.querySelector('#dialog');
+const centerManager=createCenterManager({render,scope:()=>state.staff,can,dialog,modal,safeMessage});
 const staffChannel = new BroadcastChannel('lifehis.staff-session');
 const state = {
   staff:null, route:routeFromUrl(), tab:'OP Registration', options:null, queue:null, masters:null,
@@ -54,7 +56,7 @@ function contents() {
   if (state.route === 'op') return opView();
   if (state.route === 'dashboard') return dashboard(state,can);
   if (state.route === 'op-billing') return handoffView(state);
-  if (state.route === 'admin') return mastersView(state,can);
+  if (state.route === 'admin') return can('admin.service-centers.view') ? centerManager.view() : mastersView(state,can);
   return futureModule(state.route);
 }
 
@@ -194,7 +196,10 @@ function hydrate() {
   if (state.route==='op' && state.result && can('op.queue.view')) void loadQueue(state.result.consultant.id);
   if (state.route==='op' && can('op.appointments.view') && appointmentTabs.includes(state.tab)) void scheduling.load();
   if (state.route==='op' && state.tab==='Token Queue' && state.queueDoctor) void loadQueueLane();
-  if (state.route==='admin' && can('admin.masters.view')) void loadMasters();
+  if (state.route==='admin') {
+    if (can('admin.service-centers.view')) void centerManager.load();
+    else if (can('admin.masters.view')) void loadMasters();
+  }
 }
 
 function navigate(route) {
@@ -238,6 +243,7 @@ function useStaff(staff) {
 function clearStaff(message) {
   clearSearch();
   scheduling.reset();
+  centerManager.reset();
   laneRequest++;
   mobileSearchSequence++;
   clearTimeout(mobileTimer);
@@ -431,6 +437,7 @@ async function patientDetail(index) {
 root.addEventListener('submit',async event=>{
   event.preventDefault();
   const form=event.target;
+  if (form.id==='center-search-form') { await centerManager.submit(form); return; }
   if (form.id==='register-form') { await submitRegistration(form); return; }
   if (form.id!=='sign-in-form' || state.signingIn) return;
   const body=Object.fromEntries(new FormData(form));
@@ -525,11 +532,18 @@ const actions = {
   },
 };
 
+modal.addEventListener('submit',event=>{
+  if (event.target.id!=='center-editor') return;
+  event.preventDefault();
+  void centerManager.submit(event.target);
+});
+
 document.addEventListener('click',event=>{
   const target = event.target.closest('[data-action]');
   if (target) {
     const action=target.dataset.action;
     if (action==='schedule-refresh' || action.startsWith('appt-')) void scheduling.handle(action,target);
+    else if (action.startsWith('center-')) centerManager.handle(action,target);
     else actions[action]?.(target);
     return;
   }

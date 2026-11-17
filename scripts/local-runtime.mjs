@@ -1,7 +1,7 @@
 import net from 'node:net';
 import pg from 'pg';
 import { randomBytes } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import EmbeddedPostgres from 'embedded-postgres';
 import { makeApp } from '../dist/server/app.js';
@@ -26,12 +26,22 @@ async function readOrCreateSecrets(dir) {
   await writeFile(path, JSON.stringify(generated, null, 2), { mode: 0o600, flag: 'wx' }).catch(error => {
     if (error.code !== 'EEXIST') throw error;
   });
-  return { path, ...JSON.parse(await readFile(path, 'utf8')) };
+  const saved = JSON.parse(await readFile(path, 'utf8'));
+  if (Object.keys(generated.staff).some(login => !saved.staff[login])) {
+    const merged = {...saved,staff:{...generated.staff,...saved.staff}};
+    const temporary = resolve(dir, 'credentials-' + randomSecret() + '.json');
+    await writeFile(temporary, JSON.stringify(merged,null,2), {mode:0o600,flag:'wx'});
+    await rename(temporary,path);
+    return {path,...merged};
+  }
+  return {path,...saved};
 }
 
 export async function startLocal({ persistent = false, httpPort = 0, timing = false, logger = false } = {}) {
   await mkdir(parent,{recursive:true,mode:0o700});
-  const dir = persistent ? resolve(parent, 'local') : await mkdtemp(resolve(parent, 'run-'));
+  const profile = process.env.HIS_LOCAL_PROFILE ?? 'local';
+  if (!/^[a-z][a-z0-9-]{0,39}$/.test(profile)) throw new Error('Invalid HIS_LOCAL_PROFILE.');
+  const dir = persistent ? resolve(parent, profile) : await mkdtemp(resolve(parent, 'run-'));
   await mkdir(dir, {recursive:true,mode:0o700});
   const credentials = await readOrCreateSecrets(dir);
   const dataDir=resolve(dir, 'data');

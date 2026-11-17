@@ -92,3 +92,18 @@ export const queueCommandResult=Type.Object({id,code:label,status:label,revision
 export type ScheduleQuery=Static<typeof scheduleQuery>;
 export type Booking=Static<typeof booking>;
 export type QueueCommand=Static<typeof queueCommand>;
+
+const centerFields = {
+  code: textEntry(32,1), name: textEntry(120,1),
+  type: strings('Billing counter','Diagnostic','Clinical','Pharmacy'), location: textEntry(160),
+};
+export const centerCreate = Type.Object({...centerFields, active:Type.Boolean()}, options);
+export const centerEdit = Type.Object({...centerFields, revision:nonnegative}, options);
+export const centerActive = Type.Object({active:Type.Boolean(), revision:nonnegative}, options);
+export const centerSearch = Type.Object({
+  q:Type.Optional(textEntry(120)), after:Type.Optional(Type.String({pattern:'^[A-Z0-9][A-Z0-9_-]{0,31}$'})),
+}, options);
+export type CenterCreate = Static<typeof centerCreate>;
+export type CenterEdit = Static<typeof centerEdit>;
+export type CenterActive = Static<typeof centerActive>;
+export type CenterSearch = Static<typeof centerSearch>;
