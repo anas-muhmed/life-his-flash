@@ -43,7 +43,7 @@ export async function migrate(client) {
   }
 }
 
-export async function seed(client, passwords) {
+export async function seed(client, passwords, referenceParity = false) {
   const prepared = await Promise.all(staffFixtures.map(async ([alias]) => {
     const password = passwords[alias + '@lifehis.test'];
     if (typeof password !== 'string' || password.length < 18 || password.length > 256) throw new Error('Generated synthetic passwords are required.');
@@ -54,6 +54,7 @@ export async function seed(client, passwords) {
     await client.query(await readFile(new URL('../db/seed.sql', import.meta.url), 'utf8'));
     await client.query(await readFile(new URL('../db/scheduling-fixtures.sql', import.meta.url), 'utf8'));
     await client.query(await readFile(new URL('../db/administration-fixtures.sql', import.meta.url), 'utf8'));
+    if (referenceParity) await client.query(await readFile(new URL('../db/reference-admin-fixtures.sql',import.meta.url),'utf8'));
     for (const [i, [alias, site, id, name, designation, role]] of staffFixtures.entries()) {
       await client.query('INSERT INTO his.employees(facility_id,id,display_name,designation) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING', [site,id,name,designation]);
       await client.query('INSERT INTO his.employee_roles(facility_id,employee_id,role_id) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [site,id,role]);
@@ -74,7 +75,7 @@ export async function provisionRuntime(client, databaseUrl) {
   if (!exists) await client.query('CREATE ROLE lifehis_app LOGIN IN ROLE his_runtime PASSWORD ' + quoted);
 }
 
-export async function prepare(bootstrapUrl, runtimeUrl, passwords) {
+export async function prepare(bootstrapUrl, runtimeUrl, passwords, referenceParity = false) {
   for (const url of [bootstrapUrl, runtimeUrl]) {
     if (!['127.0.0.1', 'localhost', '[::1]'].includes(new URL(url).hostname)) throw new Error('Local database required.');
   }
@@ -84,7 +85,7 @@ export async function prepare(bootstrapUrl, runtimeUrl, passwords) {
   try {
     await migrate(client);
     await provisionRuntime(client, runtimeUrl);
-    await seed(client, passwords);
+    await seed(client, passwords, referenceParity);
   } finally { await client.end(); }
 }
 

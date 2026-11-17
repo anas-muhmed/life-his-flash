@@ -3,5 +3,5 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   root: 'web',
   plugins: [tailwindcss()],
-  build: {outDir:'dist',emptyOutDir:true},
+  build: {outDir:'dist',emptyOutDir:true,rolldownOptions:{input:['web/index.html','web/reference-admin.html']}},
 });
