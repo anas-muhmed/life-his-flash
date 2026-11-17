@@ -107,3 +107,14 @@ export type CenterCreate = Static<typeof centerCreate>;
 export type CenterEdit = Static<typeof centerEdit>;
 export type CenterActive = Static<typeof centerActive>;
 export type CenterSearch = Static<typeof centerSearch>;
+
+const departmentFields = {
+  code:textEntry(32,1), name:textEntry(120,1),
+  type:strings('Clinical','Diagnostic','Non-clinical'), scId:id, hod:textEntry(120),
+};
+export const departmentCreate=Type.Object({...departmentFields,active:Type.Boolean()},options);
+export const departmentEdit=Type.Object({...departmentFields,active:Type.Optional(Type.Boolean()),revision:nonnegative},options);
+export const departmentParams=Type.Object({id:Type.String({pattern:'^[A-Za-z0-9_-]{1,64}$'})},options);
+export type DepartmentCreate=Static<typeof departmentCreate>;
+export type DepartmentEdit=Static<typeof departmentEdit>;
+export type DepartmentParams=Static<typeof departmentParams>;

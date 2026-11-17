@@ -33,19 +33,19 @@ export class ReadRepository {
     `, [facilityId, id]))[0];
   }
 
-  async options(facilityId: string) {
+  async options(facilityId: string, operational = true) {
     const departments = await this.db.query<{ id: string; name: string }>(`
-      SELECT id, name FROM his.departments WHERE facility_id = $1 AND active ORDER BY name
-    `, [facilityId]);
+      SELECT id, name FROM his.departments WHERE facility_id = $1 AND active AND (NOT $2 OR token_prefix IS NOT NULL) ORDER BY name
+    `, [facilityId,operational]);
     const consultants = await this.db.query<{ id: string; name: string; departmentId: string; designation: string; room: string; newVisitMinor: number | null }>(`
       SELECT e.id, e.display_name AS name, e.department_id AS "departmentId", e.designation, e.room,
              t.amount_minor AS "newVisitMinor"
       FROM his.employees e
       JOIN his.departments d ON (d.facility_id, d.id) = (e.facility_id, e.department_id)
       LEFT JOIN his.consultation_tariffs t ON (t.facility_id, t.consultant_id, t.visit_type_id) = (e.facility_id, e.id, 'VT1')
-      WHERE e.facility_id = $1 AND e.active AND e.is_consultant AND d.active
+      WHERE e.facility_id = $1 AND e.active AND e.is_consultant AND d.active AND (NOT $2 OR d.token_prefix IS NOT NULL)
       ORDER BY e.display_name
-    `, [facilityId]);
+    `, [facilityId,operational]);
     const services = await this.db.query<{ id: string; code: string; name: string; standardMinor: number }>(`
       SELECT id, code, name, standard_minor AS "standardMinor"
       FROM his.services WHERE facility_id = $1 AND active ORDER BY code

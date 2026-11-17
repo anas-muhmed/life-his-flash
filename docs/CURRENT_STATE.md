@@ -15,3 +15,7 @@
 ## Administration-first checkpoint · 17 November 2026
 
 The CEO prioritized Administration. The repository retains the completed local OP slices. The current Administration milestone is Service Center Master with database-enforced metadata and history. Begin with the [source audit](ADMINISTRATION_SOURCE_AUDIT.md), [Administration evidence](evidence/administration/README.md) and [owner walkthrough](learn/ADMINISTRATION_SERVICE_CENTER.md). Department Master awaits separate authorization.
+
+## Administration Slice 2 checkpoint · Department Master
+
+[OBSERVED] Department Master is implemented on the original v14 Administration screen and verified against an isolated synthetic PostgreSQL profile. [Demo](http://127.0.0.1:4176/#admin) · [Engineering evidence](evidence/department-master/README.md) · [Owner exercise](learn/ADMINISTRATION_DEPARTMENT_MASTER.md). The Service Center and OP baselines remain archived. [CLIENT DECISION] Confirm legacy department mappings and operational deactivation rules. Group Master awaits explicit authorization.

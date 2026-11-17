@@ -43,7 +43,7 @@ export class RegistrationService {
       let tokenId: string;
       if (await repository.claim(actor.facilityId, actor.id, key, hash)) {
         const verified = await repository.context(actor.facilityId, form.departmentId, form.consultantId);
-        if (!verified) throw new DomainError(409, 'CONSULTANT_UNAVAILABLE', 'Select an active consultant in this department.');
+        if (!verified?.tokenPrefix) throw new DomainError(409, 'CONSULTANT_UNAVAILABLE', 'Select an active consultant in this department.');
         if (form.birthDate && form.birthDate > verified.day) throw invalid('Date of birth cannot be in the future.');
         const patient = await repository.insertPatient(actor.facilityId, form, verified.day, verified.year);
         const encounter = await repository.insertEncounter(actor.facilityId, patient.id, form, verified.day, actor.id);

@@ -41,7 +41,7 @@ export class SchedulingService {
         }
         const slot=await repo.slot(facilityId,input.slotId);
         if (!slot) throw new DomainError(404,'SLOT_NOT_FOUND','Schedule slot not found.');
-        if (!slot.isOpen || slot.day<slot.today || slot.day>slot.lastDay) throw conflict('SLOT_UNAVAILABLE','This consultant or slot is unavailable.');
+        if (!slot.isOpen || !slot.tokenPrefix || slot.day<slot.today || slot.day>slot.lastDay) throw conflict('SLOT_UNAVAILABLE','This consultant or slot is unavailable.');
         const patient=await new ReadRepository(tx).patient(facilityId,input.patientId);
         if (!patient) throw new DomainError(404,'PATIENT_NOT_FOUND','Patient not found.');
         const id=await repo.book(facilityId,patient.id,input.slotId,slot.consultantId,slot.day,key,actorId);
@@ -88,7 +88,7 @@ export class SchedulingService {
       }
       if (appointment.status!=='Booked') throw conflict('APPOINTMENT_NOT_BOOKED','Only a booked appointment can check in.');
       const slot=await repo.slot(facilityId,appointment.slotId);
-      if (!slot?.isOpen) throw conflict('SLOT_UNAVAILABLE','The consultant is unavailable for this appointment.');
+      if (!slot?.isOpen || !slot.tokenPrefix) throw conflict('SLOT_UNAVAILABLE','The consultant is unavailable for this appointment.');
       if (slot.day!==slot.today) throw conflict('CHECK_IN_WRONG_DAY','Check-in is available on the scheduled facility date.');
       const registration=new RegistrationRepository(tx);
       const encounterId=await registration.insertEncounter(facilityId,appointment.patientId,slot,slot.day,actorId,id);

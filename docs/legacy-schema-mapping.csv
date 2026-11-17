@@ -1,6 +1,6 @@
 domain_entity,provisional_table,provisional_pk,legacy_table,legacy_pk,legacy_columns,compatibility_status,required_transform,decision_owner,notes
 Service center,service_centers,id,PENDING,PENDING,PENDING,PENDING,PENDING,Admin,"serviceCenters L86 | Administration 004: facility-scoped code and name; department/service crosswalk pending."
-Department,departments,"facility_id, id",PENDING,PENDING,PENDING,PENDING,PENDING,Admin,"departments L97 | Slice 1 physical name, still provisional."
+Department,departments,"facility_id, id",PENDING,PENDING,PENDING,PENDING,PENDING,Admin,"departments L97 | Administration 005 manages code/type/HOD; preserve facility+id and existing OP prefix; service_center_id points to same-facility center. Legacy names and catalog relationships pending."
 Service group,service_groups,id,PENDING,PENDING,PENDING,PENDING,PENDING,Admin,groups L118
 Service catalog,services,"facility_id, id",PENDING,PENDING,PENDING,PENDING,PENDING,Finance,"services L130; unified S001 | Slice 1 physical name, still provisional."
 Service tariff revision,service_tariffs,id,PENDING,PENDING,PENDING,PENDING,PENDING,Finance,"services.std/ins/gst, bulkApply"

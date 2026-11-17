@@ -18,6 +18,7 @@ import * as schema from './contracts.js';
 import { SchedulingService } from './services/scheduling.js';
 import { QueueService } from './services/queue.js';
 
+import { DepartmentService } from './services/departments.js';
 import { ServiceCenterService } from './services/service-centers.js';
 
 const SESSION = 'lifehis_staff';
@@ -54,6 +55,7 @@ export async function makeApp(options: AppOptions) {
   const reads = new ReadRepository(db);
   const registrations = new RegistrationService(db);
   const scheduling = new SchedulingService(db);
+  const departments = new DepartmentService(db);
   const centers = new ServiceCenterService(db);
   const queue = new QueueService(db);
   const app = fastify({
@@ -160,7 +162,7 @@ export async function makeApp(options: AppOptions) {
   });
   app.get(service + '/admin/core-masters', { schema: { response: { 200: schema.masterAdmin } } }, async request => {
     const staff = await scopedStaff(request, permissions.mastersView);
-    const masters = await reads.options(staff.facilityId);
+    const masters = await reads.options(staff.facilityId,false);
     return { ...masters, roles: await reads.masterRoles(staff.facilityId) };
   });
 
@@ -234,6 +236,26 @@ export async function makeApp(options: AppOptions) {
     {schema:{params:schema.patientId,body:schema.centerActive}},async request => {
       const staff = await scopedStaff(request,permissions.centerWrite);
       return centers.change(staff.facilityId,request.params.id,request.body.revision,request.body.active);
+    });
+
+  const departmentPath = service + '/admin/departments';
+  app.get<{Querystring:schema.CenterSearch}>(departmentPath,{schema:{querystring:schema.centerSearch}},async request => {
+    const staff=await scopedStaff(request,permissions.departmentView);
+    return departments.list(staff.facilityId,request.query.q ?? '',request.query.after ?? '');
+  });
+  app.post<{Body:schema.DepartmentCreate}>(departmentPath,{schema:{body:schema.departmentCreate}},async (request,reply) => {
+    const staff=await scopedStaff(request,permissions.departmentWrite);
+    return reply.code(201).send(await departments.create(staff.facilityId,request.body,request.body.active));
+  });
+  app.post<{Params:schema.DepartmentParams;Body:schema.DepartmentEdit}>(departmentPath+'/:id/edit',
+    {schema:{params:schema.departmentParams,body:schema.departmentEdit}},async request => {
+      const staff=await scopedStaff(request,permissions.departmentWrite);
+      return departments.change(staff.facilityId,request.params.id,request.body.revision,request.body);
+    });
+  app.post<{Params:schema.DepartmentParams;Body:schema.CenterActive}>(departmentPath+'/:id/status',
+    {schema:{params:schema.departmentParams,body:schema.centerActive}},async request => {
+      const staff=await scopedStaff(request,permissions.departmentWrite);
+      return departments.change(staff.facilityId,request.params.id,request.body.revision,request.body.active);
     });
 
   if (options.staticPath) await app.register(staticFiles, { root: options.staticPath });

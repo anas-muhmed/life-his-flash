@@ -25,7 +25,7 @@ test('Chrome verifies Service Center create, search, edit, duplicate handling an
   await first.getByRole('button',{name:'Add service center'}).waitFor();
   const cards=first.getByLabel('Administration masters');
   assert.equal(await cards.getByRole('button').count(),10);
-  await cards.getByRole('button',{name:'Department Master',exact:true}).click();
+  await cards.getByRole('button',{name:'Group Master',exact:true}).click();
   await first.getByRole('status').getByText('Not connected in this release').waitFor();
   const edit=first.getByRole('dialog');
   const create=async name=>{
