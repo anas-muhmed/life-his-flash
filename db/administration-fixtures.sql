@@ -1,6 +1,8 @@
 INSERT INTO his.roles(id,name) VALUES ('it-admin','IT Admin') ON CONFLICT DO NOTHING;
 INSERT INTO his.role_permissions(role_id,permission) VALUES
  ('it-admin','admin.masters.view'),
+ ('it-admin','admin.departments.view'),
+ ('it-admin','admin.departments.write'),
  ('it-admin','admin.service-centers.view'),
  ('it-admin','admin.service-centers.write')
 ON CONFLICT DO NOTHING;

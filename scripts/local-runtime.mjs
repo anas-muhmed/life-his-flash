@@ -79,7 +79,7 @@ export async function startLocal({ persistent = false, httpPort = 0, timing = fa
     const endpoint = '@127.0.0.1:' + port + '/postgres';
     const bootstrap = 'postgresql://postgres:' + credentials.bootstrap + endpoint;
     const runtime = 'postgresql://lifehis_app:' + credentials.runtime + endpoint;
-    await prepare(bootstrap, runtime, credentials.staff, !persistent || profile === 'frontend-parity');
+    await prepare(bootstrap, runtime, credentials.staff, !persistent || ['frontend-parity','department-demo'].includes(profile));
     admin = new pg.Client({connectionString:bootstrap});
     admin.on('error', () => app?.log.warn('Local bootstrap connection closed'));
     await admin.connect();

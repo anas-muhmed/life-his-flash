@@ -41,12 +41,15 @@ test('migration 003 preserves existing OP registrations and the Slice 1 mobile i
     const oldRows=(await client.query('SELECT '+tokenColumns+' FROM his.op_tokens ORDER BY issued_at')).rows;
     const index=() => client.query("SELECT pg_get_indexdef('his.patients_mobile_lookup_idx'::regclass) AS def");
     const oldIndex=(await index()).rows;
+    const departments=() => client.query('SELECT facility_id,id,name,token_prefix,active FROM his.departments ORDER BY facility_id,id');
+    const oldDepartments=(await departments()).rows;
     await migrate(client);
     await migrate(client);
     const installed=(await client.query('SELECT filename FROM public.his_migrations ORDER BY filename')).rows.map(x=>x.filename);
-    assert.deepEqual(installed,['001_foundation.sql','002_mobile_lookup.sql','003_op_scheduling.sql','004_administration_audit.sql']);
+    assert.deepEqual(installed,['001_foundation.sql','002_mobile_lookup.sql','003_op_scheduling.sql','004_administration_audit.sql','005_department_master.sql']);
     assert.deepEqual((await client.query('SELECT '+tokenColumns+' FROM his.op_tokens ORDER BY queue_position')).rows,oldRows);
     assert.deepEqual((await index()).rows,oldIndex);
+    assert.deepEqual((await departments()).rows,oldDepartments);
     assert.deepEqual((await client.query('SELECT queue_position,revision FROM his.op_tokens ORDER BY queue_position')).rows,
       [{queue_position:'1',revision:0},{queue_position:'2',revision:0}]);
     assert.equal((await client.query('SELECT count(*)::int n FROM his.encounters WHERE appointment_id IS NOT NULL')).rows[0].n,0);
