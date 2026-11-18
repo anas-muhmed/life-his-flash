@@ -19,3 +19,7 @@ The CEO prioritized Administration. The repository retains the completed local O
 ## Administration Slice 2 checkpoint · Department Master
 
 [OBSERVED] Department Master is implemented on the original v14 Administration screen and verified against an isolated synthetic PostgreSQL profile. [Demo](http://127.0.0.1:4176/#admin) · [Engineering evidence](evidence/department-master/README.md) · [Owner exercise](learn/ADMINISTRATION_DEPARTMENT_MASTER.md). The Service Center and OP baselines remain archived. [CLIENT DECISION] Confirm legacy department mappings and operational deactivation rules. Group Master awaits explicit authorization.
+
+## One-schema audit checkpoint
+
+Migration 006 is applied to the synthetic `department-demo` profile (app port 4176). Current history paths are `his.z_departments` and `his.z_service_centers`. The two older demo profiles retain migration 004. Use [migration evidence and reader examples](evidence/one-schema/README.md) to verify the environment.

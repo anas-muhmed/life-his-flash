@@ -1,0 +1,29 @@
+{
+  http: 4174,
+  profile: 'administration',
+  database: 'postgres',
+  postgres_port: 35051,
+  latest: '004_administration_audit.sql',
+  old_path: 'audit.z_departments',
+  current_path: null
+}
+{
+  http: 4175,
+  profile: 'frontend-parity',
+  database: 'postgres',
+  postgres_port: 41887,
+  latest: '004_administration_audit.sql',
+  old_path: 'audit.z_departments',
+  current_path: null
+}
+{
+  http: 4176,
+  profile: 'department-demo',
+  database: 'postgres',
+  postgres_port: 39697,
+  latest: '006_single_his_audit_schema.sql',
+  old_path: null,
+  current_path: 'his.z_departments'
+}
+Chrome: sign-in, Service Center Master and Department Master visible, TEST-DEPARTMENT still present after reload.
+Live post-migration authenticated session auditing { events: 5, new_it_events: 1 }

@@ -47,7 +47,7 @@ try {
       const toggle=mode===treatment?'ENABLE':'DISABLE';
       // This runner owns a disposable cluster. Never toggle auditing on a shared database.
       await run.admin.query('ALTER TABLE his.service_centers '+toggle+' TRIGGER history_capture');
-      const count=async()=>(await run.admin.query("SELECT count(*)::int n FROM audit.z_service_centers WHERE record_id->>'id'=$1",[id])).rows[0].n;
+      const count=async()=>(await run.admin.query("SELECT count(*)::int n FROM his.z_service_centers WHERE record_id->>'id'=$1",[id])).rows[0].n;
       const before=await count();
       const samples=[];
       for(let i=0;i<32;i++) {

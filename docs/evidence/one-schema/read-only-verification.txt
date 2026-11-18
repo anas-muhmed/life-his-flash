@@ -1,0 +1,44 @@
+ current_database |       current_user        | inet_server_port | department_history | service_center_history
+------------------+---------------------------+------------------+--------------------+------------------------
+ postgres         | lifehis_department_reader |            39697 | his.z_departments  | his.z_service_centers
+(1 row)
+
+  code  |             name              |       location        | active
+--------+-------------------------------+-----------------------+--------
+ SC-CAS | Casualty / Emergency          | Ground floor, Block B | t
+ SC-CSB | Cardiac Sciences Block        | Second floor, Block C | t
+ SC-EXE | Executive Health Check Lounge | Third floor, Block A  | f
+ SC-IPB | IP Billing Desk               | First floor, Block C  | t
+ SC-LAB | Central Laboratory            | First floor, Block A  | t
+ SC-OPD | Main OPD Counter              | Ground floor, Block A | t
+ SC-PHA | Pharmacy Counter              | Ground floor, Block A | t
+ SC-RAD | Radiology Wing                | Lower ground, Block B | t
+(8 rows)
+
+      code       |         name         |   type   |   hod   | active
+-----------------+----------------------+----------+---------+--------
+ CARD            | Cardiology           |          |         | t
+ D99             | Inactive Demo Clinic |          |         | f
+ GMED            | General Medicine     |          |         | t
+ TEST-DEPARTMENT | test-cardio          | Clinical | Dr anas | t
+(4 rows)
+
+ event_id | operation |  actor_name   |           occurred_at            | previous_name |  new_name
+----------+-----------+---------------+----------------------------------+---------------+-------------
+        8 | INSERT    | Demo IT Admin | 2026-11-17 18:34:09.764395+05:30 |               | test-cardio
+(1 row)
+
+ event_id | operation | actor_name |           occurred_at            | previous_location |     new_location
+----------+-----------+------------+----------------------------------+-------------------+-----------------------
+        9 | INSERT    | postgres   | 2026-11-17 18:14:07.283921+05:30 |                   | Ground floor, Block A
+        8 | INSERT    | postgres   | 2026-11-17 18:14:07.283921+05:30 |                   | First floor, Block C
+        7 | INSERT    | postgres   | 2026-11-17 18:14:07.283921+05:30 |                   | Lower ground, Block B
+        6 | INSERT    | postgres   | 2026-11-17 18:14:07.283921+05:30 |                   | Ground floor, Block B
+        4 | INSERT    | postgres   | 2026-11-17 18:14:07.27107+05:30  |                   | Third floor, Block A
+        3 | INSERT    | postgres   | 2026-11-17 18:14:07.27107+05:30  |                   | Second floor, Block C
+        2 | INSERT    | postgres   | 2026-11-17 18:14:07.27107+05:30  |                   | First floor, Block A
+        1 | INSERT    | postgres   | 2026-11-17 18:14:07.27107+05:30  |                   | Ground floor, Block A
+(8 rows)
+
+database | db_user | version | read_only | patient_read | patient_history_read
+postgres | lifehis_department_reader | 18.6 | on | f | f

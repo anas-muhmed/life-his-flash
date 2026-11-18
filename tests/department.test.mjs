@@ -60,14 +60,14 @@ test('Department writes are scoped, dependency-safe and audited atomically', {ti
   assert.deepEqual([after.name,after.hod],['Imaging Annex','Dr. Demo Two']);
   assert.equal((await request(it,'/'+id+'/edit',{...original,revision:0})).data.code,'DEPARTMENT_CHANGED');
 
-  await run.admin.query(`ALTER TABLE audit.z_departments ADD CONSTRAINT synthetic_department_audit_failure
+  await run.admin.query(`ALTER TABLE his.z_departments ADD CONSTRAINT synthetic_department_audit_failure
     CHECK ((after->>'hod') IS DISTINCT FROM 'Rollback Marker') NOT VALID`);
   try {
     const blocked=await request(it,'/'+id+'/edit',{...original,hod:'Rollback Marker',revision:1});
     assert.equal(blocked.status,500);
     assert.deepEqual(await current(),after);
   } finally {
-    await run.admin.query('ALTER TABLE audit.z_departments DROP CONSTRAINT synthetic_department_audit_failure');
+    await run.admin.query('ALTER TABLE his.z_departments DROP CONSTRAINT synthetic_department_audit_failure');
   }
   const assigned=ready.data.items.find(row=>row.code==='CARD');
   assert.ok(assigned.staffCount>0);
@@ -81,7 +81,7 @@ test('Department writes are scoped, dependency-safe and audited atomically', {ti
 
   const history=(await run.admin.query(`
     SELECT operation,prior,after,actor_id,actor_name,source_ip,provenance,request_id,transaction_id
-    FROM audit.z_departments WHERE facility_id='MAIN' AND record_id->>'id'=$1 ORDER BY event_id`,[id])).rows;
+    FROM his.z_departments WHERE facility_id='MAIN' AND record_id->>'id'=$1 ORDER BY event_id`,[id])).rows;
   assert.deepEqual(history.map(e=>e.operation),['INSERT','UPDATE','UPDATE','UPDATE']);
   assert.equal(history[0].prior,null);
   assert.ok(history.every(e=>e.actor_id&&e.actor_name&&e.source_ip&&e.provenance==='authenticated-http-peer'&&e.request_id&&e.transaction_id));

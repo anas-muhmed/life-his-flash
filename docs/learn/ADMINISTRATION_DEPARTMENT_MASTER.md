@@ -10,7 +10,7 @@ flowchart LR
   B --> C["PostgreSQL transaction"]
   SC["Active Radiology Wing in same facility"] --> C
   C --> D["his.departments: current row"]
-  C --> H["audit.z_departments: before and after"]
+  C --> H["his.z_departments: before and after"]
   D --> E["Existing employee links use stable department ID"]
   C --> F["If audit fails: roll back both"]
 ```
@@ -33,7 +33,7 @@ FROM his.departments WHERE facility_id = 'MAIN' AND code = 'IMG-TRAIN';
 SELECT h.operation, h.occurred_at, h.actor_name, h.source_ip,
        h.prior->>'hod' AS old_hod, h.after->>'hod' AS new_hod,
        h.prior->>'active' AS was_active, h.after->>'active' AS is_active
-FROM audit.z_departments h
+FROM his.z_departments h
 JOIN his.departments d
   ON d.facility_id = h.facility_id AND d.id = h.record_id->>'id'
 WHERE d.facility_id = 'MAIN' AND d.code = 'IMG-TRAIN'
