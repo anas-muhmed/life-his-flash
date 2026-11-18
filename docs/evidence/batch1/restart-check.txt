@@ -1,0 +1,8 @@
+Synthetic Hospital Settings saved on the isolated preview.
+After restarting PostgreSQL and Fastify: settings, attributed audit record and TEST-DEPARTMENT are readable.
+waiting for server to start.... done
+server started
+Before upgrade: 009_admin_configuration.sql 24 histories 374 events
+After upgrade: 24 histories 374 events; all prior rows match and TEST-DEPARTMENT retained.
+Preview: http://127.0.0.1:4177
+Final build restarted on port 4177. Actor-filtered persisted audit event verified.

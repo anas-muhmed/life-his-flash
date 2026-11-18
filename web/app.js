@@ -203,7 +203,7 @@ function hydrate() {
 }
 
 function navigate(route) {
-  if (route==='admin' && can('admin.service-centers.view')) {
+  if (route==='admin' && ['admin.service-centers.view','admin.departments.view','admin.roles.manage','admin.audit.view','admin.configuration.manage'].some(can)) {
     location.replace('/reference-admin.html#admin');
     return;
   }

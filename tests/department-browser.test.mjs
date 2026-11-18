@@ -15,12 +15,11 @@ test('Chrome Department Master preserves the prototype controls and shares saved
     await page.getByLabel('Staff email').fill(username);
     await page.getByLabel('Password').fill(run.staff[username]);
     await button(page,'Sign in').click();
-    const grid=page.getByLabel('Administration masters');
-    await grid.getByRole('button',{name:'Department Master',exact:true}).click();
+    const tile=page.locator('[data-adm-tile="Department Master"]');
+    await tile.waitFor();
+    assert.equal(await page.locator('[data-adm-tile]').count(),16);
+    await tile.click();
     await button(page,'Add department').waitFor();
-    const cardTops=await grid.getByRole('button').evaluateAll(cards=>cards.map(card=>card.offsetTop));
-    assert.equal(cardTops.length,10);
-    assert.equal(new Set(cardTops).size,1);
     return page;
   }
   const first=await login('it.admin'), second=await login('it.reviewer');
@@ -29,12 +28,13 @@ test('Chrome Department Master preserves the prototype controls and shares saved
   await button(first,'Add department').click();
   const dialog=first.getByRole('dialog');
   if(evidence) await first.screenshot({path:evidence+'/connected-department-modal.png'});
-  await dialog.getByLabel('Code *').fill('IMG-OP');
+  await dialog.getByLabel('Department code *').fill('IMG-OP');
   await dialog.getByLabel('Department name *').fill('Imaging Annex');
-  await dialog.getByLabel('Department type').selectOption('Diagnostic');
-  const centers=await dialog.getByLabel('Mapped service center *').locator('option').allTextContents();
+  await dialog.getByRole('radio',{name:/Non-Clinical/}).click();
+  const centers=await dialog.getByLabel('Service center *',{exact:true}).locator('option').allTextContents();
   assert.ok(centers.some(text=>text.includes('Central Laboratory')));
   assert.ok(!centers.some(text=>text.includes('Executive Health')));
+  await dialog.getByLabel('Service center *',{exact:true}).selectOption({label:centers.find(text=>text.includes('Central Laboratory'))});
   await dialog.getByLabel('Head of department').fill('Dr. First Demo');
   await button(dialog,'Create department').click();
   const row=page=>page.getByRole('row').filter({hasText:'IMG-OP'});

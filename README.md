@@ -62,3 +62,7 @@ HIS_LOCAL_PROFILE=administration PORT=4174 npm run local
 ~~~
 
 Open `http://127.0.0.1:4174/#admin` and use the synthetic `it.admin@lifehis.test` account from the launcher’s credential file. [Owner walkthrough](docs/learn/ADMINISTRATION_SERVICE_CENTER.md) · [Architecture and audit policy](docs/ADMINISTRATION_ARCHITECTURE.md) · [Evidence](docs/evidence/administration/README.md)
+
+## Administration Batch 1
+
+Use the [developer handoff](docs/batch1/DEVELOPER.md) for access registration, audit-table and API contracts. See the [owner acceptance guide](docs/batch1/OWNER.md) for the isolated version 16 preview and [verification ledger](docs/evidence/batch1/README.md) for results and pending policy decisions.
