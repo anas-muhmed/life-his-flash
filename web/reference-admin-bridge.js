@@ -1,4 +1,5 @@
-
+// Connected v16 Administration. Prototype renders the layout. All active writes
+// use verified staff APIs; prototype actions outside the approved set are blocked.
 import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-500.css';
 import '@fontsource/inter/latin-600.css';
@@ -7,223 +8,305 @@ import '@fontsource/jetbrains-mono/latin-500.css';
 import './admin.css';
 import {createIcons,icons} from 'lucide';
 import {api,setApiStaff} from '../http.js';
+import {installAdministrationViews} from '../administration-views.js';
 
-const master = 'Service Center Master';
-const order=['SC-OPD','SC-CAS','SC-LAB','SC-RAD','SC-IPB','SC-PHA','SC-CSB','SC-EXE'];
-const position=code=>order.includes(code)?order.indexOf(code):order.length;
-const departmentMaster='Department Master';
+const centerMaster='Service Center Master', departmentMaster='Department Master';
 const masters={
-  [master]:{resource:'/admin/service-centers',permission:'admin.service-centers'},
-  [departmentMaster]:{resource:'/admin/departments',permission:'admin.departments'},
+  [centerMaster]:{path:'/admin/service-centers',permission:'admin.service-centers',slug:'service-centers'},
+  [departmentMaster]:{path:'/admin/departments',permission:'admin.departments',slug:'departments'},
 };
-const currentMaster=()=>masters[S.adm.tab];
-const currentConfig=()=>MASTER[S.adm.tab];
-const rowsForMaster=()=>DB[currentConfig().coll];
-const available=tab=>Object.hasOwn(masters,tab) && staff.permissions.includes(masters[tab].permission+'.view');
-let staff, pending=false, listToken;
-let centerTotals={enabled:0,all:0};
+const delegated=new Set(['Store Master','Group Master','Services & Tariff Master','Consultation Charge Tariff','Employee Master']);
+const configuration=new Set(['Visit Type Master','Follow-up Duration Config','SOAP Master','OPD Scheduling Master','Hospital Settings']);
+const canView=tab=>masters[tab]?staff.permissions.includes(masters[tab].permission+'.view'):
+  configuration.has(tab)?staff.permissions.includes('admin.configuration.manage'):
+  tab==='Audit Log'?staff.permissions.includes('admin.audit.view'):
+  tab==='Role Master & Employee Role Map' && staff.permissions.includes('admin.roles.manage');
+const config=()=>MASTER[S.adm.tab];
+const canWrite=()=>staff.permissions.includes(masters[S.adm.tab]?.permission+'.write');
+let staff,pending=false,refreshToken;
+let adminLoaded=false,searchTimer;
+const blocked=()=>toast('Not connected in this release','','warn');
+const batchAccessDenied=()=>toast('Permission denied','Your staff role cannot access this feature.','warn');
+const originalRender=render,originalFeatureBody=admFeatureBody;
+const originalAdd=ACT.mAdd,originalEdit=ACT.mEdit;
 window.lucide={createIcons:options=>createIcons({icons,...options})};
-const originalRender=render;
-const allowedActions=new Set(['go','quickReg','toggleSidebar','openSwitchUser','mAdd','mEdit','mSave','mToggle','closeModal','set','openAudit','resetDemo','hospSettings','notif']);
-const unavailable=()=>toast('Not connected in this release','','warn');
-const visibleForm=()=>S.modal?.type==='master';
+
+function availableCenterAreas(value) {
+  return value && !SC_TYPES.includes(value)?[...SC_AREAS,['Legacy classification',[[value,'building','slate']]]]:SC_AREAS;
+}
+
+saveDB=()=>{};
+navBadge=()=>0;
+canRoute=route=>route!=='superadmin';
+admOk=()=>true;
+go=route=>{
+  if(route==='superadmin') batchAccessDenied();
+  else if(route==='admin') void openFeature(null);
+  else location.assign('/#'+route);
+};
+const center=MASTER[centerMaster],department=MASTER[departmentMaster];
+const centerRow=center.row,departmentRow=department.row;
+center.row=row=>{
+  const cells=centerRow({...row,storeIds:[]});
+  cells[3]='Catalog pending';
+  cells[4]=row.departments?String(row.departments)+' · partial':'Pending';
+  cells[5]=row.services?String(row.services)+' · partial':'Pending';
+  return cells;
+};
+department.row=row=>{
+  const cells=departmentRow({...row,storeIds:[]});
+  if(!row.type) cells[2]='Pending';
+  if(!row.scId) cells[3]='Pending';
+  cells[4]='Catalog pending';
+  cells[6]=row.staffCount;
+  cells[7]='Pending';
+  return cells;
+};
+const legacyDeptTypes=department.fields;
+department.fields=()=>legacyDeptTypes().map((field)=>{
+  if(field[0]!=='type' || !S.modal?.editId || ['Clinical','Non-Clinical'].includes(S.form.type) || !S.form.type) return field;
+  return [...field.slice(0,3),[...field[3],[S.form.type,S.form.type,'Legacy classification','history']]];
+});
+for(const item of [...ADM_ITEMS,...ADM_CATS.flatMap(category=>category.items)]) {
+  if(delegated.has(item.l)) item.meta=()=>item.l==='Store Master'?'Catalog pending':'Delegated';
+  if(item.l==='Audit Log') item.meta=()=>'Recorded changes';
+  if(item.l==='Follow-up Duration Config') item.meta=()=>'Facility setting';
+  if(['SOAP Master','Visit Type Master','OPD Scheduling Master','Role Master','Employee Role Mapping'].includes(item.l)) item.meta=()=>'Facility configuration';
+  if(item.l==='Super Admin & Licensing') item.meta=()=>'Company access only';
+}
+DB=seedDB();
+// Only the shell's synthetic profile is used for rendering the signed-in label.
+for(const key of ['patients','visits','opVisits','serviceCenters','departments','stores','audit','services','soap',
+  'employees','roles','empRoles','consultTariff','visitTypes']) {
+  if(!['employees','roles','empRoles'].includes(key)) DB[key]=[];
+}
+DB.settings={followUpDays:14};
+DB.schedules={};
+S.adm.recent=[];
+const supported=new Set(['quickReg','toggleSidebar','openSwitchUser','mAdd','mEdit','mSave','mToggle','closeModal','set','admHome',
+  'mCodeUse','mRadio','noop','vtAdd','vtEdit','vtToggle','vtSave','fuSave','b1RoleNew','b1RolePick','b1RolePermission',
+  'b1RoleSave','b1RoleAssign','b1SettingsSave','b1AuditFilter','b1AuditNext','b1SoapAdd','b1SoapEdit','b1SoapSave',
+  'b1ScheduleLoad','b1ScheduleSave','b1ScheduleDay']);
+const bindAllowed=path=>typeof path==='string' && (
+  path.startsWith('S.form.') || path.startsWith('S.b1.') || path.startsWith('S.adm.mf.') ||
+  ['S.adm.q','S.adm.findQ','S.adm.fu','S.adm.rbacTab'].includes(path)
+);
 
 function decorate() {
+  const root=document.querySelector('#app');
   const sheet=document.querySelector('#modal [data-act=noop]');
-  if (sheet && visibleForm()) {
+  if(sheet && S.modal) {
     sheet.setAttribute('role','dialog');
-    sheet.setAttribute('aria-label',(S.modal.editId?'Edit ':'Add ')+currentConfig().noun);
-    const status=sheet.querySelector('[data-path="S.form.active"]');
-    if(status && S.modal.editId && S.adm.tab===master) {
-      status.disabled=true;
-      status.title='Use the switch in the table to change the status.';
+    sheet.setAttribute('aria-label',sheet.querySelector('h2')?.textContent??(config()?(S.modal.editId?'Edit ':'Add ')+config().noun:'Administration'));
+  }
+  for(const tile of root.querySelectorAll('[data-adm-tile]')) {
+    const name=tile.dataset.admTile;
+    if(!canView(name==='Role Master'||name==='Employee Role Mapping'?'Role Master & Employee Role Map':name)) {
+      tile.setAttribute('aria-disabled','true');
+      tile.setAttribute('title',delegated.has(name)?'Delegated or pending':'Unavailable for this staff role');
     }
   }
-  const grid=document.querySelector('[data-path="S.adm.tab"]')?.parentElement;
-  if(grid) grid.setAttribute('aria-label','Administration masters');
-  document.getElementById('gsearch')?.setAttribute('readonly','');
-  document.querySelector('[data-bind="S.adm.q"]')?.setAttribute('aria-label','Search '+currentConfig().noun+'s');
-  for(const field of currentConfig().fields()) {
-    document.querySelector('[data-bind="S.form.'+field[0]+'"]')?.setAttribute('aria-label',field[1]);
+  root.querySelector('#gsearch')?.setAttribute('readonly','');
+  if(!config()) return;
+  root.querySelector('[data-bind="S.adm.q"]')?.setAttribute('aria-label','Search '+config().noun+'s');
+  if(S.modal?.type==='master') {
+    for(const field of config().fields()) {
+      root.querySelector('[data-bind="S.form.'+field[0]+'"]')?.setAttribute('aria-label',field[1]);
+    }
+    const picker=root.querySelector('[data-tagbox], [aria-label="Associated stores"]');
+    if(picker) {
+      picker.setAttribute('aria-disabled','true');
+      picker.setAttribute('title','Store catalog and mapping decisions are pending');
+      for(const control of picker.querySelectorAll('input,button')) control.disabled=true;
+      sheet.querySelectorAll('[data-act="mMultiAll"]').forEach(control=>{control.disabled=true;});
+    }
   }
-  for(const button of document.querySelectorAll('[data-act="mToggle"]')) {
-    const row=rowsForMaster().find(item=>item.id===button.dataset.id);
-    if (!row) continue;
+  for(const button of root.querySelectorAll('[data-act="mToggle"]')) {
+    const row=DB[config().coll].find(item=>item.id===button.dataset.id);
+    if(!row) continue;
     button.setAttribute('role','switch');
     button.setAttribute('aria-label',row.name+' active');
     button.setAttribute('aria-checked',String(row.active));
   }
-  for(const [action,label] of [['openAudit','Audit log'],['resetDemo','Reset demo data'],['hospSettings','Hospital settings']]) {
-    document.querySelector('[data-act="'+action+'"]')?.setAttribute('title',label+' · unavailable in this release');
-  }
 }
 
 render=()=>{
-  if (!staff) return;
+  if(!staff) return;
   originalRender();
   decorate();
 };
-saveDB=()=>{};
-navBadge=()=>0;
-go=route=>{ if (route!=='admin') location.assign('/#'+route); };
+admFeatureBody=tab=>views.render(tab)??originalFeatureBody(tab);
 
+function stop(event) {event.preventDefault();event.stopImmediatePropagation();}
 document.addEventListener('click',event=>{
   const button=event.target.closest('[data-act]');
-  if (!button) return;
-  const {act,path,val}=button.dataset;
-  if(staff && act==='set' && path==='S.adm.tab' && available(val)) {
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    if(!pending && S.adm.tab!==val) {
-      clearTimeout(searchTimer);
-      S.adm.tab=val;
-      S.adm.q='';
-      S.modal=null;
-      DB[currentConfig().coll]=[];
-      centerTotals={enabled:0,all:0};
-      const url=new URL(location.href);
-      if(val===departmentMaster) url.searchParams.set('master','departments');
-      else url.searchParams.delete('master');
-      history.replaceState(null,'',url);
-      render();
-      void refresh();
-    }
+  if(!button) return;
+  const {act,path,val,to,after}=button.dataset;
+  if(act==='set' && path==='S.adm.tab'){
+    stop(event);
+    if(val==='Role Master & Employee Role Map') S.adm.rbacTab=after==='admErmTab'?'Employee Role Mapping':'Role Master';
+    void openFeature(val);
     return;
   }
-  if (!staff || !allowedActions.has(act) ||
-      (act==='set' && !(path==='S.form.active' && visibleForm()))) {
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    if (staff) unavailable();
+  if(act==='go') {stop(event);go(to);return;}
+  if(!staff || !supported.has(act) || (act==='set' && !bindAllowed(path))){
+    stop(event);
+    if(staff) blocked();
   }
 },true);
+for(const eventName of ['input','change']) {
+  document.addEventListener(eventName,event=>{
+    const path=event.target.dataset.bind;
+    if(path && !bindAllowed(path)) stop(event);
+  },true);
+}
 document.addEventListener('input',event=>{
-  if (event.target.dataset.bind==='S.adm.q') {
-    event.stopImmediatePropagation();
-    S.adm.q=event.target.value;
-    clearTimeout(searchTimer);
-    searchTimer=setTimeout(()=>void refresh(),180);
+  if(event.target.dataset.bind!=='S.adm.q' || !masters[S.adm.tab]) return;
+  clearTimeout(searchTimer);
+  const tab=S.adm.tab;
+  searchTimer=setTimeout(async()=>{
+    if(S.adm.tab!==tab || pending) return;
+    try { await loadMasters(); if(S.adm.tab===tab) render(); }
+    catch(error) {toast('Could not refresh list',esc(error.message),'warn');}
+  },200);
+},true);
+window.addEventListener('keydown',event=>{
+  if(event.key==='Enter' && event.target.dataset.bind==='S.adm.findQ') {
+    stop(event);
+    const query=String(S.adm.findQ??'').trim().toLowerCase();
+    const item=ADM_ITEMS.find(it=>query && it.l.toLowerCase().includes(query) && canView(admVal(it)));
+    if(item) {
+      S.adm.findQ='';
+      if(item.after==='admErmTab') S.adm.rbacTab='Employee Role Mapping';
+      else if(item.after==='admRoleTab') S.adm.rbacTab='Role Master';
+      void openFeature(admVal(item));
+    }
   }
 },true);
-let searchTimer;
-window.addEventListener('his-session-invalid',()=>location.replace('/?signin=1#admin'));
 
-async function refresh() {
-  const token=Symbol();
-  listToken=token;
-  const q=S.adm.q.trim();
-  const {resource}=currentMaster();
-  const department=S.adm.tab===departmentMaster;
-  try {
-    let cursor='';
-    const rows=[];
-    do {
-      const params=new URLSearchParams({q});
-      if(cursor) params.set('after',cursor);
-      const result=await api(resource+'?'+params);
-      if(listToken!==token) return;
-      centerTotals=result.totals;
-      if(department) DB.serviceCenters=result.centers.sort((a,b)=>position(a.code)-position(b.code));
-      rows.push(...result.items);
-      cursor=result.next;
-    } while(cursor);
-    if(department) DB.departments=rows;
-    else DB.serviceCenters=rows.sort((a,b)=>position(a.code)-position(b.code));
-    render();
-  } catch(error) {
-    if(listToken===token) toast('Could not load '+currentConfig().noun+'s',esc(error.message),'warn');
-  }
+async function allRows(path) {
+  let cursor='';
+  const items=[];
+  let last;
+  do {
+    last=await api(path+(cursor?'?'+new URLSearchParams({after:cursor}):''));
+    items.push(...last.items);
+    cursor=last.next;
+  } while(cursor);
+  return {...last,items};
+}
+async function loadMasters() {
+  const centers=staff.permissions.includes('admin.service-centers.view');
+  const departments=staff.permissions.includes('admin.departments.view');
+  const [a,b]=await Promise.all([
+    centers?allRows(masters[centerMaster].path):null,
+    departments?allRows(masters[departmentMaster].path):null,
+  ]);
+  DB.serviceCenters=a?.items??b?.centers??[];
+  DB.departments=b?.items??[];
 }
 
-const config=MASTER[master];
-const originalRow=config.row;
-config.row=row=>[...originalRow(row).slice(0,4),row.departments ? String(row.departments)+' · partial' : 'Pending',row.services ? String(row.services)+' · partial' : 'Pending'];
-config.search=row=>[row.code,row.name,row.location].join(' ');
-const department=MASTER[departmentMaster];
-const departmentRow=department.row;
-department.row=row=>{
-  const cells=departmentRow(row).slice(0,5);
-  if(!row.type) cells[2]='Pending';
-  if(!row.scId) cells[3]='Pending';
-  return [...cells,row.staffCount,'Pending'];
-};
-department.search=row=>[row.code,row.name,row.hod,row.centerName].join(' ');
-department.blank=()=>({code:'',name:'',type:'Clinical',scId:DB.serviceCenters.find(c=>c.active)?.id??'',hod:'',active:true});
-const originalDepartmentFields=department.fields;
-department.fields=()=>originalDepartmentFields().map(field=>{
-  if(field[0]==='scId') return [...field.slice(0,3),()=>[['','Select service center'],...field[3]()]];
-  if(field[0]==='type' && S.modal?.editId && !S.form.type) return [...field.slice(0,3),[['','Select department type'],...field[3]]];
-  return field;
-});
-const writeAllowed=()=>staff.permissions.includes(currentMaster().permission+'.write');
-const originalAdd=ACT.mAdd,originalEdit=ACT.mEdit;
-ACT.mAdd=()=>writeAllowed()?originalAdd():unavailable();
-ACT.mEdit=data=>writeAllowed()?originalEdit(data):unavailable();
-
-async function write(path,body,message) {
-  if(pending||!writeAllowed()) return;
+async function openFeature(tab) {
+  if(tab && !canView(tab)) {
+    if(delegated.has(tab)) blocked(); else batchAccessDenied();
+    return;
+  }
+  if(pending) return;
+  const token=Symbol();
+  refreshToken=token;
   pending=true;
   try {
+    if(!adminLoaded || masters[tab]) await loadMasters();
+    if(tab && !masters[tab]) await views.load(tab);
+    if(token!==refreshToken) return;
+    adminLoaded=true;
+    S.adm.tab=tab;
+    S.adm.q='';
+    S.modal=null;
+    const url=new URL(location.href);
+    if(tab) url.searchParams.set('master',masters[tab]?.slug??tab);
+    else url.searchParams.delete('master');
+    history.replaceState(null,'',url);
+    render();
+  } catch(error) {toast('Could not open Administration',esc(error.message),'warn');}
+  finally {pending=false;}
+}
+async function mutate(path,body,reload,message) {
+  if(pending) return;
+  pending=true;
+  let saved=false;
+  try {
     await api(path,{body});
-    closeModal();
-    await refresh();
+    saved=true;
+    S.modal=null;
+    await reload();
+    render();
     toast(message,'');
   } catch(error) {
-    if(visibleForm()) {
-      S.formErr={...S.formErr,[error.code==='DUPLICATE_NAME'?'name':error.code==='DEPARTMENT_CENTER_UNAVAILABLE'?'scId':'code']:esc(error.message)};
+    if(saved) {
       render();
-    } else toast(currentConfig().noun+' unchanged',esc(error.message),'warn');
-    if(['CENTER_CHANGED','DEPARTMENT_CHANGED'].includes(error.code)) await refresh();
+      toast('Saved. Refresh to load the changes.',esc(error.message),'warn');
+    } else if(S.modal?.type==='master') {
+      const name=error.code==='DUPLICATE_NAME'?'name':error.code==='DEPARTMENT_CENTER_UNAVAILABLE'?'scId':'code';
+      S.formErr={[name]:esc(error.message)};
+      render();
+    } else toast('Change not saved',esc(error.message),'warn');
   } finally {pending=false;}
 }
-ACT.mSave=()=>{
-  const {code,name,type,location,active,revision,scId,hod}=S.form;
-  const isDepartment=S.adm.tab===departmentMaster;
-  const {resource}=currentMaster();
-  if(isDepartment && (!scId || !type)) {
-    S.formErr={...S.formErr,scId:scId?'':'Required',type:type?'':'Required'};
-    render();
-    return;
-  }
-  if(!code.trim()||!name.trim()) {
-    S.formErr={code:code.trim()?'':'Required',name:name.trim()?'':'Required'};
-    render();
-    return;
-  }
-  const fields=isDepartment?{code,name,type,scId,hod,active}:{code,name,type,location};
-  const id=S.modal.editId;
-  void write(id?resource+'/'+id+'/edit':resource,id?{...fields,revision}:{...fields,active},
-    currentConfig().noun+(id?' updated':' created'));
-};
+ACT.admHome=()=>void openFeature(null);
+ACT.mAdd=()=>canWrite()?originalAdd():batchAccessDenied();
+ACT.mEdit=data=>canWrite()?originalEdit(data):batchAccessDenied();
 ACT.mToggle=({id})=>{
-  const row=rowsForMaster().find(item=>item.id===id);
-  const {resource}=currentMaster();
-  if(row) void write(resource+'/'+id+'/status',{revision:row.revision,active:!row.active},
-    currentConfig().noun+(row.active?' deactivated':' activated'));
+  if(!canWrite()) return batchAccessDenied();
+  const row=DB[config().coll].find(item=>item.id===id);
+  if(!row) return;
+  void mutate(masters[S.adm.tab].path+'/'+id+'/status',
+    {revision:row.revision,active:!row.active},loadMasters,config().noun+' status saved');
 };
-ACT.openAudit=ACT.resetDemo=ACT.hospSettings=ACT.notif=unavailable;
+ACT.mSave=()=>{
+  if(!canWrite()) return batchAccessDenied();
+  const {code,name,type,location,active,revision,scId,hod}=S.form;
+  const M=config(),id=S.modal.editId;
+  const previous=DB[M.coll].find(row=>row.id===id);
+  const errors={};
+  if(!code.trim()) errors.code='Required';
+  else if(code.trim().toUpperCase()!==previous?.code && (!CODE_RE.test(code.trim().toUpperCase()) || code.trim().length<3 || code.trim().length>16)) errors.code='Use 3–16 letters, numbers or hyphens';
+  if(!name.trim()) errors.name='Required';
+  if(!type) errors.type='Required';
+  if(M===department && !scId) errors.scId='Required';
+  if(Object.keys(errors).length) {
+    S.formErr=errors;
+    render();
+    return;
+  }
+  const fields=M===department?{code,name,type,scId,hod,active}:{code,name,type,location,active};
+  const path=masters[S.adm.tab].path;
+  void mutate(id?path+'/'+id+'/edit':path,id?{...fields,revision}:fields,loadMasters,config().noun+' saved');
+};
 ACT.quickReg=()=>go('op');
 ACT.openSwitchUser=async()=>{
   try {await api('/auth/sign-out',{method:'POST'});location.replace('/?signin=1#admin');}
   catch(error){toast('Could not sign out',esc(error.message),'warn');}
 };
+window.addEventListener('his-session-invalid',()=>location.replace('/?signin=1#admin'));
 
+S.b1={};
+const views=installAdministrationViews({ACT,MODALS,DB,S,api,mutate,esc,card,cardHead,field,input,btn,select,table,td,
+  modalWrap,modalHead,modalFoot,openModal,setPath,render:()=>render(),toast});
 try {
   staff=await api('/me');
-  if(!staff.permissions.includes('admin.service-centers.view')) location.replace('/?overview=1#admin');
+  const eligible=Object.keys(masters).some(canView)||[...configuration,'Audit Log','Role Master & Employee Role Map'].some(canView);
+  if(!eligible) location.replace('/?overview=1#admin');
   else {
     setApiStaff(staff);
-    DB=seedDB();
-    DB.patients=[];
-    DB.serviceCenters=[];
-    DB.departments=[];
     const profile=curUser();
     profile.ename=staff.displayName;
     profile.name=staff.displayName;
-    for(const role of userRoles()) role.name='IT Admin';
+    for(const role of userRoles()) role.name='Hospital staff';
     S.route='admin';
-    S.adm.tab=new URL(location.href).searchParams.get('master')==='departments' && available(departmentMaster)?departmentMaster:master;
-    await refresh();
+    const slug=new URL(location.href).searchParams.get('master');
+    const tab=Object.keys(masters).find(name=>masters[name].slug===slug)??slug;
+    await openFeature(canView(tab)?tab:null);
   }
 } catch(error) {
   if(error.status===401) location.replace('/?signin=1#admin');

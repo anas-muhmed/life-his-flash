@@ -294,6 +294,7 @@ export async function makeApp(options: AppOptions) {
 
   const auditQuery=Type.Object({
     source:Type.Optional(Type.String({maxLength:90})),
+    q:Type.Optional(Type.String({maxLength:100})),
     action:Type.Optional(Type.Union([Type.Literal('INSERT'),Type.Literal('UPDATE'),Type.Literal('DELETE')])),
     before:Type.Optional(Type.String({pattern:'^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$'})),
     sourceKey:Type.Optional(Type.String({maxLength:90})),
@@ -301,7 +302,7 @@ export async function makeApp(options: AppOptions) {
   },{additionalProperties:false});
   app.get<{Querystring:Static<typeof auditQuery>}>(service+'/admin/audit',{schema:{querystring:auditQuery}},async request=>{
     const staff=await scopedStaff(request,'admin.audit.view');
-    const {source,action,before,sourceKey,eventKey}=request.query;
+    const {source,action,before,sourceKey,eventKey,q}=request.query;
     if([before,sourceKey,eventKey].filter(value=>value!==undefined).length%3!==0
         || (before && !Number.isFinite(Date.parse(before)))) {
       throw new DomainError(400,'INVALID_CURSOR','Select a valid audit cursor.');
@@ -313,8 +314,9 @@ export async function makeApp(options: AppOptions) {
       FROM his.admin_audit_feed
       WHERE facility_id=$1 AND ($2::text IS NULL OR source_table=$2) AND ($3::text IS NULL OR operation=$3)
         AND ($4::timestamptz IS NULL OR (occurred_at,source_table,event_id)<($4::timestamptz,$5::text,$6::bigint))
+      AND ($7::text IS NULL OR strpos(lower(concat_ws(' ',actor_name,source_table,operation,record_id::text)),lower($7))>0)
       ORDER BY occurred_at DESC,source_table DESC,event_id DESC LIMIT 51`,
-      [staff.facilityId,source??null,action??null,before??null,sourceKey??null,eventKey??null]);
+      [staff.facilityId,source??null,action??null,before??null,sourceKey??null,eventKey??null,q?.trim()||null]);
     const last=rows.length===51?rows[49]:undefined;
     return {items:rows.slice(0,50),next:last?{before:last.time,sourceKey:last.source,eventKey:last.eventId}:null};
   });

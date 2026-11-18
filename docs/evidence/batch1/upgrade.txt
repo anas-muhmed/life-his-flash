@@ -1,0 +1,6 @@
+Checkpoint: stopped department-demo retained; new physical copy in batch1-dev.
+waiting for server to start.... done
+server started
+Before upgrade: 006_single_his_audit_schema.sql 20 histories 369 events
+After upgrade: 24 histories 372 events; all prior rows match and TEST-DEPARTMENT retained.
+Preview: http://127.0.0.1:4177

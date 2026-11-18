@@ -22,17 +22,18 @@ test('Chrome verifies Service Center create, search, edit, duplicate handling an
   }
   const [first,second]=await Promise.all([login('it.admin'),login('it.reviewer')]);
   await first.getByRole('heading',{name:'Administration'}).waitFor();
-  await first.getByRole('button',{name:'Add service center'}).waitFor();
-  const cards=first.getByLabel('Administration masters');
-  assert.equal(await cards.getByRole('button').count(),10);
-  await cards.getByRole('button',{name:'Group Master',exact:true}).click();
+  const tile=(page,name)=>page.locator('[data-adm-tile="'+name+'"]');
+  assert.equal(await first.locator('[data-adm-tile]').count(),16);
+  await tile(first,'Group Master').click({force:true});
   await first.getByRole('status').getByText('Not connected in this release').waitFor();
+  await Promise.all([tile(first,'Service Center Master').click(),tile(second,'Service Center Master').click()]);
+  await first.getByRole('button',{name:'Add service center'}).waitFor();
   const edit=first.getByRole('dialog');
   const create=async name=>{
     await btn(first,'Add service center').click();
-    await edit.getByLabel('Code *').fill('SC-CHROME');
+    await edit.getByLabel('Service center code *').fill('SC-CHROME');
     await edit.getByLabel('Service center name *').fill(name);
-    await edit.getByLabel('Type',{exact:true}).selectOption('Diagnostic');
+    await edit.getByLabel('Service center area *',{exact:true}).selectOption('Radiology / Imaging');
     await edit.getByLabel('Location').fill('Block D');
     await btn(first,'Create service center').click();
   };

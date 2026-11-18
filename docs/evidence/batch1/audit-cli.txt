@@ -1,0 +1,89 @@
+
+> lifehis-flash@0.1.0 audit-table
+> node scripts/audit-table.mjs check batch1-dev
+
+ok his.appointments
+ok his.consultant_days
+ok his.consultation_tariffs
+ok his.departments
+ok his.employee_roles
+ok his.employees
+ok his.encounters
+ok his.facilities
+ok his.hospital_settings
+ok his.hospital_visit_types
+ok his.op_tokens
+ok his.op_visits
+ok his.opd_schedule_templates
+ok his.patients
+ok his.registration_commands
+ok his.role_permissions
+ok his.roles
+ok his.schedule_slots
+ok his.service_centers
+ok his.services
+ok his.soap_templates
+ok his.staff_identities
+ok his.staff_sessions
+ok his.visit_types
+
+> lifehis-flash@0.1.0 audit-table
+> node scripts/audit-table.mjs apply batch1-dev
+
+ok his.appointments
+ok his.consultant_days
+ok his.consultation_tariffs
+ok his.departments
+ok his.employee_roles
+ok his.employees
+ok his.encounters
+ok his.facilities
+ok his.hospital_settings
+ok his.hospital_visit_types
+ok his.op_tokens
+ok his.op_visits
+ok his.opd_schedule_templates
+ok his.patients
+ok his.registration_commands
+ok his.role_permissions
+ok his.roles
+ok his.schedule_slots
+ok his.service_centers
+ok his.services
+ok his.soap_templates
+ok his.staff_identities
+ok his.staff_sessions
+ok his.visit_types
+
+> lifehis-flash@0.1.0 audit-table
+> node scripts/audit-table.mjs apply batch1-dev
+
+ok his.appointments
+ok his.consultant_days
+ok his.consultation_tariffs
+ok his.departments
+ok his.employee_roles
+ok his.employees
+ok his.encounters
+ok his.facilities
+ok his.hospital_settings
+ok his.hospital_visit_types
+ok his.op_tokens
+ok his.op_visits
+ok his.opd_schedule_templates
+ok his.patients
+ok his.registration_commands
+ok his.role_permissions
+ok his.roles
+ok his.schedule_slots
+ok his.service_centers
+ok his.services
+ok his.soap_templates
+ok his.staff_identities
+ok his.staff_sessions
+ok his.visit_types
+
+> lifehis-flash@0.1.0 audit-table
+> node scripts/audit-table.mjs sql his.example_records
+
+SELECT his.audit_provision('his.example_records'::regclass, true);

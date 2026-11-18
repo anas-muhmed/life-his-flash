@@ -23,3 +23,7 @@ The CEO prioritized Administration. The repository retains the completed local O
 ## One-schema audit checkpoint
 
 Migration 006 is applied to the synthetic `department-demo` profile (app port 4176). Current history paths are `his.z_departments` and `his.z_service_centers`. The two older demo profiles retain migration 004. Use [migration evidence and reader examples](evidence/one-schema/README.md) to verify the environment.
+
+## Administration Batch 1 checkpoint
+
+The v16 Batch 1 synthetic preview on port 4177 uses a separate copy upgraded through migration 009. See [ownership](batch1/OWNERSHIP.md), [developer handoff](batch1/DEVELOPER.md), [owner acceptance](batch1/OWNER.md) and [verified evidence](evidence/batch1/README.md). Company Super Admin development waits for Batch 1 acceptance.

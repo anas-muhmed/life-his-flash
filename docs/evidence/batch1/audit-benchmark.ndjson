@@ -1,0 +1,17 @@
+{"node":"v24.22.1","os":"linux","arch":"x64","cpu":"Intel(R) Core(TM) i5-6300U CPU @ 2.40GHz","postgres":"18.6","methodology":"8 paired samples on one disposable PostgreSQL. Alternate order. Measure BEGIN to COMMIT, no app/browser/human time. Same one-row-independent empty business table shape. Verify each infrastructure afterwards."}
+{"pair":1,"mode":"manual","setupStatements":6,"elapsedMs":28.666,"metadata":12,"triggers":5,"history_columns":27,"historyTables":1,"repeatChanges":0,"coverage":"pass"}
+{"pair":1,"mode":"automatic","setupStatements":1,"elapsedMs":11.816,"metadata":12,"triggers":5,"history_columns":27,"historyTables":1,"repeatChanges":0,"coverage":"pass"}
+{"pair":2,"mode":"automatic","setupStatements":1,"elapsedMs":17.162,"metadata":12,"triggers":5,"history_columns":27,"historyTables":1,"repeatChanges":0,"coverage":"pass"}
+{"pair":2,"mode":"manual","setupStatements":6,"elapsedMs":17.049,"metadata":12,"triggers":5,"history_columns":27,"historyTables":1,"repeatChanges":0,"coverage":"pass"}
+{"pair":3,"mode":"manual","setupStatements":6,"elapsedMs":11.083,"metadata":12,"triggers":5,"history_columns":27,"historyTables":1,"repeatChanges":0,"coverage":"pass"}
+{"pair":3,"mode":"automatic","setupStatements":1,"elapsedMs":12.005,"metadata":12,"triggers":5,"history_columns":27,"historyTables":1,"repeatChanges":0,"coverage":"pass"}
+{"pair":4,"mode":"automatic","setupStatements":1,"elapsedMs":10.977,"metadata":12,"triggers":5,"history_columns":27,"historyTables":1,"repeatChanges":0,"coverage":"pass"}
+{"pair":4,"mode":"manual","setupStatements":6,"elapsedMs":15.066,"metadata":12,"triggers":5,"history_columns":27,"historyTables":1,"repeatChanges":0,"coverage":"pass"}
+{"pair":5,"mode":"manual","setupStatements":6,"elapsedMs":12.914,"metadata":12,"triggers":5,"history_columns":27,"historyTables":1,"repeatChanges":0,"coverage":"pass"}
+{"pair":5,"mode":"automatic","setupStatements":1,"elapsedMs":11.268,"metadata":12,"triggers":5,"history_columns":27,"historyTables":1,"repeatChanges":0,"coverage":"pass"}
+{"pair":6,"mode":"automatic","setupStatements":1,"elapsedMs":10.907,"metadata":12,"triggers":5,"history_columns":27,"historyTables":1,"repeatChanges":0,"coverage":"pass"}
+{"pair":6,"mode":"manual","setupStatements":6,"elapsedMs":9.579,"metadata":12,"triggers":5,"history_columns":27,"historyTables":1,"repeatChanges":0,"coverage":"pass"}
+{"pair":7,"mode":"manual","setupStatements":6,"elapsedMs":14.888,"metadata":12,"triggers":5,"history_columns":27,"historyTables":1,"repeatChanges":0,"coverage":"pass"}
+{"pair":7,"mode":"automatic","setupStatements":1,"elapsedMs":9.071,"metadata":12,"triggers":5,"history_columns":27,"historyTables":1,"repeatChanges":0,"coverage":"pass"}
+{"pair":8,"mode":"automatic","setupStatements":1,"elapsedMs":11.504,"metadata":12,"triggers":5,"history_columns":27,"historyTables":1,"repeatChanges":0,"coverage":"pass"}
+{"pair":8,"mode":"manual","setupStatements":6,"elapsedMs":13.354,"metadata":12,"triggers":5,"history_columns":27,"historyTables":1,"repeatChanges":0,"coverage":"pass"}

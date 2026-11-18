@@ -1,6 +1,6 @@
 # Batch 1 ownership and acceptance
 
-Start point `a9a841c`. The v16 file in Downloads matches the approved SHA-256 `6454e592e11398366f5b0db5d46834cd8745974042727542e2db4b2f8c9da4a2`. Keep both reference files. The [source comparison](../evidence/v16-review/README.md) is review evidence from before Batch 1.
+Start point `a9a841c`. The v16 file in Downloads matches the approved SHA-256 `6454e592e11398366f5b0db5d46834cd8745974042727542e2db4b2f8c9da4a2`. Keep both reference files. The [Batch 1 evidence](../evidence/batch1/README.md) shows the connected views next to the immutable source.
 
 | v16 tile / contract | Batch 1 owner and boundary |
 | --- | --- |
