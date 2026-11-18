@@ -1,6 +1,6 @@
 import type { Queryable } from '../db.js';
 
-export const centerTypes = ['Billing counter', 'Diagnostic', 'Clinical', 'Pharmacy'] as const;
+import { centerTypes } from '../master-rules.js';
 export interface CenterFields {
   code: string;
   name: string;
@@ -25,7 +25,7 @@ export class ServiceCenterRepository {
         (SELECT count(*)::int FROM his.services s WHERE (s.facility_id,s.service_center_id)=(c.facility_id,c.id)) AS services
       FROM his.service_centers c
       WHERE c.facility_id=$1 AND c.code COLLATE "C">$3
-        AND (strpos(lower(c.code),lower($2))>0 OR strpos(lower(c.name),lower($2))>0 OR strpos(lower(c.location),lower($2))>0 OR $2='')
+        AND (strpos(lower(c.code),lower($2))>0 OR strpos(lower(c.name),lower($2))>0 OR strpos(lower(c.location),lower($2))>0 OR strpos(lower(c.type),lower($2))>0 OR $2='')
       ORDER BY c.code COLLATE "C" LIMIT 26
     `, [facility, search, after]);
   }
@@ -38,8 +38,8 @@ export class ServiceCenterRepository {
   }
 
   async lock(facility: string, id: string) {
-    return (await this.db.query<{revision: number; active: boolean}>(`
-      SELECT revision,active FROM his.service_centers WHERE facility_id=$1 AND id=$2 FOR UPDATE
+    return (await this.db.query<{revision: number; active: boolean; code: string}>(`
+      SELECT revision,active,code FROM his.service_centers WHERE facility_id=$1 AND id=$2 FOR UPDATE
     `, [facility,id]))[0];
   }
 
@@ -50,11 +50,11 @@ export class ServiceCenterRepository {
     `, [facility,value.code,value.name,value.type,value.location,value.active]))[0];
   }
 
-  async edit(facility: string, id: string, value: Omit<CenterFields,'active'>) {
+  async edit(facility: string, id: string, value: Omit<CenterFields,'active'> & {active?:boolean}) {
     return (await this.db.query<{id: string; revision: number}>(`
-      UPDATE his.service_centers SET code=$3,name=$4,type=$5,location=$6
+      UPDATE his.service_centers SET code=$3,name=$4,type=$5,location=$6,active=coalesce($7,active)
       WHERE facility_id=$1 AND id=$2 RETURNING id,revision
-    `, [facility,id,value.code,value.name,value.type,value.location]))[0];
+    `, [facility,id,value.code,value.name,value.type,value.location,value.active??null]))[0];
   }
 
   async setActive(facility: string, id: string, active: boolean) {
