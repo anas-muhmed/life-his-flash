@@ -18,7 +18,7 @@ flowchart LR
   UI --> API["Fastify checks session and permission"]
   API --> TX["PostgreSQL transaction"]
   TX --> Center["his.service_centers · current state"]
-  Center --> History["audit.z_service_centers · history"]
+  Center --> History["his.z_service_centers · history"]
   Department["Department · future editor"] --> Center
   Service["Service · existing catalog"] --> Center
 ~~~
@@ -58,7 +58,7 @@ FROM his.service_centers WHERE facility_id='MAIN' AND code='SC-IMG';
 
 SELECT operation, prior->>'location' AS old_location, after->>'location' AS new_location,
        actor_name, provenance, request_id, transaction_id
-FROM audit.z_service_centers
+FROM his.z_service_centers
 WHERE facility_id='MAIN'
   AND record_id->>'id'=(SELECT id::text FROM his.service_centers WHERE facility_id='MAIN' AND code='SC-IMG')
 ORDER BY event_id;

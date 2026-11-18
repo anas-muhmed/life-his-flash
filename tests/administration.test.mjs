@@ -45,7 +45,7 @@ test('Service Center API, append-only history and authenticated metadata', {time
   assert.ok(updated.updated_at>updated.created_at && updated.updated_date && updated.updated_time);
   assert.equal((await request(admin,'/'+id+'/edit',{...editable,revision:0})).data.code,'CENTER_CHANGED');
 
-  const history=async()=>(await run.admin.query(`SELECT *,host(source_ip) ip FROM audit.z_service_centers
+  const history=async()=>(await run.admin.query(`SELECT *,host(source_ip) ip FROM his.z_service_centers
     WHERE record_id->>'id'=$1 ORDER BY event_id`,[id])).rows;
   const events=await history();
   assert.deepEqual(events.map(x=>x.operation),['INSERT','UPDATE']);
@@ -61,12 +61,12 @@ test('Service Center API, append-only history and authenticated metadata', {time
   const toggle=revision=>request(admin,'/'+id+'/status',{active:false,revision});
   assert.equal((await toggle(1)).data.code,'CENTER_IN_USE');
   await run.admin.query("UPDATE his.departments SET service_center_id=NULL WHERE facility_id='MAIN' AND id='D02'");
-  await run.admin.query(`ALTER TABLE audit.z_service_centers ADD CONSTRAINT synthetic_audit_failure
+  await run.admin.query(`ALTER TABLE his.z_service_centers ADD CONSTRAINT synthetic_audit_failure
     CHECK (after->>'active' <> 'false') NOT VALID`);
   assert.equal((await toggle(1)).status,500);
   assert.equal((await get()).active,true);
   assert.equal((await history()).length,2);
-  await run.admin.query('ALTER TABLE audit.z_service_centers DROP CONSTRAINT synthetic_audit_failure');
+  await run.admin.query('ALTER TABLE his.z_service_centers DROP CONSTRAINT synthetic_audit_failure');
   assert.equal((await toggle(1)).status,200);
   assert.equal((await get()).active,false);
   await assert.rejects(run.admin.query("UPDATE his.departments SET service_center_id=$1 WHERE facility_id='MAIN' AND id='D02'",[id]),
@@ -79,7 +79,7 @@ test('Service Center API, append-only history and authenticated metadata', {time
   const direct=new pg.Client({connectionString:run.runtime});
   await direct.connect();
   try {
-    await assert.rejects(direct.query('DELETE FROM audit.z_service_centers'),{code:'42501'});
+    await assert.rejects(direct.query('DELETE FROM his.z_service_centers'),{code:'42501'});
   } finally { await direct.end(); }
   await run.admin.query("SET SESSION AUTHORIZATION synthetic_support");
   try {
@@ -96,15 +96,15 @@ test('Service Center API, append-only history and authenticated metadata', {time
   assert.equal(last.db_principal,'synthetic_support');
   assert.equal(last.provenance,'database-peer');
   assert.equal(last.after.location,'Annex');
-  await assert.rejects(run.admin.query('TRUNCATE audit.z_service_centers'),{code:'42501'});
+  await assert.rejects(run.admin.query('TRUNCATE his.z_service_centers'),{code:'42501'});
 
   const missing=(await run.admin.query(`SELECT table_schema,table_name FROM information_schema.tables t
-    WHERE table_type='BASE TABLE' AND (table_schema IN ('his','audit') OR table_name='his_migrations')
+    WHERE table_type='BASE TABLE' AND (table_schema='his' OR table_name='his_migrations')
     AND (SELECT count(*) FROM information_schema.columns c WHERE (c.table_schema,c.table_name)=(t.table_schema,t.table_name)
       AND c.column_name=ANY(ARRAY['created_user','created_user_id','created_at','created_date','created_time','created_ip',
         'updated_by_name','updated_user_id','updated_at','updated_date','updated_time','updated_ip'])) <> 12`)).rows;
   assert.deepEqual(missing,[]);
-  const session=(await run.admin.query("SELECT actor_id,after FROM audit.z_staff_sessions WHERE actor_id='IT01' LIMIT 1")).rows[0];
+  const session=(await run.admin.query("SELECT actor_id,after FROM his.z_staff_sessions WHERE actor_id='IT01' LIMIT 1")).rows[0];
   assert.equal(session.actor_id,'IT01');
   assert.equal('token_hash' in session.after,false);
   await run.admin.query(`INSERT INTO his.service_centers(facility_id,code,name,type)

@@ -1,0 +1,107 @@
+
+> lifehis-flash@0.1.0 test
+> npm run build && node --test --test-concurrency=1 tests/*.test.mjs
+
+
+> lifehis-flash@0.1.0 build
+> npm run build:api && npm run build:web
+
+
+> lifehis-flash@0.1.0 build:api
+> tsc -p tsconfig.json
+
+
+> lifehis-flash@0.1.0 build:web
+> node scripts/build-reference-admin.mjs && vite build --config vite.config.mjs
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 2083 modules transformed.
+rendering chunks...
+computing gzip size...
+web/dist/reference-admin.html                                       0.63 kB │ gzip:   0.36 kB
+web/dist/index.html                                                 0.75 kB │ gzip:   0.42 kB
+web/dist/assets/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2     21.83 kB
+web/dist/assets/inter-latin-400-normal-C38fXH4l.woff2              23.66 kB
+web/dist/assets/inter-latin-500-normal-Cerq10X2.woff2              24.27 kB
+web/dist/assets/inter-latin-700-normal-Yt3aPRUw.woff2              24.35 kB
+web/dist/assets/inter-latin-600-normal-LgqL8muc.woff2              24.45 kB
+web/dist/assets/jetbrains-mono-latin-500-normal-CJOVTJB7.woff      28.20 kB
+web/dist/assets/inter-latin-400-normal-CyCys3Eg.woff               30.69 kB
+web/dist/assets/inter-latin-600-normal-CiBQ2DWP.woff               31.26 kB
+web/dist/assets/inter-latin-500-normal-BL9OpVg8.woff               31.28 kB
+web/dist/assets/inter-latin-700-normal-BLAVimhd.woff               31.32 kB
+web/dist/assets/lucide-DVBxBpd4.css                                 1.10 kB │ gzip:   0.29 kB
+web/dist/assets/index-DZfbOmyP.css                                 24.90 kB │ gzip:   5.47 kB
+web/dist/assets/reference-admin-DnXGlS8C.css                       64.47 kB │ gzip:  11.86 kB
+web/dist/assets/lucide-CfzGdY2q.js                                  9.77 kB │ gzip:   3.93 kB
+web/dist/assets/index-DJTcZg_s.js                                  50.46 kB │ gzip:  16.18 kB
+web/dist/assets/reference-admin-25LHQawo.js                     1,015.56 kB │ gzip: 263.88 kB
+
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.40s
+✔ Chrome verifies Service Center create, search, edit, duplicate handling and status (11642.715493ms)
+✔ Service Center API, append-only history and authenticated metadata (4463.935809ms)
+✔ staff browser registration, handoffs and search persist across isolated sessions (16836.207627ms)
+ℹ Chrome 156.0.8078.47 · 1440×1000 · five isolated staff profiles · zero page errors/external requests.
+✔ Chrome acceptance exercises navigation, form controls, safe slips and staff switching (18685.932248ms)
+ℹ Checking navigation.
+ℹ Checking search.
+ℹ Checking fields.
+ℹ Checking registration.
+ℹ Checking queue.
+ℹ Chrome print PDF contained only the chosen synthetic slip.
+ℹ Checking switching.
+ℹ Checking retry-conflict.
+ℹ Checking observer.
+ℹ All 12 route labels, OP feature tabs, field options, guarded handoffs, row slip print, same-tab account switch, second-tab invalidation and stale-cookie rejection exercised.
+✔ Chrome Department Master preserves the prototype controls and shares saved rows (9729.528587ms)
+✔ Department writes are scoped, dependency-safe and audited atomically (3409.344951ms)
+ℹ {"list":{"ms":7.65,"timing":"db;dur=7.601, dbmax;dur=2.543, queries;desc=\"4\", acquire;dur=0.000"},"create":{"ms":16.26,"timing":"db;dur=13.416, dbmax;dur=6.221, queries;desc=\"6\", acquire;dur=0.047"},"edit":{"ms":8.35,"timing":"db;dur=6.059, dbmax;dur=1.894, queries;desc=\"7\", acquire;dur=0.039"},"deactivate":{"ms":8.5,"timing":"db;dur=5.852, dbmax;dur=1.875, queries;desc=\"6\", acquire;dur=0.035"}}
+▶ Slice 1 against a provisioned PostgreSQL cluster
+  ✔ health, readiness, repeatable migration and generated OpenAPI (39.39989ms)
+  ✔ issued staff cookie, denied anonymous or disallowed role and origin (181.707217ms)
+  ✔ scoped options, core masters, normalized shared mobile and bounded reads (58.748839ms)
+  ✔ validation and cross-department/inactive consultant rejections have no side effects (66.615836ms)
+  ✔ one atomic registration for 12 simultaneous retries; independent staff and facility scopes (220.961265ms)
+  ✔ independent registration commands can share a mobile without ID collisions (138.150871ms)
+  ✔ injected audit failure rolls back all writes and permits a later retry (37.509575ms)
+  ✔ database enforces facility link and runtime cannot change audit (20.200103ms)
+  ✔ live grants and sign-out revocation are enforced (24.059752ms)
+✔ Slice 1 against a provisioned PostgreSQL cluster (3685.972633ms)
+✖ Chrome checks appointment contention, retry, queue, slips and staff boundaries (17731.627167ms)
+✔ upgrades preserve OP data and audit history, and migration 006 rolls back on an unexpected dependency (3134.648881ms)
+▶ Slice 2 scheduling constraints, transactions, and scoped queue actions
+  ✔ dated roster, leave, inactive consultant and role/team isolation (73.626154ms)
+  ✔ two staff race for one slot, direct DB constraint, same-key retry, and duplicate-day restriction (87.582665ms)
+  ✔ cancel is scoped and repeatable; committed history remains and frees the slot (70.800633ms)
+  ✔ closed after selection, future check-in, and rollback on an event write failure (92.097175ms)
+  ✔ concurrent independent receptionists return the same check-in chain (55.491465ms)
+  ✔ cancellation and check-in serialize against the same appointment (30.401334ms)
+  ✔ queue revisions, ordering, permissions and explicit Done (134.651854ms)
+✔ Slice 2 scheduling constraints, transactions, and scoped queue actions (3010.580389ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 25
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 100755.688294
+
+✖ failing tests:
+
+test at tests/scheduling-browser.test.mjs:8:1
+✖ Chrome checks appointment contention, retry, queue, slips and staff boundaries (17731.627167ms)
+  locator.waitFor: Timeout 10000ms exceeded.
+  Call log:
+    - waiting for getByLabel('Appointment date', { exact: true }) to be visible
+
+      at TestContext.<anonymous> (/home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/outputs/tests/scheduling-browser.test.mjs:64:55) {
+    name: 'TimeoutError',
+    log: [ "  - waiting for getByLabel('Appointment date', { exact: true }) to be visible" ]
+  }

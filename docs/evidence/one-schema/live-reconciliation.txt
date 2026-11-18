@@ -1,0 +1,28 @@
+Target verified: {"database":"postgres","port":39697,"data":"/home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/work/lifehis-slice1/department-demo/data"}
+Backup created; pg_restore --list passed: /home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/work/lifehis-slice1/department-demo/pre-006-aKSLsn/postgres.dump
+┌─────────┬───────────────────────────┬────────┬───────┐
+│ (index) │ table                     │ before │ after │
+├─────────┼───────────────────────────┼────────┼───────┤
+│ 0       │ 'z_departments'           │ 8      │ 8     │
+│ 1       │ 'z_services'              │ 6      │ 6     │
+│ 2       │ 'z_facilities'            │ 2      │ 2     │
+│ 3       │ 'z_employees'             │ 13     │ 13    │
+│ 4       │ 'z_staff_identities'      │ 8      │ 8     │
+│ 5       │ 'z_roles'                 │ 4      │ 4     │
+│ 6       │ 'z_role_permissions'      │ 16     │ 16    │
+│ 7       │ 'z_employee_roles'        │ 8      │ 8     │
+│ 8       │ 'z_visit_types'           │ 3      │ 3     │
+│ 9       │ 'z_consultation_tariffs'  │ 4      │ 4     │
+│ 10      │ 'z_patients'              │ 3      │ 3     │
+│ 11      │ 'z_op_visits'             │ 0      │ 0     │
+│ 12      │ 'z_staff_sessions'        │ 4      │ 4     │
+│ 13      │ 'z_registration_commands' │ 0      │ 0     │
+│ 14      │ 'z_encounters'            │ 0      │ 0     │
+│ 15      │ 'z_op_tokens'             │ 0      │ 0     │
+│ 16      │ 'z_service_centers'       │ 9      │ 9     │
+│ 17      │ 'z_consultant_days'       │ 56     │ 56    │
+│ 18      │ 'z_schedule_slots'        │ 224    │ 224   │
+│ 19      │ 'z_appointments'          │ 0      │ 0     │
+└─────────┴───────────────────────────┴────────┴───────┘
+Exact row digests matched across all business and history tables. History OIDs, owners and ACLs matched, including indexes and sequences.
+Migration committed.

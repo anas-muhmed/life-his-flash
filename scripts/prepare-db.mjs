@@ -15,7 +15,7 @@ export const staffFixtures = [
   ['branch.it', 'BRANCH', 'IT01', 'Demo Branch IT', 'IT Administrator', 'it-admin'],
 ];
 
-export async function migrate(client) {
+export async function migrate(client, verify = async () => {}) {
   await client.query("SELECT pg_advisory_lock(hashtext('lifehis:migrations'))");
   try {
     await client.query(`CREATE TABLE IF NOT EXISTS public.his_migrations (
@@ -30,7 +30,9 @@ export async function migrate(client) {
       if (row) continue;
       await client.query('BEGIN');
       try {
+        await verify(client, filename, 'before');
         await client.query(sql);
+        await verify(client, filename, 'after');
         await client.query('INSERT INTO public.his_migrations(filename, checksum) VALUES ($1, $2)', [filename, checksum]);
         await client.query('COMMIT');
       } catch (err) {

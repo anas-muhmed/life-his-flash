@@ -54,3 +54,7 @@
 Preserved the v14 HTML and existing department identities and OP token prefixes. Reused the reference bridge, facility-scoped permissions, PostgreSQL metadata, and append-only history. Migration 005 adds managed fields, revision and constraints; it keeps the existing department-to-center FK. New Admin rows without an approved queue prefix do not appear in OP registration options. The repository reads the Staff count from real assignments and the UI marks unavailable Services counts Pending.
 
 Initial Chrome run correctly lost the edited row when the search still contained the previous HOD. Updated the assertion to verify the row disappears and comes back under the new search. Engineering evidence captures the final test transcript, audit rollback, timing limitations, Chrome comparisons, and unresolved domain policy. See [Department Master evidence](evidence/department-master/README.md). No production migration or new master beyond Department.
+
+## One-schema audit migration
+
+Rohan confirmed one application schema. Migration 006 moves the history tables and functions in place and keeps audit enforcement transactional. The 4176 profile was backed up and reconciled under lock. See [live evidence and test transcripts](evidence/one-schema/README.md) for counts, identity, rollback results and connection details.
