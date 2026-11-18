@@ -2,7 +2,7 @@ import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { requestAudit } from '../db.js';
 import { DomainError } from '../domain.js';
-import type { Permission, Staff } from '../domain.js';
+import type { Staff } from '../domain.js';
 import type { IdentityRepository } from '../repositories/identity.js';
 
 const derive = promisify(scrypt);
@@ -39,7 +39,7 @@ export class AuthService {
     return { token, maxAge: lifetime, staff: await this.requireStaff(token) };
   }
 
-  async requireStaff(token: string | undefined, permission?: Permission, expectedContext?: string | string[]): Promise<Staff> {
+  async requireStaff(token: string | undefined, permission?: string, expectedContext?: string | string[]): Promise<Staff> {
     const actor = token && bearerPattern.test(token) ? await this.repository.principal(tokenHash(token)) : undefined;
     if (!actor) throw new DomainError(401, 'SIGN_IN_REQUIRED', 'Sign in to continue.');
     if (expectedContext !== undefined && expectedContext !== encodeURIComponent(actor.facilityId) + '/' + encodeURIComponent(actor.id)) {

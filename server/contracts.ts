@@ -1,3 +1,4 @@
+import { centerTypes, departmentTypes } from './master-rules.js';
 import { Type } from '@sinclair/typebox';
 import type { Static } from '@sinclair/typebox';
 
@@ -95,10 +96,10 @@ export type QueueCommand=Static<typeof queueCommand>;
 
 const centerFields = {
   code: textEntry(32,1), name: textEntry(120,1),
-  type: strings('Billing counter','Diagnostic','Clinical','Pharmacy'), location: textEntry(160),
+  type: strings(...centerTypes), location: textEntry(160),
 };
 export const centerCreate = Type.Object({...centerFields, active:Type.Boolean()}, options);
-export const centerEdit = Type.Object({...centerFields, revision:nonnegative}, options);
+export const centerEdit = Type.Object({...centerFields, active:Type.Optional(Type.Boolean()), revision:nonnegative}, options);
 export const centerActive = Type.Object({active:Type.Boolean(), revision:nonnegative}, options);
 export const centerSearch = Type.Object({
   q:Type.Optional(textEntry(120)), after:Type.Optional(Type.String({pattern:'^[A-Z0-9][A-Z0-9_-]{0,31}$'})),
@@ -110,7 +111,7 @@ export type CenterSearch = Static<typeof centerSearch>;
 
 const departmentFields = {
   code:textEntry(32,1), name:textEntry(120,1),
-  type:strings('Clinical','Diagnostic','Non-clinical'), scId:id, hod:textEntry(120),
+  type:strings(...departmentTypes), scId:id, hod:textEntry(120),
 };
 export const departmentCreate=Type.Object({...departmentFields,active:Type.Boolean()},options);
 export const departmentEdit=Type.Object({...departmentFields,active:Type.Optional(Type.Boolean()),revision:nonnegative},options);

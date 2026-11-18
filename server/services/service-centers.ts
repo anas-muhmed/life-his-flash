@@ -3,6 +3,8 @@ import { DomainError } from '../domain.js';
 import { ServiceCenterRepository } from '../repositories/service-centers.js';
 import type { CenterFields } from '../repositories/service-centers.js';
 
+import { validMasterCode } from '../master-rules.js';
+
 export class ServiceCenterService {
   constructor(private readonly db: Database) {}
 
@@ -13,14 +15,14 @@ export class ServiceCenterService {
     return {items, totals, next: rows.length > 25 ? items[24].code : null};
   }
 
-  private fields(value: Omit<CenterFields,'active'>) {
+  private fields(value: Omit<CenterFields,'active'> & {active?:boolean}, previous?:string) {
     const code = value.code.trim().toUpperCase();
     const name = value.name.trim();
     const location = value.location.trim();
-    if (!/^[A-Z0-9][A-Z0-9_-]{0,31}$/.test(code) || !name || /[\x00-\x1f\x7f]/.test(name+location)) {
+    if (!validMasterCode(code,previous) || !name || /[\x00-\x1f\x7f]/.test(name+location)) {
       throw new DomainError(400,'INVALID_CENTER','Enter a valid code and a non-empty name. Use plain text for location.');
     }
-    return {code,name,location,type:value.type};
+    return {code,name,location,type:value.type,active:value.active};
   }
 
   async create(facility: string, value: CenterFields) {
@@ -28,13 +30,13 @@ export class ServiceCenterService {
     return this.write(repo => repo.create(facility,{...fields,active:value.active}));
   }
 
-  async change(facility: string, id: string, revision: number, value: Omit<CenterFields,'active'> | boolean) {
+  async change(facility: string, id: string, revision: number, value: (Omit<CenterFields,'active'> & {active?:boolean}) | boolean) {
     return this.write(async repo => {
       const record = await repo.lock(facility,id);
       if (!record) throw new DomainError(404,'CENTER_NOT_FOUND','Service center not found.');
       if (typeof value === 'boolean' && record.active === value) return {id,revision:record.revision};
       if (record.revision !== revision) throw new DomainError(409,'CENTER_CHANGED','This record changed. Refresh the list and try again.');
-      return typeof value === 'boolean' ? repo.setActive(facility,id,value) : repo.edit(facility,id,this.fields(value));
+      return typeof value === 'boolean' ? repo.setActive(facility,id,value) : repo.edit(facility,id,this.fields(value,record.code));
     });
   }
 

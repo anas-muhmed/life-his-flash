@@ -3,6 +3,8 @@ import { DomainError } from '../domain.js';
 import { DepartmentRepository } from '../repositories/departments.js';
 import type { DepartmentFields } from '../repositories/departments.js';
 
+import { validMasterCode } from '../master-rules.js';
+
 const centerUnavailable=()=>new DomainError(409,'DEPARTMENT_CENTER_UNAVAILABLE','Select an active service center in this facility.');
 
 export class DepartmentService {
@@ -24,10 +26,10 @@ export class DepartmentService {
   }
 
   async change(facility: string, id: string, revision: number, input: (DepartmentFields & {active?:boolean})|boolean) {
-    const fields=typeof input==='boolean'?input:this.fields(input);
     return this.write(async repo=>{
       const record=await repo.lock(facility,id);
       if(!record) throw new DomainError(404,'DEPARTMENT_NOT_FOUND','Department not found.');
+      const fields=typeof input==='boolean'?input:this.fields(input,record.code);
       if(typeof fields==='boolean' && record.active===fields) return {id,revision:record.revision};
       if(record.revision!==revision) throw new DomainError(409,'DEPARTMENT_CHANGED','This record changed. Reload the list and try again.');
       if(typeof fields==='boolean') {
@@ -39,9 +41,9 @@ export class DepartmentService {
     });
   }
 
-  private fields(input: DepartmentFields): DepartmentFields {
+  private fields(input: DepartmentFields, previous?:string): DepartmentFields {
     const code=input.code.trim().toUpperCase(), name=input.name.trim(), hod=input.hod.trim();
-    if(!/^[A-Z0-9][A-Z0-9_-]{0,31}$/.test(code) || !name || /[\x00-\x1f\x7f]/.test(name+hod)) {
+    if(!validMasterCode(code,previous) || !name || /[\x00-\x1f\x7f]/.test(name+hod)) {
       throw new DomainError(400,'INVALID_DEPARTMENT','Enter a valid code, a department name and a plain-text head of department.');
     }
     return {code,name,hod,type:input.type,scId:input.scId};

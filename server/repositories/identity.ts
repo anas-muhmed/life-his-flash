@@ -27,6 +27,8 @@ export class IdentityRepository {
              ARRAY(
                SELECT DISTINCT p.permission
                FROM his.employee_roles r
+               JOIN his.roles role ON role.id=r.role_id AND role.active
+                 AND (role.facility_id IS NULL OR role.facility_id=e.facility_id)
                JOIN his.role_permissions p ON p.role_id = r.role_id
                WHERE (r.facility_id, r.employee_id) = (e.facility_id, e.id)
                ORDER BY p.permission

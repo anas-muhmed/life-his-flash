@@ -3,7 +3,7 @@ import type { Queryable } from '../db.js';
 export interface DepartmentFields {
   code: string;
   name: string;
-  type: 'Clinical'|'Diagnostic'|'Non-clinical';
+  type: 'Clinical'|'Diagnostic'|'Non-clinical'|'Non-Clinical';
   scId: string;
   hod: string;
 }
@@ -29,7 +29,7 @@ export class DepartmentRepository {
       LEFT JOIN his.service_centers c ON (c.facility_id,c.id)=(d.facility_id,d.service_center_id)
       WHERE d.facility_id=$1 AND d.code COLLATE "C">$3
         AND ($2='' OR strpos(lower(d.code),lower($2))>0 OR strpos(lower(d.name),lower($2))>0
-          OR strpos(lower(d.hod),lower($2))>0 OR strpos(lower(c.name),lower($2))>0)
+          OR strpos(lower(d.hod),lower($2))>0 OR strpos(lower(d.type),lower($2))>0 OR strpos(lower(c.name),lower($2))>0)
       ORDER BY d.code COLLATE "C" LIMIT 26`,[facility,search,after]);
   }
 
@@ -50,8 +50,8 @@ export class DepartmentRepository {
   }
 
   async lock(facility: string, id: string) {
-    return (await this.db.query<{revision:number;active:boolean;scId:string|null;type:string|null}>(`
-      SELECT revision,active,service_center_id AS "scId",type
+    return (await this.db.query<{revision:number;active:boolean;scId:string|null;type:string|null;code:string}>(`
+      SELECT revision,active,service_center_id AS "scId",type,code
       FROM his.departments WHERE facility_id=$1 AND id=$2 FOR UPDATE`,[facility,id]))[0];
   }
 

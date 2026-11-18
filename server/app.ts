@@ -8,7 +8,7 @@ import swagger from '@fastify/swagger';
 import { Database, emptyMetrics, requestQueries, requestAudit } from './db.js';
 import { DomainError, permissions } from './domain.js';
 import type { FastifyRequest } from 'fastify';
-import type { Permission, Registration } from './domain.js';
+import type { Registration } from './domain.js';
 import { IdentityRepository } from './repositories/identity.js';
 import { ReadRepository } from './repositories/reads.js';
 import type { SearchKind } from './repositories/reads.js';
@@ -20,6 +20,13 @@ import { QueueService } from './services/queue.js';
 
 import { DepartmentService } from './services/departments.js';
 import { ServiceCenterService } from './services/service-centers.js';
+
+import { HospitalAccess } from './services/hospital-access.js';
+import { AdministrationConfiguration } from './services/admin-configuration.js';
+import { registerConfiguration } from './admin-configuration-routes.js';
+import { patientChartPermission } from './features.js';
+import { Type } from '@sinclair/typebox';
+import type { Static } from '@sinclair/typebox';
 
 const SESSION = 'lifehis_staff';
 const service = '/api/v1';
@@ -46,7 +53,7 @@ export interface AppOptions {
 export async function makeApp(options: AppOptions) {
   const db = new Database(options.databaseUrl, options.poolMax);
   const auth = new AuthService(new IdentityRepository(db));
-  const scopedStaff = async (request: FastifyRequest, permission?: Permission) => {
+  const scopedStaff = async (request: FastifyRequest, permission?: string) => {
     const staff = await auth.requireStaff(request.cookies[SESSION], permission, request.headers['x-his-staff-context']);
     const context = requestAudit.getStore();
     if (context) context.actor = {id: staff.id, name: staff.displayName, facility: staff.facilityId};
@@ -58,6 +65,7 @@ export async function makeApp(options: AppOptions) {
   const departments = new DepartmentService(db);
   const centers = new ServiceCenterService(db);
   const queue = new QueueService(db);
+  const hospitalAccess = new HospitalAccess(db);
   const app = fastify({
     trustProxy: false,
     logger: options.logger ?? true,
@@ -257,6 +265,61 @@ export async function makeApp(options: AppOptions) {
       const staff=await scopedStaff(request,permissions.departmentWrite);
       return departments.change(staff.facilityId,request.params.id,request.body.revision,request.body.active);
     });
+
+  const roleInput=Type.Object({
+    name:Type.String({maxLength:90}),description:Type.String({maxLength:240}),active:Type.Boolean(),
+    revision:Type.Optional(Type.Integer({minimum:0})),
+    permissions:Type.Array(Type.String({maxLength:80}),{maxItems:100}),
+  },{additionalProperties:false});
+  const roleParams=Type.Object({id:Type.String({pattern:'^hospital-[a-f0-9-]{36}$'})});
+  const mappingInput=Type.Object({
+    employeeId:Type.String({minLength:1,maxLength:100}), roleId:roleParams.properties.id, assigned:Type.Boolean(),
+  },{additionalProperties:false});
+  app.get(service+'/admin/access',async request=>hospitalAccess.list(await scopedStaff(request,'admin.roles.manage')));
+  app.post<{Body:Static<typeof roleInput>}>(service+'/admin/access/roles',{schema:{body:roleInput}},async request=>
+    hospitalAccess.save(await scopedStaff(request,'admin.roles.manage'),null,request.body));
+  app.post<{Params:Static<typeof roleParams>;Body:Static<typeof roleInput>}>(service+'/admin/access/roles/:id',
+    {schema:{params:roleParams,body:roleInput}},async request=>
+      hospitalAccess.save(await scopedStaff(request,'admin.roles.manage'),request.params.id,request.body));
+  app.post<{Body:Static<typeof mappingInput>}>(service+'/admin/access/mapping',{schema:{body:mappingInput}},async request=>
+    hospitalAccess.assign(await scopedStaff(request,'admin.roles.manage'),request.body.employeeId,request.body.roleId,request.body.assigned));
+  app.get(service+'/ip/patient-chart/capability',async request=>{
+    await scopedStaff(request,patientChartPermission);
+    return {allowed:true,syntheticCapability:true};
+  });
+  // Company routes require a distinct identity system in Batch 2. There is no
+  // registered company permission or operator principal in this build.
+  app.get('/superadmin',async (_request,reply)=>reply.code(403).send({code:'ACCESS_DENIED'}));
+  app.all(service+'/superadmin/*',async (_request,reply)=>reply.code(403).send({code:'ACCESS_DENIED'}));
+
+  const auditQuery=Type.Object({
+    source:Type.Optional(Type.String({maxLength:90})),
+    action:Type.Optional(Type.Union([Type.Literal('INSERT'),Type.Literal('UPDATE'),Type.Literal('DELETE')])),
+    before:Type.Optional(Type.String({pattern:'^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$'})),
+    sourceKey:Type.Optional(Type.String({maxLength:90})),
+    eventKey:Type.Optional(Type.String({pattern:'^[0-9]{1,18}$'})),
+  },{additionalProperties:false});
+  app.get<{Querystring:Static<typeof auditQuery>}>(service+'/admin/audit',{schema:{querystring:auditQuery}},async request=>{
+    const staff=await scopedStaff(request,'admin.audit.view');
+    const {source,action,before,sourceKey,eventKey}=request.query;
+    if([before,sourceKey,eventKey].filter(value=>value!==undefined).length%3!==0
+        || (before && !Number.isFinite(Date.parse(before)))) {
+      throw new DomainError(400,'INVALID_CURSOR','Select a valid audit cursor.');
+    }
+    const rows=await db.query<{time:string;source:string;eventId:string}>(`
+      SELECT to_char(occurred_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS time,
+        source_table AS source,event_id::text AS "eventId",operation AS action,actor_name AS "actorName",
+        actor_id AS "actorId",record_id AS record,prior,after
+      FROM his.admin_audit_feed
+      WHERE facility_id=$1 AND ($2::text IS NULL OR source_table=$2) AND ($3::text IS NULL OR operation=$3)
+        AND ($4::timestamptz IS NULL OR (occurred_at,source_table,event_id)<($4::timestamptz,$5::text,$6::bigint))
+      ORDER BY occurred_at DESC,source_table DESC,event_id DESC LIMIT 51`,
+      [staff.facilityId,source??null,action??null,before??null,sourceKey??null,eventKey??null]);
+    const last=rows.length===51?rows[49]:undefined;
+    return {items:rows.slice(0,50),next:last?{before:last.time,sourceKey:last.source,eventKey:last.eventId}:null};
+  });
+
+  registerConfiguration(app,new AdministrationConfiguration(db),scopedStaff);
 
   if (options.staticPath) await app.register(staticFiles, { root: options.staticPath });
   return app;

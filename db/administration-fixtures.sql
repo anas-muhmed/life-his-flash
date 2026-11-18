@@ -13,3 +13,7 @@ INSERT INTO his.service_centers(facility_id,code,name,type,location,active) VALU
  ('MAIN','SC-EXE','Executive Health Check Lounge','Billing counter','Third floor, Block A',false),
  ('BRANCH','SC-OPD','Branch OPD Counter','Billing counter','Ground floor',true)
 ON CONFLICT (facility_id,code) DO NOTHING;
+
+INSERT INTO his.role_permissions(role_id,permission) VALUES
+ ('it-admin','admin.roles.manage'), ('it-admin','admin.audit.view'), ('it-admin','admin.configuration.manage')
+ON CONFLICT DO NOTHING;

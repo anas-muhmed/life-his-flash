@@ -12,7 +12,9 @@
     "test": "npm run build && node --test --test-concurrency=1 tests/*.test.mjs",
     "test:integration": "node --test tests/integration.test.mjs",
     "test:browser": "node --test tests/browser.test.mjs",
-    "benchmark": "node bench/registration.mjs"
+    "benchmark": "node bench/registration.mjs",
+    "audit-table": "node scripts/audit-table.mjs",
+    "batch1:preview": "npm run build && node scripts/batch1-preview.mjs"
   },
   "type": "module",
   "dependencies": {
