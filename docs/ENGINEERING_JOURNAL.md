@@ -58,3 +58,10 @@ Initial Chrome run correctly lost the edited row when the search still contained
 ## One-schema audit migration
 
 Rohan confirmed one application schema. Migration 006 moves the history tables and functions in place and keeps audit enforcement transactional. The 4176 profile was backed up and reconciled under lock. See [live evidence and test transcripts](evidence/one-schema/README.md) for counts, identity, rollback results and connection details.
+
+## 18 Nov 2026 · v16 Audit Log presentation
+
+- Reused the v16 search, counter, module badges and four-column table with plain-language descriptions from the scoped audit feed. Time uses the facility time zone. Search covers loaded history and preserves the query when older events are loaded. The API, migration files and PostgreSQL history are unchanged.
+- A focused test exposed that the first hospital name save has no previous persisted name. The table now describes it as setting the name and displays an old and new value only when both are present.
+- Compared the original and connected views in Chrome at 1649×929. Verified two real synthetic QA Imaging events on the LAN preview, loading older events, and the absence of horizontal table scrolling at 1649×929 and 1024×768. `npm test` exited 0 with 30 passed, zero failed and the opt-in master screenshot test skipped. The v16 prototype hash still matches the preserved original.
+- Added color-coded action tags inside Event. Existing audit snapshots identify name and status changes. Other updates use a general tag. Chrome verified Created, Name changed, Deactivated and Updated against the running LAN preview. The focused v16 workflow test passed after `npm run build:web`.
