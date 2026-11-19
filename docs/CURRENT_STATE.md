@@ -29,3 +29,7 @@ Migration 006 is applied to the synthetic `department-demo` profile (app port 41
 The v16 Batch 1 synthetic preview on port 4177 uses a separate copy upgraded through migration 009. See [ownership](batch1/OWNERSHIP.md), [developer handoff](batch1/DEVELOPER.md), [owner acceptance](batch1/OWNER.md) and [verified evidence](evidence/batch1/README.md). Company Super Admin development waits for Batch 1 acceptance.
 
 The Audit Log uses the v16 four-column screen with plain-language summaries. Search covers loaded events and **Load older events** extends it. The audit API and PostgreSQL history are unchanged.
+
+## Synthetic SaaS integration pilot
+
+The isolated `pilot/multi-hospital-saas` branch verifies two customer databases behind one Fastify app without touching the existing preview. See [evidence and reproduction](evidence/saas-pilot/README.md) and the [owner walkthrough](learn/SAAS_PILOT_OWNER.md). Production approval and Batch 1 tester acceptance remain pending.

@@ -18,6 +18,7 @@ export const permissions = {
 export type Permission = typeof permissions[keyof typeof permissions];
 
 export interface Staff {
+  tenantId?: string;
   id: string;
   displayName: string;
   facilityId: string;

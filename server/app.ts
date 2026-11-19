@@ -13,6 +13,9 @@ import { IdentityRepository } from './repositories/identity.js';
 import { ReadRepository } from './repositories/reads.js';
 import type { SearchKind } from './repositories/reads.js';
 import { AuthService } from './services/auth.js';
+import { TenantAccess } from './tenancy/access.js';
+import type { TenantConfig } from './tenancy/access.js';
+import { TenantPools } from './tenancy/pools.js';
 import { mobileNumber, RegistrationService } from './services/registration.js';
 import * as schema from './contracts.js';
 import { SchedulingService } from './services/scheduling.js';
@@ -41,8 +44,13 @@ function searchInput(value: string): { kind: SearchKind; term: string } {
   throw new DomainError(400, 'INVALID_SEARCH', 'Enter a name prefix, a complete UHID or a 10-digit mobile number.');
 }
 
-export interface AppOptions {
+export type AppOptions = ({
   databaseUrl: string;
+  tenancy?: never;
+} | {
+  tenancy: TenantConfig;
+  databaseUrl?: never;
+}) & {
   poolMax?: number;
   staticPath?: string;
   secureCookies?: boolean;
@@ -51,10 +59,25 @@ export interface AppOptions {
 }
 
 export async function makeApp(options: AppOptions) {
-  const db = new Database(options.databaseUrl, options.poolMax);
-  const auth = new AuthService(new IdentityRepository(db));
+  const access=options.tenancy?new TenantAccess(options.tenancy):undefined;
+  const db=new Database(options.tenancy && access?new TenantPools(access,options.tenancy):options.databaseUrl!,options.poolMax);
+  const auth = new AuthService(new IdentityRepository(db),(id,login)=>access?.hasMembership(id,login)??false);
+  const bindTenant=(id:string)=>{
+    const context=requestAudit.getStore();
+    if(!context || (context.tenantId && context.tenantId!==id)) {
+      throw new DomainError(401,'SIGN_IN_REQUIRED','Sign in to continue.');
+    }
+    context.tenantId=id;
+  };
+  const sessionToken=(request:FastifyRequest)=>{
+    const cookie=request.cookies[SESSION];
+    if(!access) return cookie;
+    const {token,tenantId}=access.open(cookie);
+    bindTenant(tenantId);
+    return token;
+  };
   const scopedStaff = async (request: FastifyRequest, permission?: string) => {
-    const staff = await auth.requireStaff(request.cookies[SESSION], permission, request.headers['x-his-staff-context']);
+    const staff = await auth.requireStaff(sessionToken(request), permission, request.headers['x-his-staff-context']);
     const context = requestAudit.getStore();
     if (context) context.actor = {id: staff.id, name: staff.displayName, facility: staff.facilityId};
     return staff;
@@ -75,7 +98,7 @@ export async function makeApp(options: AppOptions) {
     bodyLimit: 8192,
     ajv: { customOptions: { removeAdditional: false, coerceTypes: false } },
   });
-  db.pool.on('error', error => {
+  db.pool?.on('error', error => {
     const code = (error as Error & { code?: string }).code;
     app.log.warn({ dbCode: safeDatabaseCode(code) }, 'Idle PostgreSQL connection closed');
   });
@@ -88,7 +111,7 @@ export async function makeApp(options: AppOptions) {
   await app.register(rateLimit, { global: false });
   await app.register(swagger, { openapi: { info: { title: 'LIFE HIS Flash', version: '0.1.0' } } });
 
-  app.addHook('onClose', async () => { await db.pool.end(); });
+  app.addHook('onClose', async () => { await db.close(); });
   app.addHook('onRequest', (request, reply, next) => {
     const metrics = emptyMetrics();
     reply.header('x-request-id', request.id);
@@ -119,7 +142,7 @@ export async function makeApp(options: AppOptions) {
       requestBytes: Number(request.headers['content-length'] || 0),
       responseBytes: typeof payload === 'string' ? Buffer.byteLength(payload) : Buffer.isBuffer(payload) ? payload.length : 0,
       db: measures,
-      pool: { total: db.pool.totalCount, idle: db.pool.idleCount, waiting: db.pool.waitingCount },
+      pool: db.stats(),
     }, 'HIS API request');
     return payload;
   });
@@ -140,6 +163,8 @@ export async function makeApp(options: AppOptions) {
   app.get('/health', async () => ({ status: 'ok' }));
   app.get(service + '/openapi.json', { schema: { hide: true } }, async () => app.swagger());
   app.get('/ready', async (_request, reply) => {
+    // Router readiness does not open all customer pools; provisioning checks them separately.
+    if(access) return {status:'ready',scope:'router'};
     try {
       await reads.ready();
       return { status: 'ready' };
@@ -152,13 +177,16 @@ export async function makeApp(options: AppOptions) {
     schema: { body: schema.signIn, response: { 200: schema.staff } },
     config: { rateLimit: { max: 15, timeWindow: '1 minute' } },
   }, async (request, reply) => {
-    const start = await auth.signIn(request.body.login, request.body.password);
-    reply.setCookie(SESSION, start.token, { ...cookieOptions, maxAge: start.maxAge });
+    const tenantId=access?.forLogin(request.body.login);
+    if(tenantId) bindTenant(tenantId);
+    const start=await auth.signIn(request.body.login,request.body.password);
+    const token=access && tenantId?access.seal(tenantId,start.token):start.token;
+    reply.setCookie(SESSION, token, { ...cookieOptions, maxAge: start.maxAge });
     return start.staff;
   });
   app.post(service + '/auth/sign-out', async (request, reply) => {
     if (request.headers['x-his-staff-context'] !== undefined) await scopedStaff(request);
-    await auth.signOut(request.cookies[SESSION]);
+    if(request.cookies[SESSION]) await auth.signOut(sessionToken(request));
     return reply.clearCookie(SESSION, cookieOptions).code(204).send();
   });
   app.get(service + '/me', { schema: { response: { 200: schema.staff } } },
@@ -321,7 +349,21 @@ export async function makeApp(options: AppOptions) {
     return {items:rows.slice(0,50),next:last?{before:last.time,sourceKey:last.source,eventKey:last.eventId}:null};
   });
 
-  registerConfiguration(app,new AdministrationConfiguration(db),scopedStaff);
+  const configuration=new AdministrationConfiguration(db);
+  registerConfiguration(app,configuration,scopedStaff);
+  if(access) {
+    // Synthetic report renderer input. No storage, caching or background job is exposed.
+    app.get<{Params:schema.PatientId}>(service+'/pilot/report/:id',{
+      schema:{params:schema.patientId},
+    },async request=>{
+      const staff=await scopedStaff(request,permissions.patientSearch);
+      const patient=await reads.patient(staff.facilityId,request.params.id);
+      if(!patient) throw new DomainError(404,'PATIENT_NOT_FOUND','Patient not found.');
+      const settings=await configuration.settings(staff.facilityId);
+      return {tenantId:staff.tenantId,facilityId:staff.facilityId,
+        patient:{id:patient.id,name:patient.name,uhid:patient.uhid},hospitalName:settings?.displayName??staff.facilityName};
+    });
+  }
 
   if (options.staticPath) await app.register(staticFiles, { root: options.staticPath });
   return app;

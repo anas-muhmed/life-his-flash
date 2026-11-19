@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { performance } from 'node:perf_hooks';
 import pg from 'pg';
 import type { PoolClient, QueryResultRow } from 'pg';
+import type { DatabaseLease, TenantPools } from './tenancy/pools.js';
 
 export interface QueryMetrics {
   calls: number;
@@ -10,7 +11,7 @@ export interface QueryMetrics {
   acquireMs: number;
 }
 
-export const requestAudit = new AsyncLocalStorage<{ ip: string; request: string; actor?: {
+export const requestAudit = new AsyncLocalStorage<{ ip: string; request: string; tenantId?: string; actor?: {
   id: string; name: string; facility: string;
 } }>();
 
@@ -22,10 +23,15 @@ export interface Queryable {
 }
 
 export class Database implements Queryable {
-  readonly pool: pg.Pool;
-  constructor(connectionString: string, max = 10) {
+  readonly pool?: pg.Pool;
+  private readonly tenants?: TenantPools;
+  constructor(source: string | TenantPools, max = 10) {
+    if(typeof source!=='string') {
+      this.tenants=source;
+      return;
+    }
     this.pool = new pg.Pool({
-      connectionString,
+      connectionString:source,
       max,
       connectionTimeoutMillis: 3000,
       statement_timeout: 5000,
@@ -35,15 +41,36 @@ export class Database implements Queryable {
     });
   }
 
-  query<T extends QueryResultRow>(sql: string, params: unknown[] = []) {
-    return this.execute<T>(this.pool, sql, params);
+  stats() {
+    return this.tenants?.stats()??{total:this.pool!.totalCount,idle:this.pool!.idleCount,waiting:this.pool!.waitingCount};
+  }
+
+  async close() {
+    if(this.tenants) await this.tenants.close();
+    else await this.pool!.end();
+  }
+
+  async query<T extends QueryResultRow>(sql: string, params: unknown[] = []) {
+    if(this.pool) return this.execute<T>(this.pool, sql, params);
+    const {client,release}=await this.acquire();
+    try { return await this.execute<T>(client,sql,params); }
+    finally { release(); }
+  }
+
+  private async acquire(): Promise<DatabaseLease> {
+    const started=performance.now();
+    try {
+      if(this.tenants) return await this.tenants.acquire(requestAudit.getStore()?.tenantId);
+      const client=await this.pool!.connect();
+      return {client,release:destroy=>client.release(destroy)};
+    } finally {
+      const metrics=requestQueries.getStore();
+      if(metrics) metrics.acquireMs+=performance.now()-started;
+    }
   }
 
   async transaction<T>(operation: (tx: Queryable) => Promise<T>): Promise<T> {
-    const started = performance.now();
-    const client = await this.pool.connect();
-    const metrics = requestQueries.getStore();
-    if (metrics) metrics.acquireMs += performance.now() - started;
+    const {client,release}=await this.acquire();
     const tx: Queryable = { query: (sql, params = []) => this.execute(client, sql, params) };
     let discard = false;
     try {
@@ -65,7 +92,7 @@ export class Database implements Queryable {
       }
       throw error;
     } finally {
-      client.release(discard);
+      release(discard);
     }
   }
 
