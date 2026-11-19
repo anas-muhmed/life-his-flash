@@ -77,7 +77,7 @@ try {
   url.port=String(port);
   url.password=runtime;
   app=await makeApp({databaseUrl:url.href,staticPath:resolve('web/dist'),logger:false});
-  console.log('Preview:',await app.listen({host:'127.0.0.1',port:4177}));
+  console.log('Preview:',await app.listen({host:process.env.HIS_PREVIEW_HOST||'127.0.0.1',port:4177}));
   const stop=async()=>{
     await app.close();
     spawnSync(postgres,['-D',data,'-m','fast','-w','stop'],{stdio:'inherit'});

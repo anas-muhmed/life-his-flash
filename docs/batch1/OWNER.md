@@ -6,8 +6,8 @@ Open [synthetic preview](http://127.0.0.1:4177/#admin) and sign in with the exis
 2. Open **Department Master**, choose a parent and add a synthetic department. Reload before editing to confirm persistence. Try deactivating its parent while it is active and check the reason. Never use a live facility.
 3. Open **Visit Type Master** and create a manual type. Confirm that the built-in visit types cannot deactivate. Set a follow-up duration between 1 and 365. Open **SOAP Master** and save example text under an existing department or consultant. This is reference configuration pending clinical integration.
 4. Open **OPD Scheduling Master** and save a weekly template. A dated roster must be explicitly published on a date with no existing roster. Marking a date on leave should fail if it has booked or checked-in appointments.
-5. Open **Role Master**. Create a scoped test role with **IP Management → Patient Chart → View**, then assign it to an existing synthetic account through **Employee Role Mapping**. Remove it and check the insert/delete events in **Audit Log**. The Patient Chart capability is a demonstration and exposes zero records.
-6. In **Hospital Settings**, change the synthetic display name. Refresh to verify the value and filter the Audit Log by source and actor. Confirm Super Admin is disabled for the hospital account.
+5. Open **Role Master**. Create a scoped test role with **IP Management → Patient Chart → View**, then assign it to an existing synthetic account through **Employee Role Mapping**. Remove the assignment and look for the **Assigned** and **Removed** tags on staff role events in **Audit Log**. The Patient Chart capability is a demonstration and exposes zero records.
+6. In **Hospital Settings**, change the synthetic display name and refresh to verify it. Open **Audit Log** and search for the new display name or the staff member who saved it. The search covers loaded events. Select **Load older events** to include more history. Confirm Super Admin is disabled for the hospital account.
 
 ```mermaid
 flowchart LR
