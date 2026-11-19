@@ -73,7 +73,7 @@ test('synthetic two-hospital pilot reuses LIFE HIS with verified database routin
   await t.test('versioned provisioning, separate ownership, no foreign CONNECT and partial state',async()=>{
     for(const result of [pa,pb]){
       assert.equal(result.action,'created');
-      assert.deepEqual(result.versions,{migrationCount:9,latest:'009_admin_configuration.sql',auditedTables:24});
+      assert.deepEqual(result.versions,{migrationCount:10,latest:'010_audit_defaults.sql',auditedTables:24});
     }
     assert.equal((await lab.provision(a)).action,'verified-existing');
     for(const [mine,other] of [[a,b],[b,a]]){
@@ -345,6 +345,6 @@ test('synthetic two-hospital pilot reuses LIFE HIS with verified database routin
     for(const c of [a,b]){
       await assert.rejects(()=>lab.connect(dest,{user:c.principal,password:c.secret}),{code:'42501'});
     }
-    t.diagnostic('Restore matched '+Object.keys(beforeA.history).length+' history tables, department hash, patient, marker and 9 migrations. Archive '+(await stat(archive)).size+' bytes.');
+    t.diagnostic('Restore matched '+Object.keys(beforeA.history).length+' history tables, department hash, patient, marker and 10 migrations. Archive '+(await stat(archive)).size+' bytes.');
   });
 });

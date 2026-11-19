@@ -2,23 +2,22 @@ import {readFile,realpath} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import pg from 'pg';
+import { auditExemptions, auditPasses, hisTableInventory, inspectAudit, isAuditTarget } from './audit-policy.mjs';
 
 export async function auditTables(client, {apply=false}={}) {
-  const {rows: targets}=await client.query(`
-    SELECT c.oid::regclass::text AS name FROM pg_class c
-    JOIN pg_namespace n ON n.oid=c.relnamespace
-    WHERE n.nspname='his' AND c.relkind IN ('r','p') AND NOT c.relispartition
-      AND left(c.relname,2)<>'z_'
-      AND c.relname NOT IN ('audit_events','appointment_events','op_queue_events')
-    ORDER BY c.relname`);
+  const targets=(await hisTableInventory(client)).map(table=>table.name).filter(isAuditTarget);
+  const exemptions=await auditExemptions(client);
   const results=[];
-  for(const {name} of targets) {
+  for(const name of exemptions.keys()) {
+    if(!targets.includes(name)) results.push({table:name,status:'blocked',objects:['Exemption target is missing or reserved.']});
+  }
+  for(const name of targets) {
     await client.query('BEGIN');
     try {
       await client.query("SET LOCAL lock_timeout='3s'");
-      const {rows:[row]}=await client.query('SELECT his.audit_provision($1::regclass,$2) AS missing',[name,apply]);
+      const result=await inspectAudit(client,name,{apply,exemption:exemptions.get(name)});
       await client.query('COMMIT');
-      results.push({table:name,status:row.missing.length===0?'ok':apply?'provisioned':'missing',objects:row.missing});
+      results.push(result);
     } catch (error) {
       await client.query('ROLLBACK');
       results.push({table:name,status:'blocked',objects:[error.message]});
@@ -46,7 +45,7 @@ async function cli() {
     if(identity.path!==directory) throw new Error('Database does not match the selected synthetic workspace profile.');
     const results=await auditTables(client,{apply:mode==='apply'});
     for(const result of results) console.log(result.status,result.table,result.objects.join(', '));
-    if(results.some(r=>!['ok','provisioned'].includes(r.status))) process.exitCode=1;
+    if(results.some(r=>!auditPasses(r))) process.exitCode=1;
   } finally {await client.end();}
 }
 

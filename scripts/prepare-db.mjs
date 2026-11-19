@@ -3,6 +3,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import pg from 'pg';
 import { hashPassword } from '../dist/server/services/auth.js';
+import { applyAuditedMigration, auditDefaultsMigration } from './audited-migration.mjs';
 
 export const staffFixtures = [
   ['reception.one', 'MAIN', 'REC01', 'Demo Reception One', 'OP Receptionist', 'registration'],
@@ -15,15 +16,16 @@ export const staffFixtures = [
   ['branch.it', 'BRANCH', 'IT01', 'Demo Branch IT', 'IT Administrator', 'it-admin'],
 ];
 
-export async function migrate(client, verify = async () => {}) {
+export async function migrate(client, verify = async () => {}, {
+  directory = new URL('../db/migrations/', import.meta.url),
+} = {}) {
   await client.query("SELECT pg_advisory_lock(hashtext('lifehis:migrations'))");
   try {
     await client.query(`CREATE TABLE IF NOT EXISTS public.his_migrations (
       filename text PRIMARY KEY, checksum text NOT NULL, applied_at timestamptz NOT NULL DEFAULT now()
     )`);
-    const dir = new URL('../db/migrations/', import.meta.url);
-    for (const filename of (await readdir(dir)).filter(x => x.endsWith('.sql')).sort()) {
-      const sql = await readFile(new URL(filename, dir), 'utf8');
+    for (const filename of (await readdir(directory)).filter(x => x.endsWith('.sql')).sort()) {
+      const sql = await readFile(new URL(filename, directory), 'utf8');
       const checksum = createHash('sha256').update(sql).digest('hex');
       const row = (await client.query('SELECT checksum FROM public.his_migrations WHERE filename = $1', [filename])).rows[0];
       if (row && row.checksum !== checksum) throw new Error('Applied migration checksum mismatch: ' + filename);
@@ -31,7 +33,8 @@ export async function migrate(client, verify = async () => {}) {
       await client.query('BEGIN');
       try {
         await verify(client, filename, 'before');
-        await client.query(sql);
+        if (filename > auditDefaultsMigration) await applyAuditedMigration(client,filename,sql);
+        else await client.query(sql);
         await verify(client, filename, 'after');
         await client.query('INSERT INTO public.his_migrations(filename, checksum) VALUES ($1, $2)', [filename, checksum]);
         await client.query('COMMIT');
