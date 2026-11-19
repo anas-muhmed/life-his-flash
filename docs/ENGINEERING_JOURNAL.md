@@ -65,3 +65,8 @@ Rohan confirmed one application schema. Migration 006 moves the history tables a
 - A focused test exposed that the first hospital name save has no previous persisted name. The table now describes it as setting the name and displays an old and new value only when both are present.
 - Compared the original and connected views in Chrome at 1649×929. Verified two real synthetic QA Imaging events on the LAN preview, loading older events, and the absence of horizontal table scrolling at 1649×929 and 1024×768. `npm test` exited 0 with 30 passed, zero failed and the opt-in master screenshot test skipped. The v16 prototype hash still matches the preserved original.
 - Added color-coded action tags inside Event. Existing audit snapshots identify name and status changes. Other updates use a general tag. Chrome verified Created, Name changed, Deactivated and Updated against the running LAN preview. The focused v16 workflow test passed after `npm run build:web`.
+
+## Automatic audit history in migrations
+
+- Added migration 010 and integrated default audit provisioning into the existing migration runner. New `his` business tables created by later migrations receive metadata and matching `z_` history before the next migration statement. Opening exemption declarations record the reviewer reference and reason and retain metadata stamping.
+- The disposable integration test verified first-write capture, exemption enforcement, privilege denial and transaction rollback. Existing migrations and the owner LAN preview were not modified. [Design, examples and transcript](evidence/audit-defaults/README.md)

@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 import { migrate, seed, staffFixtures } from '../prepare-db.mjs';
 import { auditTables } from '../audit-table.mjs';
+import { auditPasses } from '../audit-policy.mjs';
 
 const ident=value=>{
   if(!/^[a-z][a-z0-9_]{0,62}$/.test(value)) throw new Error('Invalid synthetic database identifier.');
@@ -19,8 +20,8 @@ async function validateSchema(db) {
   const {rows}=await db.query('SELECT filename,checksum FROM public.his_migrations ORDER BY filename');
   assert.deepEqual(rows,expected,'Migration ledger does not match the approved files.');
   const audit=await auditTables(db);
-  if(!audit.length || audit.some(table=>table.status!=='ok')) throw new Error('Audit validation failed.');
-  return {migrationCount:rows.length,latest:rows.at(-1).filename,auditedTables:audit.length};
+  if(!audit.length || audit.some(table=>!auditPasses(table))) throw new Error('Audit validation failed.');
+  return {migrationCount:rows.length,latest:rows.at(-1).filename,auditedTables:audit.filter(table=>table.status==='ok').length};
 }
 
 export function makeProvisioner(lab) {

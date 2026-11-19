@@ -33,3 +33,7 @@ The Audit Log uses the v16 four-column screen with plain-language summaries. Sea
 ## Synthetic SaaS integration pilot
 
 The isolated `pilot/multi-hospital-saas` branch verifies two customer databases behind one Fastify app without touching the existing preview. See [evidence and reproduction](evidence/saas-pilot/README.md) and the [owner walkthrough](learn/SAAS_PILOT_OWNER.md). Production approval and Batch 1 tester acceptance remain pending.
+
+## Automatic audit setup pilot
+
+The `pilot/automatic-audit` branch adds migration 010. Later migrations default to creating audit history for each new `his` business table. Approved exceptions keep metadata and omit history. See [the developer examples and test evidence](evidence/audit-defaults/README.md). The existing LAN preview remains on its current migrations.
