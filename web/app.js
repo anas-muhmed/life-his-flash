@@ -17,7 +17,7 @@ const create = 'op.registration.create';
 const can = permission => state.staff?.permissions.includes(permission) ?? false;
 const routeFromUrl = () => nav.some(item => item[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'dashboard';
 const openTab = label => label === 'OP Registration' || label === 'Token Queue' || appointmentTabs.includes(label);
-const retryStorage = staff => 'lifehis.registration-command.' + staff.facilityId + '.' + staff.id;
+const retryStorage = staff => 'lifehis.registration-command.' + (staff.tenantId?staff.tenantId+'.':'') + staff.facilityId + '.' + staff.id;
 const modal = document.querySelector('#dialog');
 const centerManager=createCenterManager({render,scope:()=>state.staff,can,dialog,modal,safeMessage});
 const staffChannel = new BroadcastChannel('lifehis.staff-session');
@@ -411,7 +411,7 @@ function printToken(item) {
   dialog(`<div class="border-b border-slate-200 p-4"><h2 id="dialog-title" class="text-lg font-semibold">Token slip preview</h2></div>
     <div class="bg-slate-50 p-5">
       <div id="print-slip" class="mx-auto max-w-65 rounded-md border border-slate-200 bg-white p-4 text-center">
-        <div class="font-semibold">LIFE Multispeciality Hospital</div><div class="my-3 border-t border-dashed border-slate-300"></div>
+        <div class="font-semibold">${esc(state.staff?.tenantId?state.staff.facilityName:'LIFE Multispeciality Hospital')}</div><div class="my-3 border-t border-dashed border-slate-300"></div>
         <div class="text-slate-500 uppercase">Token</div><div class="text-4xl font-bold">${esc(item.code)}</div>
         <p class="mt-2 font-semibold">${esc(item.consultantName)}</p>
         <p class="mt-2 text-slate-600">${esc(item.patientName)} · ${esc(item.uhid)}</p><p>${esc(item.serviceDay)}</p>

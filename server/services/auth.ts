@@ -25,7 +25,8 @@ async function checkPassword(password: string, stored: string) {
 }
 
 export class AuthService {
-  constructor(private readonly repository: IdentityRepository) {}
+  constructor(private readonly repository: IdentityRepository,
+    private readonly membership?: (tenantId:string,login:string)=>boolean) {}
 
   async signIn(login: string, password: string) {
     const credential = await this.repository.credential(login.trim().toLowerCase());
@@ -42,13 +43,17 @@ export class AuthService {
   async requireStaff(token: string | undefined, permission?: string, expectedContext?: string | string[]): Promise<Staff> {
     const actor = token && bearerPattern.test(token) ? await this.repository.principal(tokenHash(token)) : undefined;
     if (!actor) throw new DomainError(401, 'SIGN_IN_REQUIRED', 'Sign in to continue.');
-    if (expectedContext !== undefined && expectedContext !== encodeURIComponent(actor.facilityId) + '/' + encodeURIComponent(actor.id)) {
+    const tenantId=requestAudit.getStore()?.tenantId;
+    const {login,...staff}=actor;
+    if(tenantId && !this.membership?.(tenantId,login)) throw new DomainError(401, 'SIGN_IN_REQUIRED', 'Sign in to continue.');
+    const scope=[...(tenantId?[tenantId]:[]),actor.facilityId,actor.id].map(encodeURIComponent).join('/');
+    if (expectedContext !== undefined && expectedContext !== scope) {
       throw new DomainError(409, 'SESSION_CHANGED', 'The staff session changed. Sign in again.');
     }
     if (permission && !actor.permissions.includes(permission)) {
       throw new DomainError(403, 'ACCESS_DENIED', 'Your staff role cannot perform this action.');
     }
-    return actor;
+    return tenantId?{...staff,tenantId}:staff;
   }
 
   async signOut(token: string | undefined) {
