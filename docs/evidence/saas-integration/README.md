@@ -42,7 +42,7 @@ Open [Administration](http://127.0.0.1:4179/#admin) or [OP Management](http://12
 | A | `it.admin@a.pilot.test` | `reception.one@a.pilot.test` |
 | B | `it.admin@b.pilot.test` | `reception.one@b.pilot.test` |
 
-The launcher prints the local path to the mode-0600 `staff-logins.json` file. It creates two disposable databases in a new private temporary directory and sends runtime routes, login memberships and the signing key to the Fastify child. Treat the test databases as disposable. A new run generates new staff passwords. [Both hospitals' live Department Master screens](two-hospital-review.jpg).
+Open `test-credentials` at the root of the integration worktree for the current tester usernames and passwords. The launcher refreshes this local, Git-ignored file after a successful start. It creates two disposable databases in a private temporary directory and sends runtime routes, login memberships and the signing key to the Fastify child. A new run generates new staff passwords. [Both hospitals' live Department Master screens](two-hospital-review.jpg).
 
 ```bash
 npm ci --no-audit --no-fund
