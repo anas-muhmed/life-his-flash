@@ -30,7 +30,7 @@ The company ledger is a separate checksummed migration in `db/company/001_onboar
 
 ## Reproduce
 
-1. Open [Company Super Admin](http://127.0.0.1:4180/superadmin). Use `operator@company.test` and the password in the local `company-test-credentials` file.
+1. Open [Company Super Admin](http://127.0.0.1:4180/superadmin). Use `operator@company.test` and the password in the local `company-test-credentials` file. It lists the company operator and the Administration and OP Reception logins for Hospitals A and B, with the purpose next to each username.
 2. Choose **Clients & Licensing → Add Client / Branch**. Enter a synthetic hospital and site, use two unique `.test` emails, and choose staff passwords of at least 12 characters.
 3. Wait for **Ready for activation**. Try the new staff login before activation. It should fail. Select **Activate hospital → Confirm activation**. Check Activity Log.
 4. In a separate browser profile, sign in as the new administrator at [Administration](http://127.0.0.1:4180/#admin) and create a Service Center. Sign in as the new receptionist at [OP Management](http://127.0.0.1:4180/#op), register a synthetic patient and confirm the brand on the token slip. [Verified Cedar token](onboarded-hospital-token.jpg)
