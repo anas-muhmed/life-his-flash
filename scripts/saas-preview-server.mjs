@@ -3,8 +3,10 @@ import { resolve } from 'node:path';
 import { makeApp } from '../dist/server/app.js';
 
 if(!process.connected) throw new Error('Start this process through the synthetic SaaS launcher.');
-const [tenancy]=await once(process,'message');
-const app=await makeApp({tenancy,staticPath:resolve('web/dist'),logger:false});
+const [config]=await once(process,'message');
+const {tenancy,company}=config.company?config:{tenancy:config,company:undefined};
+const port=company?4180:4179;
+const app=await makeApp({tenancy,company,staticPath:resolve('web/dist'),logger:false});
 let closing=false;
 async function stop() {
   if(closing) return;
@@ -17,10 +19,10 @@ process.once('SIGINT',stop);
 process.once('SIGTERM',stop);
 if(process.connected) {
   try {
-    const url=await app.listen({host:'127.0.0.1',port:4179});
+    const url=await app.listen({host:'127.0.0.1',port});
     if(process.connected) process.send(url);
   } catch {
     await stop();
-    throw new Error('Synthetic SaaS preview could not start on local port 4179.');
+    throw new Error('Synthetic SaaS preview could not start on local port '+port+'.');
   }
 } else await stop();

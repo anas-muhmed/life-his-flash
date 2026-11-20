@@ -30,6 +30,9 @@ import { registerConfiguration } from './admin-configuration-routes.js';
 import { patientChartPermission } from './features.js';
 import { Type } from '@sinclair/typebox';
 import type { Static } from '@sinclair/typebox';
+import { CompanyStore } from './company/store.js';
+import type { CompanyConfig } from './company/store.js';
+import { registerCompany } from './company/routes.js';
 
 const SESSION = 'lifehis_staff';
 const service = '/api/v1';
@@ -56,10 +59,13 @@ export type AppOptions = ({
   secureCookies?: boolean;
   timing?: boolean;
   logger?: boolean;
+  company?: CompanyConfig;
 }
 
 export async function makeApp(options: AppOptions) {
-  const access=options.tenancy?new TenantAccess(options.tenancy):undefined;
+  if(options.company && !options.tenancy) throw new Error('Company onboarding requires hospital database routing.');
+  const company=options.company?new CompanyStore(options.company):undefined;
+  const access=options.tenancy?new TenantAccess(options.tenancy,company):undefined;
   const db=new Database(options.tenancy && access?new TenantPools(access,options.tenancy):options.databaseUrl!,options.poolMax);
   const auth = new AuthService(new IdentityRepository(db),(id,login)=>access?.hasMembership(id,login)??false);
   const bindTenant=(id:string)=>{
@@ -69,15 +75,15 @@ export async function makeApp(options: AppOptions) {
     }
     context.tenantId=id;
   };
-  const sessionToken=(request:FastifyRequest)=>{
+  const sessionToken=async(request:FastifyRequest)=>{
     const cookie=request.cookies[SESSION];
     if(!access) return cookie;
-    const {token,tenantId}=access.open(cookie);
+    const {token,tenantId}=await access.open(cookie);
     bindTenant(tenantId);
     return token;
   };
   const scopedStaff = async (request: FastifyRequest, permission?: string) => {
-    const staff = await auth.requireStaff(sessionToken(request), permission, request.headers['x-his-staff-context']);
+    const staff = await auth.requireStaff(await sessionToken(request), permission, request.headers['x-his-staff-context']);
     const context = requestAudit.getStore();
     if (context) context.actor = {id: staff.id, name: staff.displayName, facility: staff.facilityId};
     return staff;
@@ -112,6 +118,7 @@ export async function makeApp(options: AppOptions) {
   await app.register(swagger, { openapi: { info: { title: 'LIFE HIS Flash', version: '0.1.0' } } });
 
   app.addHook('onClose', async () => { await db.close(); });
+  if(company) app.addHook('onClose',async()=>{await company.pool.end();});
   app.addHook('onRequest', (request, reply, next) => {
     const metrics = emptyMetrics();
     reply.header('x-request-id', request.id);
@@ -177,7 +184,7 @@ export async function makeApp(options: AppOptions) {
     schema: { body: schema.signIn, response: { 200: schema.staff } },
     config: { rateLimit: { max: 15, timeWindow: '1 minute' } },
   }, async (request, reply) => {
-    const tenantId=access?.forLogin(request.body.login);
+    const tenantId=await access?.forLogin(request.body.login);
     if(tenantId) bindTenant(tenantId);
     const start=await auth.signIn(request.body.login,request.body.password);
     const token=access && tenantId?access.seal(tenantId,start.token):start.token;
@@ -186,7 +193,7 @@ export async function makeApp(options: AppOptions) {
   });
   app.post(service + '/auth/sign-out', async (request, reply) => {
     if (request.headers['x-his-staff-context'] !== undefined) await scopedStaff(request);
-    if(request.cookies[SESSION]) await auth.signOut(sessionToken(request));
+    if(request.cookies[SESSION]) await auth.signOut(await sessionToken(request));
     return reply.clearCookie(SESSION, cookieOptions).code(204).send();
   });
   app.get(service + '/me', { schema: { response: { 200: schema.staff } } },
@@ -315,10 +322,11 @@ export async function makeApp(options: AppOptions) {
     await scopedStaff(request,patientChartPermission);
     return {allowed:true,syntheticCapability:true};
   });
-  // Company routes require a distinct identity system in Batch 2. There is no
-  // registered company permission or operator principal in this build.
-  app.get('/superadmin',async (_request,reply)=>reply.code(403).send({code:'ACCESS_DENIED'}));
-  app.all(service+'/superadmin/*',async (_request,reply)=>reply.code(403).send({code:'ACCESS_DENIED'}));
+  if(company) registerCompany(app,company,options.secureCookies??false);
+  else {
+    app.get('/superadmin',async (_request,reply)=>reply.code(403).send({code:'ACCESS_DENIED'}));
+    app.all(service+'/superadmin/*',async (_request,reply)=>reply.code(403).send({code:'ACCESS_DENIED'}));
+  }
 
   const auditQuery=Type.Object({
     source:Type.Optional(Type.String({maxLength:90})),

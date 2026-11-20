@@ -17,7 +17,7 @@ export async function hashPassword(password: string) {
   return salt + ':' + key.toString('hex');
 }
 
-async function checkPassword(password: string, stored: string) {
+export async function checkPassword(password: string, stored: string) {
   const [salt, expected] = stored.split(':');
   if (!salt || !expected || !/^[0-9a-f]{128}$/.test(expected)) return false;
   const actual = (await derive(password, salt, 64)) as Buffer;
@@ -26,7 +26,7 @@ async function checkPassword(password: string, stored: string) {
 
 export class AuthService {
   constructor(private readonly repository: IdentityRepository,
-    private readonly membership?: (tenantId:string,login:string)=>boolean) {}
+    private readonly membership?: (tenantId:string,login:string)=>boolean | Promise<boolean>) {}
 
   async signIn(login: string, password: string) {
     const credential = await this.repository.credential(login.trim().toLowerCase());
@@ -45,7 +45,7 @@ export class AuthService {
     if (!actor) throw new DomainError(401, 'SIGN_IN_REQUIRED', 'Sign in to continue.');
     const tenantId=requestAudit.getStore()?.tenantId;
     const {login,...staff}=actor;
-    if(tenantId && !this.membership?.(tenantId,login)) throw new DomainError(401, 'SIGN_IN_REQUIRED', 'Sign in to continue.');
+    if(tenantId && !await this.membership?.(tenantId,login)) throw new DomainError(401, 'SIGN_IN_REQUIRED', 'Sign in to continue.');
     const scope=[...(tenantId?[tenantId]:[]),actor.facilityId,actor.id].map(encodeURIComponent).join('/');
     if (expectedContext !== undefined && expectedContext !== scope) {
       throw new DomainError(409, 'SESSION_CHANGED', 'The staff session changed. Sign in again.');

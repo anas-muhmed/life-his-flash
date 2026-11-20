@@ -62,7 +62,7 @@ export class TenantPools {
   }
 
   async acquire(tenantId: string | undefined): Promise<DatabaseLease> {
-    const route=this.access.customer(tenantId);
+    const route=await this.access.customer(tenantId);
     if(this.#closed) throw unavailable();
     let entry=this.#entries.get(route.id);
     if(!entry) {

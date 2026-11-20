@@ -26,6 +26,7 @@ test('upgrades preserve OP data and audit history, and migration 006 rolls back 
         [name,createHash('sha256').update(sql).digest('hex')]);
     }
     await client.query(await readFile(new URL('../db/seed.sql',import.meta.url),'utf8'));
+    await client.query(await readFile(new URL('../db/synthetic-patients.sql',import.meta.url),'utf8'));
     await client.query(`
       WITH new_encounters AS (
         INSERT INTO his.encounters(facility_id,patient_id,department_id,consultant_id,service_day,opened_by)

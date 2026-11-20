@@ -70,3 +70,7 @@ Use the [developer handoff](docs/batch1/DEVELOPER.md) for access registration, a
 ## Two-hospital synthetic review
 
 Run `npm run saas:preview` from the integration worktree for the separate loopback preview on port 4179. The launcher provisions two disposable PostgreSQL databases. The [integration evidence and owner walkthrough](docs/evidence/saas-integration/README.md) give test accounts, migration and recovery details, and reproduction commands.
+
+## Company Super Admin review
+
+Run `npm run company:preview` from the company onboarding worktree for the persistent synthetic preview on port 4180. Use the local `company-test-credentials` file and [review walkthrough](docs/evidence/company-onboarding/README.md).

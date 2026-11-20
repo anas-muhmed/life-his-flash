@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import net from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -19,8 +19,12 @@ export function fixture(letter) {
     hospitalName:'Hospital '+letter.toUpperCase(), staffPasswords:passwordMap() };
 }
 
-export async function startLab() {
-  const directory=await mkdtemp(join(tmpdir(),'lifehis-saas-pilot-'));
+export async function startLab({directory:profile}={}) {
+  const directory=profile??await mkdtemp(join(tmpdir(),'lifehis-saas-pilot-'));
+  if(profile) {
+    await mkdir(directory,{mode:0o700,recursive:true});
+    assert.equal(await realpath(directory),directory,'Expected a private canonical synthetic workspace.');
+  }
   const dataDir=join(directory,'postgres');
   const port=await new Promise((resolve,reject)=>{
     const listener=net.createServer().once('error',reject).listen(0,'127.0.0.1',()=>{
@@ -28,7 +32,15 @@ export async function startLab() {
       listener.close(error=>error?reject(error):resolve(port));
     });
   });
-  const rootPassword=secret();
+  let rootPassword=secret();
+  if(profile) {
+    const path=join(directory,'bootstrap-secret');
+    await writeFile(path,rootPassword,{flag:'wx',mode:0o600}).catch(error=>{
+      if(error.code!=='EEXIST') throw error;
+    });
+    rootPassword=await readFile(path,'utf8');
+    assert.match(rootPassword,/^[A-Za-z0-9_-]{32}$/);
+  }
   const endpoint={host:'127.0.0.1',port};
   const cluster=new EmbeddedPostgres({
     databaseDir:dataDir,port,user:'postgres',password:rootPassword,persistent:true,authMethod:'scram-sha-256',
@@ -42,7 +54,7 @@ export async function startLab() {
   const stop=async()=>{
     await Promise.allSettled([...open].map(client=>client.end()));
     if(started) await cluster.stop();
-    await rm(directory,{recursive:true,force:true});
+    if(!profile) await rm(directory,{recursive:true,force:true});
   };
   const connect=async (database,credentials={user:'postgres',password:rootPassword})=>{
     const client=new pg.Client({...endpoint,database,...credentials,connectionTimeoutMillis:3000});
@@ -60,7 +72,11 @@ export async function startLab() {
     return url.href;
   };
   try {
-    await cluster.initialise();
+    const initialized=profile && await readFile(join(dataDir,'PG_VERSION'),'utf8').catch(error=>{
+      if(error.code!=='ENOENT') throw error;
+      return null;
+    });
+    if(!initialized) await cluster.initialise();
     await cluster.start();
     started=true;
     const admin=await connect('postgres');
@@ -70,7 +86,9 @@ export async function startLab() {
     };
     await verify();
     await admin.query(`REVOKE ALL ON DATABASE postgres, template1, template0 FROM PUBLIC;
-      CREATE ROLE his_runtime NOLOGIN`);
+      DO $$BEGIN
+        IF NOT EXISTS(SELECT FROM pg_roles WHERE rolname='his_runtime') THEN CREATE ROLE his_runtime NOLOGIN; END IF;
+      END$$`);
     const lab={directory,endpoint,admin,connect,connectionString,verify,stop,
       backupEnv:()=>({...Object.fromEntries(Object.entries(process.env).filter(([key])=>!key.startsWith('PG'))),
         PGHOST:endpoint.host,PGPORT:String(port),PGUSER:'postgres',PGPASSWORD:rootPassword,PGDATABASE:'postgres'})};

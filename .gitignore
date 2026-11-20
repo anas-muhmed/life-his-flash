@@ -10,3 +10,6 @@ test-results/
 /web/reference-generated/
 /test-credentials
 /test-credentials.*
+/.company-preview/
+/company-test-credentials
+/company-test-credentials.*

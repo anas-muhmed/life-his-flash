@@ -1,0 +1,57 @@
+import { fork } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import { readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { fixture, startLab } from '../saas-pilot/lab.mjs';
+import { prepareControl, publishFixture, startCompanyWorker } from './control.mjs';
+
+const directory=fileURLToPath(new URL('../../.company-preview',import.meta.url));
+const lab=await startLab({directory});
+let api,exited,worker;
+try {
+  const path=join(directory,'preview-secrets.json');
+  const secret=()=>randomBytes(24).toString('base64url');
+  const generated={
+    operator:{login:'operator@company.test',password:secret(),runtime:secret()},
+    signingKey:randomBytes(32).toString('base64url'),customers:['a','b'].map(fixture),
+  };
+  await writeFile(path,JSON.stringify(generated),{mode:0o600,flag:'wx'}).catch(error=>{
+    if(error.code!=='EEXIST') throw error;
+  });
+  const {operator,signingKey,customers}=JSON.parse(await readFile(path,'utf8'));
+  const company=await prepareControl(lab,operator);
+  for(const customer of customers) await publishFixture(lab,customer,operator.login);
+
+  api=fork(fileURLToPath(new URL('../saas-preview-server.mjs',import.meta.url)),[],{
+    env:{LANG:'C.UTF-8'},serialization:'advanced',
+  });
+  exited=new Promise(resolve=>api.once('exit',resolve));
+  const stop=()=>{if(api.connected) api.disconnect();};
+  process.once('SIGINT',stop);
+  process.once('SIGTERM',stop);
+  const ready=new Promise((resolve,reject)=>{
+    api.once('message',resolve);
+    api.once('error',reject);
+    void exited.then(()=>reject(new Error('The Company Super Admin preview exited during startup.')));
+  });
+  api.send({company,tenancy:{customers:[],memberships:{},signingKey:Buffer.from(signingKey,'base64url'),maxPools:3,connectionsPerPool:2}});
+  const url=await ready;
+  worker=await startCompanyWorker(lab,{pollMs:500});
+  const credentials=fileURLToPath(new URL('../../company-test-credentials',import.meta.url));
+  const temp=credentials+'.'+randomBytes(8).toString('hex');
+  const staff=customers.flatMap(customer=>Object.entries(customer.staffPasswords).map(([email,pw])=>
+    email.replace('@lifehis.test','@'+customer.slug+'.pilot.test').padEnd(36)+pw));
+  try {
+    await writeFile(temp,['LIFE HIS synthetic company preview',url+'/superadmin','',
+      'Username'.padEnd(36)+'Password',operator.login.padEnd(36)+operator.password,...staff,''].join('\n'),{mode:0o600,flag:'wx'});
+    await rename(temp,credentials);
+  } finally {await rm(temp,{force:true});}
+  console.log('Company Super Admin '+url+'/superadmin');
+  console.log('Tester logins '+credentials);
+  if((await exited)!==0) process.exitCode=1;
+} finally {
+  if(api?.connected) api.disconnect();
+  if(exited) await exited;
+  try {await worker?.stop();} finally {await lab.stop();}
+}

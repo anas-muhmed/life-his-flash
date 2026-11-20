@@ -82,3 +82,9 @@ Rohan confirmed one application schema. Migration 006 moves the history tables a
 - Integrated `58d6684`, `f41ff60` and `94180e9` in a dedicated review worktree. Kept both 010 and 011 SQL files and validated the exact synthetic closure-ledger reconciliation path. Separated the preview provisioner process from the Fastify runtime.
 - Exercised both customers through the real Administration and OP browser workflows and replaced the pilot report route with verification of the actual token-slip PDF. Tested database identity, restricted grants, bounded pools, migration repeatability and customer-specific restore. [Evidence and reviewer access](evidence/saas-integration/README.md)
 - Final `npm test` passed 42 results with zero failures or skips. Live checks on 4179 passed for both hospitals. Read-only checks confirmed that 4177 and 4178 retained their approved migration ledgers.
+
+## 20 Nov 2026 · Company Super Admin onboarding
+
+- Inspected the v16 Super Admin source and Chrome views. Reused the reference shell, tabs, controls and drawer styling for the supported client list, onboarding and Activity Log. Kept commercial and multi-site controls pending. Separated company and staff login.
+- Added a durable company directory and worker-owned state transitions. Verified the interrupted provisioning and retry path, explicit activation, role and database isolation, the activated hospital's real Administration and OP flows, and persistence after restarting PostgreSQL and Fastify. [Evidence](evidence/company-onboarding/README.md)
+- The full suite passed 48 results. The final focused rerun passed six results after adding activation validation for the initial staff identities and roles. The 4180 preview was restarted with the final worker. The earlier previews remained ready.
