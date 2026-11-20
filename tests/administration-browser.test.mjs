@@ -58,4 +58,12 @@ test('Chrome verifies Service Center create, search, edit, duplicate handling an
   if (process.env.HIS_ADMIN_SCREENSHOT) await second.screenshot({path:process.env.HIS_ADMIN_SCREENSHOT});
   const receptionist=await login('reception.one');
   await receptionist.getByText('Your staff role cannot view Administration masters.').waitFor();
+  await btn(first,'Back to Administration').click();
+  await tile(first,'Audit Log').click();
+  await first.getByRole('textbox',{name:'Search user, module or event'}).fill('location changed');
+  const location=first.getByRole('row').filter({hasText:'Location Block D → Ground floor annex'});
+  await location.getByText('Location changed',{exact:true}).waitFor();
+  const cells=await location.getByRole('cell').allTextContents();
+  assert.equal(cells[1],'Demo IT Admin');
+  assert.equal(cells[2],'Administration');
 });

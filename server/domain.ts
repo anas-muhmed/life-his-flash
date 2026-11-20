@@ -22,6 +22,7 @@ export interface Staff {
   displayName: string;
   facilityId: string;
   facilityName: string;
+  hospitalName: string;
   timeZone: string;
   permissions: string[];
 }

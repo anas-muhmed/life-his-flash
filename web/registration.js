@@ -45,9 +45,10 @@ export function feeRows(quote) {
     <p class="mt-1 text-[10.5px] text-slate-500">Synthetic fixture rates from Services &amp; Tariff Master.</p>`;
 }
 
-export function registrationView(state, allowed) {
+export function registrationView(state, allowed, canViewQueue) {
+  if (!allowed) return '<p class="card mt-5 p-5">This role has read-only OP registration access.</p>';
   if (!state.options) return `<section class="card p-5" role="status">${esc(state.optionsError || 'Loading registration options…')}</section>`;
-  if (state.result) return registrationResult(state, allowed);
+  if (state.result) return registrationResult(state, canViewQueue);
   const form = state.form;
   const doctors = state.options.consultants.filter(d => d.departmentId === form.departmentId);
   const quote = estimate(state.options, form.consultantId);
@@ -90,11 +91,10 @@ export function registrationView(state, allowed) {
         <p class="text-[11px] text-slate-500">The visit label does not book an appointment or start a consultation.</p>
         <div class="rounded-lg border border-slate-200 p-3 text-[12px]">${feeRows(quote)}</div>
         ${controls('Payment mode for billing handoff','payment',paymentModes,form.payment)}
-        ${!allowed ? '<p class="listen">This role cannot create a registration.</p>' : ''}
         ${state.pendingKey && !state.submitting ? '<p class="listen">A previous submit may have completed. To retry, enter the same details.</p>' : ''}
         ${state.formError ? `<p id="registration-error" class="alert" role="alert" tabindex="-1">${esc(state.formError)}</p>` : ''}
         <div class="[&_button]:min-h-11 [&_button]:w-full">${btn(state.submitting ? 'Registering…' : 'Register & generate token',{
-          primary:true,submit:true,icon:'zap',disabled:state.submitting || !allowed || !form.consultantId,
+          primary:true,submit:true,icon:'zap',disabled:state.submitting || !form.consultantId,
         })}</div>
         ${state.canDiscardKey ? `<div class="[&_button]:w-full">${btn('Start a different submission',{action:'discard-retry'})}</div>` : ''}
       </div>
@@ -102,7 +102,7 @@ export function registrationView(state, allowed) {
   </form>`;
 }
 
-function registrationResult(state, allowed) {
+function registrationResult(state, canViewQueue) {
   const {patient, token, consultant} = state.result;
   const stat = (name, value) => `<div class="rounded-lg bg-slate-50 px-3 py-2"><div class="text-[11px] text-slate-500">${esc(name)}</div><strong>${esc(value)}</strong></div>`;
   return `<div class="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
@@ -112,7 +112,8 @@ function registrationResult(state, allowed) {
       <div class="mt-1 text-slate-500">${esc(patient.name)} · ${esc(patient.ageAtRegistration)} ${esc(patient.sex)} · ${esc(patient.mobile)}</div>
       <div class="mx-auto mt-5 grid max-w-lg grid-cols-3 gap-2">${stat('UHID',patient.uhid)}${stat('Token',token.code)}${stat('Doctor',consultant.name)}</div>
       <div class="mt-6 flex flex-wrap justify-center gap-2">
-        ${btn('Register another',{action:'new-registration',icon:'user-plus',disabled:!allowed})}
+        ${btn('Register another',{action:'new-registration',icon:'user-plus'})}
+        ${canViewQueue ? btn('View in token queue',{action:'registration-queue',icon:'list-ordered'}) : ''}
         ${btn('Print token',{action:'print-token',icon:'printer'})}
         ${btn('Preview OP Billing',{action:'billing-handoff',icon:'receipt',primary:true})}
       </div>

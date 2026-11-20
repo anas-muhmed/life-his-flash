@@ -14,7 +14,8 @@ export function installAdministrationViews(ui) {
   };
   const auditTagTones={
     Created:'teal',Activated:'teal',Deactivated:'amber',Removed:'red',Assigned:'teal',Granted:'teal',Revoked:'amber',
-    'Name changed':'blue','Name set':'blue','Duration changed':'blue',
+    'Name changed':'blue','Name set':'blue','Duration changed':'blue','Location changed':'blue',
+    'Type changed':'blue','Service center changed':'blue',
   };
   const sections=['Chief Complaints','History of Present Illness','Medication History','Surgical History'];
   const box=(title,subtitle,body)=>card(cardHead(esc(title),esc(subtitle))+'<div class="space-y-3 p-4">'+body+'</div>');
@@ -269,6 +270,13 @@ export function installAdministrationViews(ui) {
       if(typeof prior?.active==='boolean' && typeof after?.active==='boolean' && prior.active!==after.active) {
         tags.push(after.active?'Activated':'Deactivated');
       }
+      for(const [key,label] of [['location','Location'],['type','Type']]) {
+        if(typeof prior?.[key]==='string' && typeof after?.[key]==='string' && prior[key]!==after[key]) {
+          tags.push(label+' changed');
+          detail+=' · '+label+' '+(prior[key]||'Not set')+' → '+(after[key]||'Not set');
+        }
+      }
+      if(after?.mapping_changed) tags.push('Service center changed');
     }
     if(!tags.length) {
       const tag=source==='his.role_permissions'?{INSERT:'Granted',DELETE:'Revoked'}[action]:

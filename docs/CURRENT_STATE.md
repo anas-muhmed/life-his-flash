@@ -29,3 +29,9 @@ Migration 006 is applied to the synthetic `department-demo` profile (app port 41
 The v16 Batch 1 synthetic preview on port 4177 uses a separate copy upgraded through migration 009. See [ownership](batch1/OWNERSHIP.md), [developer handoff](batch1/DEVELOPER.md), [owner acceptance](batch1/OWNER.md) and [verified evidence](evidence/batch1/README.md). Company Super Admin development waits for Batch 1 acceptance.
 
 The Audit Log uses the v16 four-column screen with plain-language summaries. Search covers loaded events and **Load older events** extends it. The audit API and PostgreSQL history are unchanged.
+
+## Administration and OP closure checkpoint · 20 November 2026
+
+The closure branch fixes LAN-compatible registration and appointment retries, clears stale patient selections, connects patient lookup and check-in to the next reception step, and keeps IT Admin OP access read-only. Migration 011 extends the Administration Audit Log's approved master-change projection. It keeps protected history in `his` and applies only in the synthetic milestone environment. [Milestone evidence and reviewer steps](evidence/administration-op-closure/README.md).
+
+Independent tester acceptance and LAN rollout of the closure branch are pending. The existing LAN profile is still on migrations 001–009. SaaS integration and Company Super Admin await separate authorization.
