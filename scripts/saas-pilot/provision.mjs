@@ -5,14 +5,14 @@ import { migrate, seed, staffFixtures } from '../prepare-db.mjs';
 import { auditTables } from '../audit-table.mjs';
 import { auditPasses } from '../audit-policy.mjs';
 
-const ident=value=>{
+export const ident=value=>{
   if(!/^[a-z][a-z0-9_]{0,62}$/.test(value)) throw new Error('Invalid synthetic database identifier.');
   return '"'+value+'"';
 };
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const migrationDir=new URL('../../db/migrations/',import.meta.url);
 
-async function validateSchema(db) {
+export async function validateSchema(db) {
   const filenames=(await readdir(migrationDir)).filter(name=>name.endsWith('.sql')).sort();
   const expected=await Promise.all(filenames.map(async filename=>({
     filename,checksum:createHash('sha256').update(await readFile(new URL(filename,migrationDir))).digest('hex'),
@@ -22,6 +22,23 @@ async function validateSchema(db) {
   const audit=await auditTables(db);
   if(!audit.length || audit.some(table=>!auditPasses(table))) throw new Error('Audit validation failed.');
   return {migrationCount:rows.length,latest:rows.at(-1).filename,auditedTables:audit.filter(table=>table.status==='ok').length};
+}
+
+export async function validateRuntime(connect,{id,database,principal,secret,ready}) {
+  const runtime=await connect(database,{user:principal,password:secret});
+  try {
+    const {rows:[marker]}=await runtime.query(`SELECT current_database() AS database, current_user AS principal,
+      customer_id,ready,current_setting('is_superuser')::boolean AS privileged
+      FROM public.lifehis_customer_identity WHERE singleton`);
+    assert.deepEqual(marker,{database,principal,customer_id:id,ready:ready,privileged:false});
+    const {rows:[grants]}=await runtime.query(`SELECT
+      has_table_privilege(current_user,'his.z_departments','UPDATE,INSERT,DELETE,TRUNCATE') AS can_rewrite,
+      has_table_privilege(current_user,'public.lifehis_customer_identity','UPDATE,INSERT,DELETE,TRUNCATE') AS can_change_identity,
+      has_schema_privilege(current_user,'his','CREATE') AS can_create,
+      EXISTS(SELECT FROM pg_database WHERE datallowconn AND datname<>current_database()
+        AND has_database_privilege(current_user,oid,'CONNECT')) AS can_connect_elsewhere`);
+    assert.deepEqual(grants,{can_rewrite:false,can_change_identity:false,can_create:false,can_connect_elsewhere:false});
+  } finally { await runtime.end(); }
 }
 
 export function makeProvisioner(lab) {
@@ -87,20 +104,7 @@ export function makeProvisioner(lab) {
           await admin.query(`GRANT CONNECT ON DATABASE ${dbName} TO ${login}`);
         }
         phase='runtime-check';
-        const runtime=await connect(database,{user:principal,password:secret});
-        try {
-          const {rows:[marker]}=await runtime.query(`SELECT current_database() AS database, current_user AS principal,
-            customer_id,ready,current_setting('is_superuser')::boolean AS privileged
-            FROM public.lifehis_customer_identity WHERE singleton`);
-          assert.deepEqual(marker,{database,principal,customer_id:id,ready:!!existing,privileged:false});
-          const {rows:[grants]}=await runtime.query(`SELECT
-            has_table_privilege(current_user,'his.z_departments','UPDATE,INSERT,DELETE,TRUNCATE') AS can_rewrite,
-            has_table_privilege(current_user,'public.lifehis_customer_identity','UPDATE,INSERT,DELETE,TRUNCATE') AS can_change_identity,
-            has_schema_privilege(current_user,'his','CREATE') AS can_create,
-            EXISTS(SELECT FROM pg_database WHERE datallowconn AND datname<>current_database()
-              AND has_database_privilege(current_user,oid,'CONNECT')) AS can_connect_elsewhere`);
-          assert.deepEqual(grants,{can_rewrite:false,can_change_identity:false,can_create:false,can_connect_elsewhere:false});
-        } finally { await runtime.end(); }
+        await validateRuntime(connect,{id,database,principal,secret,ready:!!existing});
         if(!existing) await db.query('UPDATE public.lifehis_customer_identity SET ready=true');
         return {route:{id,database,principal,enabled:true,connectionString:connectionString(database,principal,secret)},versions,
           action:existing?'verified-existing':'created'};

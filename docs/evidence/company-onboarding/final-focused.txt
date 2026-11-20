@@ -1,0 +1,15 @@
+▶ Company operator onboards a third hospital through v16 and the private worker
+  ✔ separate company session, no clinical access, and restricted control SQL (205.700881ms)
+  ✔ Chrome onboarding, failed validation and retry, explicit activation, and real C workflows (14503.290257ms)
+  ✔ existing A/B patient, master and audit data stay separate (674.385813ms)
+  ✔ company directory, activation, accounts and hospital data survive a PostgreSQL and app restart (949.834077ms)
+✔ Company operator onboards a third hospital through v16 and the private worker (21219.274475ms)
+✔ the untouched v16 prototype contains the connected company screens (2614.017799ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25145.785587

@@ -67,23 +67,27 @@ export async function migrate(client, verify = async () => {}, {
   }
 }
 
-export async function seed(client, passwords, referenceParity = false) {
-  const prepared = await Promise.all(staffFixtures.map(async ([alias]) => {
-    const password = passwords[alias + '@lifehis.test'];
+export async function seed(client, passwords, referenceParity = false, {initialAccounts, finalize} = {}) {
+  const accounts = initialAccounts ?? await Promise.all(staffFixtures.map(async ([alias,site,id,name,designation,role]) => {
+    const login=alias+'@lifehis.test';
+    const password = passwords[login];
     if (typeof password !== 'string' || password.length < 18 || password.length > 256) throw new Error('Generated synthetic passwords are required.');
-    return hashPassword(password);
+    return {site,id,name,designation,role,login,passwordHash:await hashPassword(password)};
   }));
   await client.query('BEGIN');
   try {
+    if(initialAccounts) await client.query("SET LOCAL lifehis.single_site_fixtures = 'on'");
     await client.query(await readFile(new URL('../db/seed.sql', import.meta.url), 'utf8'));
+    if(!initialAccounts) await client.query(await readFile(new URL('../db/synthetic-patients.sql', import.meta.url), 'utf8'));
     await client.query(await readFile(new URL('../db/scheduling-fixtures.sql', import.meta.url), 'utf8'));
     await client.query(await readFile(new URL('../db/administration-fixtures.sql', import.meta.url), 'utf8'));
     if (referenceParity) await client.query(await readFile(new URL('../db/reference-admin-fixtures.sql',import.meta.url),'utf8'));
-    for (const [i, [alias, site, id, name, designation, role]] of staffFixtures.entries()) {
+    for (const {site,id,name,designation,role,login,passwordHash} of accounts) {
       await client.query('INSERT INTO his.employees(facility_id,id,display_name,designation) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING', [site,id,name,designation]);
       await client.query('INSERT INTO his.employee_roles(facility_id,employee_id,role_id) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [site,id,role]);
-      await client.query('INSERT INTO his.staff_identities(facility_id,employee_id,login,password_hash) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING', [site,id,alias+'@lifehis.test',prepared[i]]);
+      await client.query('INSERT INTO his.staff_identities(facility_id,employee_id,login,password_hash) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING', [site,id,login,passwordHash]);
     }
+    await finalize?.(client);
     await client.query('COMMIT');
   } catch (err) {
     await client.query('ROLLBACK');

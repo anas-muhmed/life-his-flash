@@ -47,3 +47,7 @@ The `pilot/automatic-audit` branch adds migration 010. Later migrations default 
 ## Controlled SaaS integration
 
 The separate integration worktree combines the existing OP and Administration app with the verified tenant router and managed audit setup. It runs two disposable hospital databases on one PostgreSQL server, with migrations 001–011. The loopback review is on port 4179. See [verification and reviewer instructions](evidence/saas-integration/README.md). Independent acceptance and Company Super Admin remain pending.
+
+## Company Super Admin onboarding
+
+A separate persistent synthetic preview on port 4180 adds company authentication, customer registration, a private provisioning worker, validation, explicit activation, retry and an auditable Activity Log. An activated hospital uses the existing Administration and OP app. The original v16 reference and the prior previews are preserved. Independent review is pending. [Evidence and reviewer instructions](evidence/company-onboarding/README.md)

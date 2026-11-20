@@ -6,12 +6,13 @@ INSERT INTO his.role_permissions(role_id,permission) VALUES
  ('it-admin','admin.service-centers.view'),
  ('it-admin','admin.service-centers.write')
 ON CONFLICT DO NOTHING;
-INSERT INTO his.service_centers(facility_id,code,name,type,location,active) VALUES
+INSERT INTO his.service_centers(facility_id,code,name,type,location,active) SELECT v.* FROM (VALUES
  ('MAIN','SC-OPD','Main OPD Counter','Billing counter','Ground floor, Block A',true),
  ('MAIN','SC-LAB','Central Laboratory','Diagnostic','First floor, Block A',true),
  ('MAIN','SC-CSB','Cardiac Sciences Block','Clinical','Second floor, Block C',true),
  ('MAIN','SC-EXE','Executive Health Check Lounge','Billing counter','Third floor, Block A',false),
- ('BRANCH','SC-OPD','Branch OPD Counter','Billing counter','Ground floor',true)
+ ('BRANCH','SC-OPD','Branch OPD Counter','Billing counter','Ground floor',true)) v(facility_id,code,name,type,location,active)
+ JOIN his.facilities f ON f.id=v.facility_id
 ON CONFLICT (facility_id,code) DO NOTHING;
 
 INSERT INTO his.role_permissions(role_id,permission) VALUES

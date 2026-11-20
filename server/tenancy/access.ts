@@ -18,6 +18,11 @@ export interface TenantConfig {
   idleMs?: number;
 }
 
+export interface TenantDirectory {
+  location(id:string):Promise<TenantLocation | undefined>;
+  loginCustomer(login:string):Promise<string | undefined>;
+}
+
 const customerPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const tokenPattern=/^[A-Za-z0-9_-]{43}$/;
 const identifier=/^[a-z][a-z0-9_]{0,62}$/;
@@ -29,7 +34,7 @@ export class TenantAccess {
   readonly #memberships=new Map<string,string>();
   readonly #signingKey: Buffer;
 
-  constructor(config: TenantConfig) {
+  constructor(config: TenantConfig, private readonly directory?:TenantDirectory) {
     if(config.signingKey.length<32) throw new Error('The session signing key must contain at least 32 bytes.');
     this.#signingKey=Buffer.from(config.signingKey);
     const databases=new Set<string>();
@@ -51,19 +56,21 @@ export class TenantAccess {
     }
   }
 
-  customer(id: string | undefined) {
-    const customer=id && this.#customers.get(id);
+  async customer(id: string | undefined) {
+    const customer=id && (this.directory?await this.directory.location(id):this.#customers.get(id));
     if(!customer || !customer.enabled) throw invalidSession();
     return customer;
   }
 
-  forLogin(login: string) {
-    const id=this.#memberships.get(login.trim().toLowerCase());
-    if(!id || !this.#customers.get(id)?.enabled) throw invalidLogin();
+  async forLogin(login: string) {
+    const normalized=login.trim().toLowerCase();
+    const id=this.directory?await this.directory.loginCustomer(normalized):this.#memberships.get(normalized);
+    if(!id || (!this.directory && !this.#customers.get(id)?.enabled)) throw invalidLogin();
     return id;
   }
 
-  hasMembership(tenantId: string, login: string) {
+  async hasMembership(tenantId: string, login: string) {
+    if(this.directory) return await this.directory.loginCustomer(login)===tenantId;
     return this.#memberships.get(login)===tenantId && this.#customers.get(tenantId)?.enabled===true;
   }
 
@@ -72,14 +79,14 @@ export class TenantAccess {
     return body+'.'+this.signature(body).toString('base64url');
   }
 
-  open(cookie: string | undefined) {
+  async open(cookie: string | undefined) {
     if(!cookie || cookie.length!==127) throw invalidSession();
     const [version,tenantId,token,signature]=cookie.split('.');
     if(version!=='v1' || !customerPattern.test(tenantId) || !tokenPattern.test(token) ||
       !tokenPattern.test(signature) || !timingSafeEqual(Buffer.from(this.signature('v1.'+tenantId+'.'+token).toString('base64url')),Buffer.from(signature))) {
       throw invalidSession();
     }
-    this.customer(tenantId);
+    await this.customer(tenantId);
     return {tenantId,token};
   }
 
