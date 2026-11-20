@@ -2,12 +2,15 @@
 // Never starts or migrates department-demo itself.
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {cp,mkdir,readFile,realpath,stat} from 'node:fs/promises';
+import {cp,mkdir,readdir,readFile,realpath,stat} from 'node:fs/promises';
 import net from 'node:net';
 import {resolve} from 'node:path';
 import pg from 'pg';
 import {makeApp} from '../dist/server/app.js';
 import {migrate} from './prepare-db.mjs';
+
+const migrations=(await readdir(new URL('../db/migrations/',import.meta.url))).filter(name=>name.endsWith('.sql')).sort();
+assert.equal(migrations.at(-1),'009_admin_configuration.sql','Use the original worktree for the approved 4177 preview.');
 
 const root=resolve('../work/lifehis-slice1');
 const source=resolve(root,'department-demo');

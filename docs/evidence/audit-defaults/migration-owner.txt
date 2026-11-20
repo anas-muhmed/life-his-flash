@@ -1,0 +1,1 @@
+PASS PostgreSQL: migration owner is not a superuser. First INSERT was captured for the default table. The exempt table was stamped without history.

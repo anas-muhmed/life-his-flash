@@ -1,0 +1,110 @@
+
+> lifehis-flash@0.1.0 test
+> npm run build && node --test --test-concurrency=1 tests/*.test.mjs
+
+
+> lifehis-flash@0.1.0 build
+> npm run build:api && npm run build:web
+
+
+> lifehis-flash@0.1.0 build:api
+> tsc -p tsconfig.json
+
+
+> lifehis-flash@0.1.0 build:web
+> node scripts/build-reference-admin.mjs && vite build --config vite.config.mjs
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 2084 modules transformed.
+rendering chunks...
+computing gzip size...
+web/dist/reference-admin.html                                       0.63 kB │ gzip:   0.35 kB
+web/dist/index.html                                                 0.75 kB │ gzip:   0.41 kB
+web/dist/assets/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2     21.83 kB
+web/dist/assets/inter-latin-400-normal-C38fXH4l.woff2              23.66 kB
+web/dist/assets/inter-latin-500-normal-Cerq10X2.woff2              24.27 kB
+web/dist/assets/inter-latin-700-normal-Yt3aPRUw.woff2              24.35 kB
+web/dist/assets/inter-latin-600-normal-LgqL8muc.woff2              24.45 kB
+web/dist/assets/jetbrains-mono-latin-500-normal-CJOVTJB7.woff      28.20 kB
+web/dist/assets/inter-latin-400-normal-CyCys3Eg.woff               30.69 kB
+web/dist/assets/inter-latin-600-normal-CiBQ2DWP.woff               31.26 kB
+web/dist/assets/inter-latin-500-normal-BL9OpVg8.woff               31.28 kB
+web/dist/assets/inter-latin-700-normal-BLAVimhd.woff               31.32 kB
+web/dist/assets/lucide-DVBxBpd4.css                                 1.10 kB │ gzip:   0.29 kB
+web/dist/assets/index-CtIRh2P4.css                                 26.16 kB │ gzip:   5.71 kB
+web/dist/assets/reference-admin-BuFWW4ph.css                       68.04 kB │ gzip:  12.48 kB
+web/dist/assets/lucide-Dr3vxhUo.js                                  9.80 kB │ gzip:   3.95 kB
+web/dist/assets/index-C7Eo2JE4.js                                  50.64 kB │ gzip:  16.23 kB
+web/dist/assets/reference-admin-DJpyiwvT.js                     1,064.84 kB │ gzip: 279.20 kB
+
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 749ms
+✔ Chrome verifies Service Center create, search, edit, duplicate handling and status (9254.516363ms)
+✔ Service Center API, append-only history and authenticated metadata (4012.827417ms)
+✔ audit-table detects gaps, repairs supported tables, preserves history and fails closed (3908.590304ms)
+✔ registered features stay denied until a scoped role grant; revocation and guarded administration are audited (3633.991777ms)
+✔ approved configuration and stricter master edits persist without changing established rules (3639.897861ms)
+✔ v16 Administration workflow saves configuration, delegates a registered feature and shows protected history in Chrome (9101.07868ms)
+✔ capture v16 source and connected master layout at matching viewports (15258.321782ms)
+✔ staff browser registration, handoffs and search persist across isolated sessions (10919.442102ms)
+ℹ Chrome 156.0.8078.47 · 1440×1000 · five isolated staff profiles · zero page errors/external requests.
+✔ Chrome acceptance exercises navigation, form controls, safe slips and staff switching (16227.35159ms)
+ℹ Checking navigation.
+ℹ Checking search.
+ℹ Checking fields.
+ℹ Checking registration.
+ℹ Checking queue.
+ℹ Chrome print PDF contained only the chosen synthetic slip.
+ℹ Checking switching.
+ℹ Checking retry-conflict.
+ℹ Checking observer.
+ℹ All 12 route labels, OP feature tabs, field options, guarded handoffs, row slip print, same-tab account switch, second-tab invalidation and stale-cookie rejection exercised.
+✔ Chrome Department Master preserves the prototype controls and shares saved rows (8491.652585ms)
+✔ Department writes are scoped, dependency-safe and audited atomically (3918.113252ms)
+ℹ {"list":{"ms":5.81,"timing":"db;dur=5.116, dbmax;dur=2.061, queries;desc=\"4\", acquire;dur=0.000"},"create":{"ms":17.73,"timing":"db;dur=15.285, dbmax;dur=7.488, queries;desc=\"6\", acquire;dur=0.052"},"edit":{"ms":16.87,"timing":"db;dur=12.860, dbmax;dur=4.568, queries;desc=\"7\", acquire;dur=0.092"},"deactivate":{"ms":9.79,"timing":"db;dur=7.473, dbmax;dur=2.751, queries;desc=\"6\", acquire;dur=0.039"}}
+▶ Slice 1 against a provisioned PostgreSQL cluster
+  ✔ health, readiness, repeatable migration and generated OpenAPI (47.859909ms)
+  ✔ issued staff cookie, denied anonymous or disallowed role and origin (147.888892ms)
+  ✔ scoped options, core masters, normalized shared mobile and bounded reads (65.062763ms)
+  ✔ validation and cross-department/inactive consultant rejections have no side effects (62.940752ms)
+  ✔ one atomic registration for 12 simultaneous retries; independent staff and facility scopes (170.283288ms)
+  ✔ independent registration commands can share a mobile without ID collisions (144.043433ms)
+  ✔ injected audit failure rolls back all writes and permits a later retry (41.809825ms)
+  ✔ database enforces facility link and runtime cannot change audit (18.337519ms)
+  ✔ live grants and sign-out revocation are enforced (30.097359ms)
+✔ Slice 1 against a provisioned PostgreSQL cluster (4251.193627ms)
+▶ synthetic two-hospital pilot reuses LIFE HIS with verified database routing
+  ✔ versioned provisioning, separate ownership, no foreign CONNECT and partial state (195.660852ms)
+  ✔ lazy pools and trusted sign-in, stale tab and forged customer selectors (246.096187ms)
+  ✔ equal patient IDs, concurrent production routes and facility-scoped Administration (477.483064ms)
+  ✔ wrong valid pool, disabled customer, removed membership and unreachable database fail closed (327.177166ms)
+  ✔ pool cap, budget accounting, idle eviction and shutdown drain (165.338002ms)
+  ✔ Chrome uses the shared Administration page and prints customer-bound PDF (3147.1882ms)
+  ✔ logical backup and separate Hospital A restore leave Hospital B unchanged (721.056282ms)
+✔ synthetic two-hospital pilot reuses LIFE HIS with verified database routing (8408.629194ms)
+ℹ Observed 4 runtime backends across 2 databases during 40 interleaved requests.
+ℹ Restore matched 24 history tables, department hash, patient, marker and 9 migrations. Archive 301452 bytes.
+✔ Chrome checks appointment contention, retry, queue, slips and staff boundaries (10789.695382ms)
+✔ upgrades preserve OP data and audit history, and migration 006 rolls back on an unexpected dependency (5596.327262ms)
+▶ Slice 2 scheduling constraints, transactions, and scoped queue actions
+  ✔ dated roster, leave, inactive consultant and role/team isolation (75.531197ms)
+  ✔ two staff race for one slot, direct DB constraint, same-key retry, and duplicate-day restriction (74.673576ms)
+  ✔ cancel is scoped and repeatable; committed history remains and frees the slot (65.406589ms)
+  ✔ closed after selection, future check-in, and rollback on an event write failure (102.653863ms)
+  ✔ concurrent independent receptionists return the same check-in chain (52.66658ms)
+  ✔ cancellation and check-in serialize against the same appointment (70.475042ms)
+  ✔ queue revisions, ordering, permissions and explicit Done (143.819977ms)
+✔ Slice 2 scheduling constraints, transactions, and scoped queue actions (3893.273212ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 129663.501125

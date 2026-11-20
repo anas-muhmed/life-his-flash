@@ -17,7 +17,7 @@ const create = 'op.registration.create';
 const can = permission => state.staff?.permissions.includes(permission) ?? false;
 const routeFromUrl = () => nav.some(item => item[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'dashboard';
 const openTab = label => label === 'OP Registration' || label === 'Token Queue' || appointmentTabs.includes(label);
-const retryStorage = staff => 'lifehis.registration-command.' + staff.facilityId + '.' + staff.id;
+const retryStorage = staff => 'lifehis.registration-command.' + (staff.tenantId?staff.tenantId+'.':'') + staff.facilityId + '.' + staff.id;
 const modal = document.querySelector('#dialog');
 const centerManager=createCenterManager({render,scope:()=>state.staff,can,dialog,modal,safeMessage});
 const staffChannel = new BroadcastChannel('lifehis.staff-session');

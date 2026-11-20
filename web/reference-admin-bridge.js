@@ -23,6 +23,7 @@ const canView=tab=>masters[tab]?staff.permissions.includes(masters[tab].permissi
   tab==='Role Master & Employee Role Map' && staff.permissions.includes('admin.roles.manage');
 const config=()=>MASTER[S.adm.tab];
 const canWrite=()=>staff.permissions.includes(masters[S.adm.tab]?.permission+'.write');
+const staffChannel=new BroadcastChannel('lifehis.staff-session');
 let staff,pending=false,refreshToken;
 let adminLoaded=false,searchTimer;
 const blocked=()=>toast('Not connected in this release','','warn');
@@ -291,10 +292,17 @@ ACT.mSave=()=>{
 };
 ACT.quickReg=()=>go('op');
 ACT.openSwitchUser=async()=>{
-  try {await api('/auth/sign-out',{method:'POST'});location.replace('/?signin=1#admin');}
+  try {
+    await api('/auth/sign-out',{method:'POST'});
+    staffChannel.postMessage('changed');
+    location.replace('/?signin=1#admin');
+  }
   catch(error){toast('Could not sign out',esc(error.message),'warn');}
 };
 window.addEventListener('his-session-invalid',()=>location.replace('/?signin=1#admin'));
+staffChannel.onmessage=event=>{
+  if(event.data==='changed') location.replace('/?signin=1#admin');
+};
 
 S.b1={};
 const views=installAdministrationViews({ACT,MODALS,DB,S,api,mutate,esc,card,cardHead,field,input,btn,select,table,td,searchBox,badge,timeZone:()=>staff.timeZone,
