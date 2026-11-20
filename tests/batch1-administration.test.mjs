@@ -70,6 +70,13 @@ test('approved configuration and stricter master edits persist without changing 
   assert.equal((await request(conf+'/settings',{followUpDays:366,revision:1})).status,400);
   assert.equal((await request(conf+'/settings',{displayName:'Synthetic Hospital',revision:1})).status,200);
   assert.equal((await request(conf+'/settings',undefined,reception)).status,403);
+  const staff=(await request('/me',undefined,reception)).data;
+  assert.equal(staff.hospitalName,'Synthetic Hospital');
+  assert.equal(staff.facilityName,'Ernakulam · Main Campus');
+  const branch=await signIn(run.url,run.staff,'branch.reception');
+  const branchStaff=(await request('/me',undefined,branch)).data;
+  assert.equal(branchStaff.hospitalName,branchStaff.facilityName);
+  assert.notEqual(branchStaff.hospitalName,staff.hospitalName);
   const visits=(await request(conf+'/visits')).data;
   assert.equal(visits.length,3);
   const {id,code,name,description,color,revision}=visits[0];
@@ -112,6 +119,12 @@ test('approved configuration and stricter master edits persist without changing 
   const [legacy]=(await run.admin.query("INSERT INTO his.service_centers(facility_id,code,name,type) VALUES('MAIN','SC_IMG','Legacy Code','Diagnostic') RETURNING id,revision")).rows;
   assert.equal((await request(centers+'/'+legacy.id+'/edit',{...center,code:'SC_IMG',name:'Preserved code',revision:legacy.revision})).status,200);
   assert.equal((await request(centers+'/'+legacy.id+'/edit',{...center,code:'SC_OTHER',revision:legacy.revision+1})).status,400);
+  const centerAudit=(await request('/admin/audit?source=his.service_centers')).data.items;
+  const edit=centerAudit.find(row=>row.after?.name==='Preserved code');
+  assert.equal(edit.actorId,'IT01');
+  assert.deepEqual(edit.prior,{code:'SC_IMG',name:'Legacy Code',type:'Diagnostic',active:true,location:''});
+  assert.deepEqual(edit.after,{code:'SC_IMG',name:'Preserved code',type:'Radiology / Imaging',active:true,location:''});
+  assert.equal(centerAudit.find(row=>row.after?.name==='Invalid new code').prior,null);
   const audit=(await request('/admin/audit?source=his.soap_templates')).data.items;
   assert.ok(audit.some(row=>row.actorId==='IT01'));
   assert.ok(audit.every(row=>!JSON.stringify(row).includes('Synthetic summary')));

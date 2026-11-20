@@ -23,7 +23,7 @@ export class IdentityRepository {
   async principal(hash: string) {
     return (await this.db.query<Staff>(`
       SELECT e.id, e.display_name AS "displayName", f.id AS "facilityId",
-             f.name AS "facilityName", f.time_zone AS "timeZone",
+             f.name AS "facilityName", coalesce(settings.display_name,f.name) AS "hospitalName", f.time_zone AS "timeZone",
              ARRAY(
                SELECT DISTINCT p.permission
                FROM his.employee_roles r
@@ -37,6 +37,7 @@ export class IdentityRepository {
       JOIN his.staff_identities i ON i.id = s.identity_id
       JOIN his.employees e ON (e.facility_id, e.id) = (i.facility_id, i.employee_id)
       JOIN his.facilities f ON f.id = e.facility_id
+      LEFT JOIN his.hospital_settings settings ON settings.facility_id = f.id
       WHERE s.token_hash = $1 AND s.revoked_at IS NULL AND s.expires_at > now() AND e.active
     `, [hash]))[0];
   }

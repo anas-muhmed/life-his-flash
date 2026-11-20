@@ -24,6 +24,8 @@ test('Department writes are scoped, dependency-safe and audited atomically', {ti
   const center=ready.data.centers.find(row=>row.active);
   const inactive=ready.data.centers.find(row=>!row.active);
   const branchCenter=(await request(branch)).data.centers.find(row=>row.active);
+  const otherCenter=ready.data.centers.find(row=>row.active && row.id!==center.id);
+  assert.ok(otherCenter);
   const original={code:'dept-demo',name:'Imaging Services',type:'Diagnostic',scId:center.id,hod:'Dr. Demo One'};
   assert.equal((await request(reception)).status,403);
   assert.equal((await request(reception,'',{...original,active:true})).status,403);
@@ -51,13 +53,13 @@ test('Department writes are scoped, dependency-safe and audited atomically', {ti
   assert.equal((await request(it,'',{...original,active:true,name:'Second name'})).data.code,'DUPLICATE_CODE');
   assert.equal((await request(it,'',{...original,active:true,code:'OTHER'})).data.code,'DUPLICATE_NAME');
   assert.equal((await request(branch,'',{...original,scId:branchCenter.id,active:true})).status,201);
-  const edit=await request(reviewer,'/'+id+'/edit',{...original,name:'Imaging Annex',hod:'Dr. Demo Two',revision:0});
+  const edit=await request(reviewer,'/'+id+'/edit',{...original,name:'Imaging Annex',hod:'Dr. Demo Two',scId:otherCenter.id,revision:0});
   assert.equal(edit.status,200);
   assert.equal(edit.data.revision,1);
   const after=await current();
   for(const key of ['created_user','created_user_id','created_date','created_time','created_ip','created_at']) assert.deepEqual(after[key],before[key]);
   for(const key of ['updated_by_name','updated_user_id','updated_date','updated_time','updated_ip','updated_at']) assert.ok(after[key],key);
-  assert.deepEqual([after.name,after.hod],['Imaging Annex','Dr. Demo Two']);
+  assert.deepEqual([after.name,after.hod,after.service_center_id],['Imaging Annex','Dr. Demo Two',otherCenter.id]);
   assert.equal((await request(it,'/'+id+'/edit',{...original,revision:0})).data.code,'DEPARTMENT_CHANGED');
 
   await run.admin.query(`ALTER TABLE his.z_departments ADD CONSTRAINT synthetic_department_audit_failure
@@ -90,6 +92,14 @@ test('Department writes are scoped, dependency-safe and audited atomically', {ti
   assert.equal(history[2].prior.active,true);
   assert.equal(history[2].after.active,false);
   assert.equal(history[3].after.active,true);
+  const projected=await fetch(run.url+'/api/v1/admin/audit?source=his.departments',{headers:{cookie:it}});
+  assert.equal(projected.status,200);
+  const {items}=await projected.json();
+  const remapped=items.find(row=>row.after?.mapping_changed);
+  assert.ok(remapped);
+  assert.equal(remapped.after.name,'Imaging Annex');
+  assert.equal('service_center_id' in remapped.after,false);
+  assert.equal('hod' in remapped.after,false);
   t.diagnostic(JSON.stringify(Object.fromEntries(Object.entries({list:visible,create:created,edit,deactivate:disabled})
     .map(([key,value])=>[key,{ms:Number(value.ms.toFixed(2)),timing:value.timing}]))));
 });

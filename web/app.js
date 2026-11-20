@@ -5,7 +5,7 @@ import '@fontsource/inter/latin-700.css';
 import '@fontsource/jetbrains-mono/latin-500.css';
 import './style.css';
 import { createCenterManager } from './service-centers.js';
-import { api, RequestError, setApiStaff } from './http.js';
+import { api, newRetryKey, RequestError, setApiStaff } from './http.js';
 import { btn, esc, ic, nav, opTabs, pageHead, drawIcons } from './ui.js';
 import { appointmentTabs, createScheduling } from './scheduling.js';
 import { blankForm, registrationView, queueView, queueSide } from './registration.js';
@@ -26,7 +26,8 @@ const state = {
   form:blankForm(), searchTerm:'', searchOutcome:null, collapsed:false, signingIn:false, submitting:false,
   pendingKey:null, consultantQueue:null, consultantQueueError:null, queueDoctor:'',
 };
-const scheduling=createScheduling({render,can,scope:()=>state.staff,printToken,showAppointments:()=>{state.tab='OP Appointments';render();}});
+const scheduling=createScheduling({render,can,scope:()=>state.staff,printToken,openTokenQueue,
+  showAppointments:()=>{state.tab='OP Appointments';render();}});
 let laneRequest=0;
 let globalSearchSequence=0;
 let mobileSearchSequence=0;
@@ -37,7 +38,7 @@ function opView() {
   const allowed = can(view) || can('op.queue.view') || can('op.appointments.view');
   if (!allowed) return pageHead('OP Management','Registration and token queue') + '<p class="alert">Your staff role cannot access this workspace.</p>';
   const actions = btn('Print token slip',{action:'print-token',icon:'printer',disabled:!state.result}) +
-    (can(view) ? btn('New registration',{action:'new-registration',icon:'user-plus',primary:true}) : '');
+    (can(create) ? btn('New registration',{action:'new-registration',icon:'user-plus',primary:true}) : '');
   const tabs = `<div class="grid grid-cols-2 gap-2 md:grid-cols-5" role="group" aria-label="OP features">${opTabs.map(([label,icon])=>{
     const active = state.tab === label;
     const disabled = (label === 'OP Registration' && !can(view)) || (label === 'Token Queue' && !can('op.queue.view')) ||
@@ -45,7 +46,7 @@ function opView() {
     return `<button type="button" id="op-tab-${label.toLowerCase().replaceAll(/[^a-z]+/g,'-')}" data-action="op-tab" data-value="${esc(label)}" aria-pressed="${active}" ${disabled?'disabled':''}
       class="module-tab ${active?'module-tab-active':''} disabled:cursor-not-allowed disabled:opacity-50">${ic(icon)}${esc(label)}${openTab(label) ? '' : '<span class="badge" aria-hidden="true">Later</span>'}</button>`;
   }).join('')}</div>`;
-  const content = state.tab === 'OP Registration' ? registrationView(state,can(create))
+  const content = state.tab === 'OP Registration' ? registrationView(state,can(create),can('op.queue.view'))
     : state.tab === 'Token Queue' ? `<div class="mt-5">${currentQueueView()}</div>`
     : appointmentTabs.includes(state.tab) ? scheduling.view(state.tab)
       : '<p class="card mt-5 p-5">' + esc(state.tab) + ' is unavailable in Slice 1 and Slice 2.</p>';
@@ -217,7 +218,7 @@ function navigate(route) {
 }
 
 function newRegistration() {
-  if (state.submitting) return;
+  if (!can(create) || state.submitting) return;
   state.tab='OP Registration';
   state.form=blankForm(state.options);
   state.result=null;
@@ -229,6 +230,16 @@ function newRegistration() {
   mobileSearchSequence++;
   navigate('op');
   document.querySelector('#reg-mobile')?.focus();
+}
+
+function openTokenQueue(consultantId='') {
+  if (!can('op.queue.view') || state.queueBusy) return;
+  state.queueDoctor=consultantId;
+  state.queueLane=null;
+  state.queueLaneError=null;
+  state.queueNotice=null;
+  state.tab='Token Queue';
+  navigate('op');
 }
 
 function setRetry(key) {
@@ -301,7 +312,7 @@ async function submitRegistration(form) {
     return;
   }
   const operator=state.staff;
-  setRetry(state.pendingKey ?? crypto.randomUUID());
+  setRetry(state.pendingKey ?? newRetryKey());
   state.submitting=true;
   render();
   try {
@@ -411,7 +422,7 @@ function printToken(item) {
   dialog(`<div class="border-b border-slate-200 p-4"><h2 id="dialog-title" class="text-lg font-semibold">Token slip preview</h2></div>
     <div class="bg-slate-50 p-5">
       <div id="print-slip" class="mx-auto max-w-65 rounded-md border border-slate-200 bg-white p-4 text-center">
-        <div class="font-semibold">LIFE Multispeciality Hospital</div><div class="my-3 border-t border-dashed border-slate-300"></div>
+        <div class="font-semibold">${esc(state.staff.hospitalName)}</div><div class="my-3 border-t border-dashed border-slate-300"></div>
         <div class="text-slate-500 uppercase">Token</div><div class="text-4xl font-bold">${esc(item.code)}</div>
         <p class="mt-2 font-semibold">${esc(item.consultantName)}</p>
         <p class="mt-2 text-slate-600">${esc(item.patientName)} · ${esc(item.uhid)}</p><p>${esc(item.serviceDay)}</p>
@@ -431,7 +442,10 @@ async function patientDetail(index) {
     state.selectedPatient=patient;
     dialog(`<div class="p-5"><h2 id="dialog-title" class="text-lg font-semibold">${esc(patient.name)}</h2>
       <p class="mt-1 font-mono">${esc(patient.uhid)}</p><p class="mt-3">${esc(patient.mobile)} · ${esc(patient.sex)} · Age at registration ${esc(patient.ageAtRegistration)}</p>
-      <div class="mt-5 flex justify-end gap-2">${btn('Close',{action:'close-dialog'})}${btn('OP bill',{action:'search-billing',icon:'receipt',primary:true})}</div>
+      <div class="mt-5 flex flex-wrap justify-end gap-2">${btn('Close',{action:'close-dialog'})}
+        ${btn('OP bill',{action:'search-billing',icon:'receipt'})}
+        ${can('op.appointments.book') && can('op.appointments.view')
+          ? btn('Book appointment',{action:'search-book',icon:'calendar-days',primary:true}) : ''}</div>
       </div>`);
   } catch (error) {
     if (state.staff === operator && startedAt===globalSearchSequence) { state.banner=safeMessage(error); render(); }
@@ -462,7 +476,7 @@ root.addEventListener('submit',async event=>{
 
 root.addEventListener('input',event=>{
   const field=event.target;
-  if (field.id==='appointment-patient-lookup') scheduling.input(field.value);
+  if (field.id==='appointment-patient-lookup') scheduling.input(field);
   if (field.id==='gsearch') updateSearch(field.value);
   if (!field.closest('#register-form') || !field.name) return;
   state.form[field.name]=field.value;
@@ -489,7 +503,8 @@ root.addEventListener('change',event=>{
 const actions = {
   'collapse':()=>{ state.collapsed=!state.collapsed; render(); },
   'new-registration':newRegistration,
-  'open-queue':()=>{ state.tab='Token Queue'; navigate('op'); },
+  'open-queue':()=>openTokenQueue(),
+  'registration-queue':()=>openTokenQueue(state.result?.consultant.id),
   'return-op':()=>navigate('op'),
   'op-tab':button=>{ state.tab=button.dataset.value; render(); hydrate(); },
   'print-token':()=>{
@@ -510,6 +525,12 @@ const actions = {
     navigate('op-billing');
   },
   'search-patient':button=>void patientDetail(Number(button.dataset.index)),
+  'search-book':()=>{
+    if (!can('op.appointments.book') || !can('op.appointments.view') || !state.selectedPatient ||
+        !scheduling.selectPatient(state.selectedPatient)) return;
+    state.tab='OP Appointments';
+    navigate('op');
+  },
   'search-billing':()=>{
     state.handoff={patient:state.selectedPatient};
     state.handoffPayment=null;

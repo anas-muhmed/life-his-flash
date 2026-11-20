@@ -16,7 +16,7 @@ export const signIn = Type.Object({
   password: Type.String({ minLength: 1, maxLength: 256 }),
 }, options);
 export const staff = Type.Object({
-  id: label, displayName: label, facilityId: label, facilityName: label, timeZone: label, permissions: Type.Array(label),
+  id: label, displayName: label, facilityId: label, facilityName: label, hospitalName: label, timeZone: label, permissions: Type.Array(label),
 });
 export const patient = Type.Object({
   id, uhid: label, name: label, mobile: label, ageAtRegistration: nonnegative, sex: label,

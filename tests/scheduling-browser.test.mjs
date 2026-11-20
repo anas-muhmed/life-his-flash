@@ -9,7 +9,15 @@ test('Chrome checks appointment contention, retry, queue, slips and staff bounda
   const run=await startLocal();
   let browser;
   t.after(async()=>{try { await browser?.close(); } finally { await run.stop(); }});
-  browser=await chromium.launch({headless:true,executablePath:process.env.HIS_CHROME || '/usr/bin/google-chrome'});
+  browser=await chromium.launch({headless:true,executablePath:process.env.HIS_CHROME || '/usr/bin/google-chrome',
+    args:['--host-resolver-rules=MAP lifehis-test.invalid 127.0.0.1','--no-proxy-server']});
+  const url=run.url.replace('127.0.0.1','lifehis-test.invalid');
+  const login='it.admin@lifehis.test';
+  const signedIn=await run.app.inject({method:'POST',url:'/api/v1/auth/sign-in',payload:{login,password:run.staff[login]}});
+  assert.equal(signedIn.statusCode,200);
+  const cookie=signedIn.headers['set-cookie'].split(';')[0];
+  assert.equal((await run.app.inject({method:'POST',url:'/api/v1/admin/configuration/settings',headers:{cookie},
+    payload:{displayName:'Synthetic OP Demo Hospital',revision:0}})).statusCode,200);
   const errors=[];
   const button=(page,name)=>page.getByRole('button',{name,exact:true});
   const signIn=async alias=>{
@@ -17,7 +25,7 @@ test('Chrome checks appointment contention, retry, queue, slips and staff bounda
     const page=await context.newPage();
     page.setDefaultTimeout(10_000);
     page.on('pageerror',err=>errors.push(err.message));
-    await page.goto(run.url+'/#op');
+    await page.goto(url+'/#op');
     const email=alias+'@lifehis.test';
     await page.getByLabel('Staff email').fill(email);
     await page.getByLabel('Password').fill(run.staff[email]);
@@ -32,6 +40,7 @@ test('Chrome checks appointment contention, retry, queue, slips and staff bounda
     await page.screenshot({path:resolve(dir,name+'.png'),fullPage:true});
   };
   const [a,b]=await Promise.all(['reception.one','reception.two'].map(signIn));
+  assert.equal(await a.evaluate(()=>window.isSecureContext),false);
   const openAppointments=async page=>{
     await button(page,'OP Appointments').click();
     await page.getByLabel('Appointment date',{exact:true}).waitFor();
@@ -69,6 +78,16 @@ test('Chrome checks appointment contention, retry, queue, slips and staff bounda
   assert.equal(await firstSlot.getAttribute('aria-pressed'),'true');
   await firstSlot.click();
   assert.equal(await firstSlot.getAttribute('aria-pressed'),'false');
+  await a.getByLabel('Search patient, UHID or mobile').fill('Asha');
+  await button(a,'View patient').click();
+  await button(a.getByRole('dialog'),'Book appointment').click();
+  await a.getByText(/Asha Fixture · LH-/).waitFor();
+  await firstSlot.click();
+  assert.equal(await button(a,'Book appointment').isEnabled(),true);
+  await a.getByLabel('Patient lookup for appointment',{exact:true}).fill('Ravi');
+  assert.equal(await button(a,'Book appointment').isEnabled(),false);
+  await a.getByText('Select a patient. · Slot 09:00',{exact:true}).waitFor();
+  await firstSlot.click();
   await openAppointments(b);
   await Promise.all([pick(a,'Asha'),pick(b,'Ravi')]);
   const results=await Promise.all([book(a),book(b)]);
@@ -98,11 +117,16 @@ test('Chrome checks appointment contention, retry, queue, slips and staff bounda
   assert.equal(checked[1].data.tokenId,issued.tokenId);
   await button(winner,'Print checked-in token').click();
   await winner.getByRole('dialog').getByText(issued.code,{exact:true}).waitFor();
+  await winner.getByRole('dialog').getByText('Synthetic OP Demo Hospital',{exact:true}).waitFor();
   await screenshot(winner,'token-slip');
   await winner.evaluate(()=>{window.print=()=>{window.document.body.dataset.printProbe='yes';};});
   await button(winner,'Print').click();
   assert.equal(await winner.locator('body').getAttribute('data-print-probe'),'yes');
   await button(winner,'Close').click();
+  await button(winner,'View in token queue').click();
+  await row(winner,issued.code).waitFor();
+  assert.equal(await winner.getByLabel('Consultant queue').inputValue(),'DR01');
+  await openAppointments(winner);
 
   await loser.reload();
   await openAppointments(loser);
@@ -142,7 +166,7 @@ test('Chrome checks appointment contention, retry, queue, slips and staff bounda
   const leaveDay=new Date(Date.parse(today)+2*86_400_000).toISOString().slice(0,10);
   await day.fill(leaveDay);
   await a.getByText('On leave · 0 free',{exact:true}).waitFor();
-  await a.getByText('Roster and leave editing are future functionality.',{exact:true}).waitFor();
+  await a.getByText('Roster and leave are managed in Administration → OPD Scheduling Master.',{exact:true}).waitFor();
   await button(a,'View slots for Dr. Arun Demo').click();
   assert.equal(await a.getByLabel('Appointment date',{exact:true}).inputValue(),leaveDay);
   assert.equal(await a.getByLabel('Consultant',{exact:true}).inputValue(),'DR01');

@@ -141,6 +141,10 @@ test('capture v16 source and connected master layout at matching viewports',{ski
         await back(page);
         await tile(page,title).waitFor();
       }
+      await tile(page,'Audit Log').click();
+      await page.getByRole('columnheader',{name:'Event',exact:true}).waitFor();
+      assert.deepEqual(await page.getByRole('columnheader').allTextContents(),['Time','User','Module','Event']);
+      await shot('audit-log');
       await page.context().close();
     }
   }

@@ -20,7 +20,7 @@ export function signInView(error, pending) {
 export function shell(state, body, can) {
   const section = nav.find(row => row[0] === state.route)?.[1] ?? 'Dashboard';
   const collapsed=state.collapsed;
-  const registration=can('op.registration.view');
+  const registration=can('op.registration.create');
   return `<div class="flex h-dvh min-h-0">
     <aside class="flex shrink-0 flex-col border-r border-slate-200 bg-white ${collapsed ? 'w-14' : 'w-[252px]'}">
       <div class="flex min-h-14 items-center justify-between gap-2 border-b border-slate-100 px-3">
@@ -46,7 +46,7 @@ export function shell(state, body, can) {
     </aside>
     <div class="flex min-w-0 flex-1 flex-col">
       <header class="flex h-14 shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-5">
-        <div class="hidden min-w-0 items-center gap-1.5 text-slate-500 lg:flex"><span class="truncate">LIFE Multispeciality Hospital</span>${ic('chevron-right')}<strong class="truncate text-slate-900">${esc(section)}</strong></div>
+        <div class="hidden min-w-0 items-center gap-1.5 text-slate-500 lg:flex"><span class="truncate">${esc(state.staff.hospitalName)}</span>${ic('chevron-right')}<strong class="truncate text-slate-900">${esc(section)}</strong></div>
         ${can('patient.search') ? `<div id="global-search" class="relative ml-auto w-[min(350px,46vw)]">
           <label class="flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-slate-500">${ic('search')}
           <span class="sr-only">Search patient, UHID or mobile</span>
@@ -66,7 +66,7 @@ export function shell(state, body, can) {
 
 export function dashboard(state, can) {
   const date = new Intl.DateTimeFormat('en-IN',{dateStyle:'full',timeZone:state.staff.timeZone}).format(new Date());
-  const actions = (can('op.registration.view') ? btn('New registration',{action:'new-registration',icon:'user-plus',primary:true}) : '') +
+  const actions = (can('op.registration.create') ? btn('New registration',{action:'new-registration',icon:'user-plus',primary:true}) : '') +
     (can('op.queue.view') ? btn('Open token queue',{action:'open-queue',icon:'list-ordered'}) : '');
   return pageHead('Dashboard',date,actions) + (can('op.queue.view')
     ? queueView(state.queue,state.staff.timeZone,state.queueError)

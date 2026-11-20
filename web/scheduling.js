@@ -1,4 +1,4 @@
-import { api, RequestError } from './http.js';
+import { api, newRetryKey, RequestError } from './http.js';
 import { btn, cardHead, esc } from './ui.js';
 
 function failure(error) {
@@ -8,7 +8,7 @@ function failure(error) {
 
 export const appointmentTabs = ['OP Appointments','Doctor Availability'];
 
-export function createScheduling({ render, can, scope, printToken, showAppointments }) {
+export function createScheduling({ render, can, scope, printToken, openTokenQueue, showAppointments }) {
   let state;
   let sequence=0;
   const reset=()=>{
@@ -55,12 +55,13 @@ export function createScheduling({ render, can, scope, printToken, showAppointme
   }
 
   function booking(d) {
+    const canBook=can('op.appointments.book');
     const doctor=d.consultants.find(x=>x.id===state.doctor);
     const selection=doctor?.slots.find(x=>x.id===state.slot);
     const results=state.matches ? (state.matches.items.length ? `<ul class="divide-y divide-slate-100 rounded-lg border border-slate-200">
       ${state.matches.items.map(item=>`<li><button type="button" class="w-full px-3 py-2 text-left hover:bg-slate-50" data-action="appt-patient" data-id="${esc(item.id)}">${esc(item.name)} · ${esc(item.uhid)}</button></li>`).join('')}
       </ul>${state.matches.hasMore ? '<p class="text-slate-500">Refine your search for more matches.</p>' : ''}` : '<p class="listen">No patient matches.</p>') : '';
-    return `<div class="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+    return `<div class="grid gap-4 ${canBook?'lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]':''}">
       <section class="card">${cardHead('Consultant schedule','One booking per slot · local synthetic roster')}
         <div class="space-y-4 px-5 pb-5">
           <label><span class="label">Consultant</span><select id="schedule-doctor" aria-label="Consultant" class="input" ${state.busy?'disabled':''}>
@@ -68,20 +69,20 @@ export function createScheduling({ render, can, scope, printToken, showAppointme
           <p class="listen">${esc(doctor?.availability ?? 'No consultant available')}</p>
           <div class="flex flex-wrap gap-2" aria-label="Appointment slots">
             ${(doctor?.slots ?? []).map(x=>`<button type="button" class="btn ${state.slot===x.id?'btn-primary':''}" data-action="appt-slot" data-id="${esc(x.id)}"
-              aria-pressed="${state.slot===x.id}" ${x.booked || state.busy || !can('op.appointments.book')?'disabled':''}>
+              aria-pressed="${state.slot===x.id}" ${x.booked || state.busy || !canBook?'disabled':''}>
               ${esc(x.time)} · ${x.booked?'Booked':'Available'}</button>`).join('')}
           </div>
         </div>
       </section>
-      <section class="card">${cardHead('Book appointment','Select an existing patient and slot')}
+      ${canBook?`<section class="card">${cardHead('Book appointment','Select an existing patient and slot')}
         <div class="space-y-3 px-5 pb-5">
           <label><span class="label">Patient lookup for appointment</span><input id="appointment-patient-lookup" class="input" type="search" maxlength="80" value="${esc(state.term)}" placeholder="Name, UHID or mobile" ${state.busy || !can('patient.search')?'disabled':''}></label>
           ${btn('Find patient',{action:'appt-search',disabled:state.busy || !can('patient.search')})}
           ${results}
           <p class="listen">${state.patient?esc(state.patient.name+' · '+state.patient.uhid):'Select a patient.'} ${selection?' · Slot '+esc(selection.time):''}</p>
-          ${btn(state.busy?'Working…':'Book appointment',{action:'appt-book',primary:true,disabled:state.busy||!state.patient||!selection||!can('op.appointments.book')})}
+          ${btn(state.busy?'Working…':'Book appointment',{action:'appt-book',primary:true,disabled:state.busy||!state.patient||!selection})}
         </div>
-      </section>
+      </section>`:''}
     </div>`;
   }
 
@@ -97,10 +98,11 @@ export function createScheduling({ render, can, scope, printToken, showAppointme
           <strong>${esc(x.name)}</strong><p class="mt-1 text-slate-600">${esc(x.availability)} · ${x.slots.filter(s=>!s.booked).length} free</p>
           ${can('op.appointments.book') && x.availability==='Open' ? `<button type="button" class="btn mt-2" data-action="appt-view-slots" data-id="${esc(x.id)}"
             aria-label="View slots for ${esc(x.name)}">View slots</button>` : ''}</div>`).join('')}</div>
-        <p class="px-5 pb-4 text-slate-500">Roster and leave editing are future functionality.</p></section>`:
+        <p class="px-5 pb-4 text-slate-500">Roster and leave are managed in Administration → OPD Scheduling Master.</p></section>`:
         `${booking(d)}
-        ${state.checked?`<div class="card flex items-center justify-between p-4"><span>${esc(state.checked.appointment.patientName)} · token ${esc(state.checked.code)}</span>
-          ${btn('Print checked-in token',{action:'appt-print',icon:'printer'})}</div>`:''}
+        ${state.checked?`<div class="card flex flex-wrap items-center justify-between gap-2 p-4"><span>${esc(state.checked.appointment.patientName)} · token ${esc(state.checked.code)}</span>
+          <div class="flex flex-wrap gap-2">${can('op.queue.view') ? btn('View in token queue',{action:'appt-queue',icon:'list-ordered'}) : ''}
+          ${btn('Print checked-in token',{action:'appt-print',icon:'printer'})}</div></div>`:''}
         <section class="card">${cardHead('Appointments on '+d.day,'Check-in is offered on the facility service date')}
           <div class="overflow-x-auto"><table class="w-full"><thead class="bg-slate-50"><tr>${['Time','Patient','UHID','Consultant','Status','Actions'].map(x=>`<th class="table-cell" scope="col">${x}</th>`).join('')}</tr></thead>
             <tbody>${d.appointments.map(row=>appointmentRow(row,d)).join('')||'<tr><td colspan="6" class="table-cell">No appointments on this date.</td></tr>'}</tbody></table></div>
@@ -119,6 +121,27 @@ export function createScheduling({ render, can, scope, printToken, showAppointme
       state.doctor=target.value; state.slot=null; state.key=null;
       render();
     }
+  }
+
+  function input(field) {
+    if (field.value===state.term) return;
+    state.term=field.value;
+    if (!state.patient && !state.matches) return;
+    state.patient=null;
+    state.matches=null;
+    state.key=null;
+    render();
+  }
+
+  function selectPatient(patient) {
+    if (state.busy) return false;
+    state.patient=patient;
+    state.term=patient.uhid;
+    state.matches=null;
+    state.slot=null;
+    state.key=null;
+    state.notice=null;
+    return true;
   }
 
   async function handle(action,button) {
@@ -142,9 +165,18 @@ export function createScheduling({ render, can, scope, printToken, showAppointme
       printToken({code,patientName:appointment.patientName,uhid:appointment.uhid,consultantName:appointment.consultantName,serviceDay:appointment.day});
       return;
     }
+    if (action==='appt-queue' && state.checked) {
+      openTokenQueue(state.checked.appointment.consultantId);
+      return;
+    }
     if (state.busy) return;
     state.busy=true;
     state.notice=null;
+    if (action==='appt-search') {
+      state.patient=null;
+      state.matches=null;
+      state.key=null;
+    }
     render();
     try {
       if (action==='appt-search') {
@@ -156,7 +188,7 @@ export function createScheduling({ render, can, scope, printToken, showAppointme
       }
       let result;
       if (action==='appt-book' && state.patient && state.slot) {
-        state.key ??= crypto.randomUUID();
+        state.key ??= newRetryKey();
         result=await api('/op/appointments',{body:{patientId:state.patient.id,slotId:state.slot},key:state.key});
         if (actor!==scope() || state!==previous) return;
         state.notice={text:result.appointment.patientName+' · '+result.appointment.time+' · '+result.appointment.status};
@@ -183,5 +215,5 @@ export function createScheduling({ render, can, scope, printToken, showAppointme
       if(actor===scope() && state===previous) { state.busy=false;render(); }
     }
   }
-  return { reset,load,view,change,handle,input(value){state.term=value;} };
+  return { reset,load,view,change,handle,input,selectPatient };
 }

@@ -5,11 +5,14 @@ import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { chromium } from 'playwright';
 import { startLocal } from '../scripts/local-runtime.mjs';
+import { makeApp } from '../dist/server/app.js';
 
 test('staff browser registration, handoffs and search persist across isolated sessions', {timeout:120_000}, async t => {
   const run=await startLocal();
   t.after(()=>run.stop());
-  const browser=await chromium.launch({executablePath:process.env.HIS_CHROME || '/usr/bin/google-chrome',headless:true});
+  // Exercise the same browser security context as HTTP on the office LAN.
+  const browser=await chromium.launch({executablePath:process.env.HIS_CHROME || '/usr/bin/google-chrome',headless:true,
+    args:['--host-resolver-rules=MAP lifehis-test.invalid 127.0.0.1','--no-proxy-server']});
   t.after(()=>browser.close());
   const errors=[];
   const external=[];
@@ -17,13 +20,14 @@ test('staff browser registration, handoffs and search persist across isolated se
   if (shots) await mkdir(shots,{recursive:true});
 
   async function staffPage(alias, route='op') {
+    const origin=alias==='reception.one'?run.url.replace('127.0.0.1','lifehis-test.invalid'):run.url;
     const context=await browser.newContext({viewport:{width:1440,height:1000},timezoneId:'Asia/Kolkata'});
     const page=await context.newPage();
     page.on('pageerror',error=>errors.push(error.message));
     page.on('request',request=>{
-      if (!request.url().startsWith(run.url)) external.push(new URL(request.url()).origin);
+      if (new URL(request.url()).origin!==origin) external.push(new URL(request.url()).origin);
     });
-    await page.goto(run.url+'/#'+route);
+    await page.goto(origin+'/#'+route);
     await page.getByRole('heading',{name:'Staff sign-in'}).waitFor();
     await page.getByLabel('Staff email').fill(alias+'@lifehis.test');
     await page.getByLabel('Password').fill(run.staff[alias+'@lifehis.test']);
@@ -36,6 +40,8 @@ test('staff browser registration, handoffs and search persist across isolated se
   }
 
   const first=await staffPage('reception.one');
+  assert.equal(await first.evaluate(()=>window.isSecureContext),false);
+  assert.equal(await first.evaluate(()=>typeof crypto.randomUUID),'undefined');
   await first.getByRole('heading',{name:'Patient details',exact:true}).waitFor();
   await first.evaluate(()=>document.fonts.ready);
   await writeShot(first,'registration');
@@ -62,6 +68,10 @@ test('staff browser registration, handoffs and search persist across isolated se
   await first.getByRole('heading',{name:'Token slip preview'}).waitFor();
   await first.locator('#print-slip').getByText(saved.token.code,{exact:true}).waitFor();
   await first.getByRole('button',{name:'Close',exact:true}).click();
+  await first.getByRole('button',{name:'View in token queue',exact:true}).click();
+  await first.getByRole('cell',{name:saved.token.code,exact:true}).waitFor();
+  assert.equal(await first.getByLabel('Consultant queue').inputValue(),'DR02');
+  await first.getByRole('button',{name:'OP Registration',exact:true}).click();
   await first.getByRole('button',{name:'Preview OP Billing'}).click();
   await first.getByText('Unposted',{exact:true}).waitFor();
 
@@ -93,6 +103,33 @@ test('staff browser registration, handoffs and search persist across isolated se
       address:'',category:'General',departmentId:'D02',consultantId:'DR01',visitMode:'Walk-in'},
   });
   assert.equal(denied.status(),403);
+
+  const admin=await staffPage('it.admin');
+  await admin.getByText('This role has read-only OP registration access.',{exact:true}).waitFor();
+  assert.equal(await admin.getByRole('button',{name:'New registration',exact:true}).count(),0);
+  await admin.getByLabel('Search patient, UHID or mobile').fill(saved.patient.uhid);
+  await admin.getByRole('button',{name:'View patient'}).click();
+  assert.equal(await admin.getByRole('dialog').getByRole('button',{name:'Book appointment'}).count(),0);
+  await admin.getByRole('button',{name:'Close',exact:true}).click();
+  await admin.getByRole('button',{name:'OP Appointments',exact:true}).click();
+  await admin.getByRole('heading',{name:'Consultant schedule',exact:true}).waitFor();
+  assert.equal(await admin.getByRole('button',{name:'Book appointment',exact:true}).count(),0);
+  const schedule=await (await admin.request.get(run.url+'/api/v1/op/schedule')).json();
+  const slotId=schedule.consultants.find(row=>row.id==='DR01').slots[0].id;
+  const options={headers:{'idempotency-key':crypto.randomUUID()},data:{
+    firstName:'Denied',lastName:'Fixture',mobile:'0000000045',age:33,sex:'Other',
+    address:'',category:'General',departmentId:'D02',consultantId:'DR01',visitMode:'Walk-in',
+  }};
+  assert.equal((await admin.request.post(run.url+'/api/v1/patients/registrations',options)).status(),403);
+  assert.equal((await admin.request.post(run.url+'/api/v1/op/appointments',{
+    headers:options.headers,data:{patientId:saved.patient.id,slotId},
+  })).status(),403);
+  await admin.getByRole('button',{name:'Token Queue',exact:true}).click();
+  await admin.getByRole('cell',{name:saved.token.code,exact:true}).waitFor();
+  assert.equal(await admin.getByRole('button',{name:'Call next',exact:true}).count(),0);
+  assert.equal((await admin.request.post(run.url+'/api/v1/op/queue/actions',{
+    data:{consultantId:'DR02',tokenId:saved.token.id,revision:0,action:'Call'},
+  })).status(),403);
 
   const reviewer=await staffPage('master.viewer','admin');
   await reviewer.getByRole('heading',{name:'Service & tariff master'}).waitFor();
@@ -131,9 +168,19 @@ test('staff browser registration, handoffs and search persist across isolated se
     WHERE p.id=$1`,[saved.patient.id])).rows[0];
   assert.deepEqual(row,{birth_date:'1988-01-01',consultant_id:'DR02',code:saved.token.code});
 
+  await run.app.close();
+  const restarted=await makeApp({databaseUrl:run.runtime,staticPath:resolve('web/dist'),logger:false});
+  t.after(()=>restarted.close());
+  await restarted.listen({host:'127.0.0.1',port:Number(new URL(run.url).port)});
+  await second.reload();
+  await second.getByLabel('Search patient, UHID or mobile').fill(saved.patient.uhid);
+  await second.getByRole('button',{name:'View patient'}).waitFor();
+  await second.getByRole('button',{name:'Token Queue',exact:true}).click();
+  await second.getByRole('cell',{name:saved.token.code,exact:true}).waitFor();
+
   assert.deepEqual(errors,[]);
   assert.deepEqual(external,[]);
   const reference=await readFile(new URL('../reference/LIFE-HIS-Flash (9).html',import.meta.url));
   assert.equal(createHash('sha256').update(reference).digest('hex'),'2653117d3b518af4aaeb8ae954b38d4ab0924faa5f7b2e503534772739373127');
-  t.diagnostic('Chrome '+browser.version()+' · 1440×1000 · five isolated staff profiles · zero page errors/external requests.');
+  t.diagnostic('Chrome '+browser.version()+' · 1440×1000 · six synthetic staff profiles · HTTP without a secure context · Fastify restart against the same disposable PostgreSQL · zero page errors/external requests.');
 });

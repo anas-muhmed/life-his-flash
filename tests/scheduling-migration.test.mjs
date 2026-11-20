@@ -57,7 +57,7 @@ test('upgrades preserve OP data and audit history, and migration 006 rolls back 
     await migrate(client);
     assert.deepEqual((await client.query('SELECT * FROM his.z_departments ORDER BY event_id')).rows,legacyHistory);
     const installed=(await client.query('SELECT filename FROM public.his_migrations ORDER BY filename')).rows.map(x=>x.filename);
-    assert.deepEqual(installed,['001_foundation.sql','002_mobile_lookup.sql','003_op_scheduling.sql','004_administration_audit.sql','005_department_master.sql','006_single_his_audit_schema.sql','007_audit_provisioning.sql','008_admin_roles_and_audit_feed.sql','009_admin_configuration.sql']);
+    assert.deepEqual(installed,['001_foundation.sql','002_mobile_lookup.sql','003_op_scheduling.sql','004_administration_audit.sql','005_department_master.sql','006_single_his_audit_schema.sql','007_audit_provisioning.sql','008_admin_roles_and_audit_feed.sql','009_admin_configuration.sql','011_admin_master_audit_details.sql']);
     assert.deepEqual((await client.query('SELECT '+tokenColumns+' FROM his.op_tokens ORDER BY queue_position')).rows,oldRows);
     assert.deepEqual((await index()).rows,oldIndex);
     assert.deepEqual((await departments()).rows,oldDepartments);

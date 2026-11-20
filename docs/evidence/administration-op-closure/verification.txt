@@ -1,0 +1,60 @@
+> lifehis-flash@0.1.0 test
+> npm run build && node --test --test-concurrency=1 tests/*.test.mjs
+> lifehis-flash@0.1.0 build
+> npm run build:api && npm run build:web
+> lifehis-flash@0.1.0 build:api
+> lifehis-flash@0.1.0 build:web
+✓ built in 2.13s
+✔ Chrome verifies Service Center create, search, edit, duplicate handling and status (18011.080236ms)
+✔ Service Center API, append-only history and authenticated metadata (7250.856765ms)
+✔ audit-table detects gaps, repairs supported tables, preserves history and fails closed (7450.983052ms)
+✔ registered features stay denied until a scoped role grant; revocation and guarded administration are audited (5560.64401ms)
+✔ approved configuration and stricter master edits persist without changing established rules (5282.302847ms)
+✔ v16 Administration workflow saves configuration, delegates a registered feature and shows protected history in Chrome (16402.444413ms)
+✔ capture v16 source and connected master layout at matching viewports (34981.83781ms)
+✔ staff browser registration, handoffs and search persist across isolated sessions (24338.016936ms)
+ℹ Chrome 156.0.8078.47 · 1440×1000 · six synthetic staff profiles · HTTP without a secure context · Fastify restart against the same disposable PostgreSQL · zero page errors/external requests.
+✔ Chrome acceptance exercises navigation, form controls, safe slips and staff switching (26010.408952ms)
+ℹ Checking navigation.
+ℹ Checking search.
+ℹ Checking fields.
+ℹ Checking registration.
+ℹ Checking queue.
+ℹ Chrome print PDF contained only the chosen synthetic slip.
+ℹ Checking switching.
+ℹ Checking retry-conflict.
+ℹ Checking observer.
+ℹ All 12 route labels, OP feature tabs, field options, guarded handoffs, row slip print, same-tab account switch, second-tab invalidation and stale-cookie rejection exercised.
+✔ Chrome Department Master preserves the prototype controls and shares saved rows (16841.575613ms)
+✔ Department writes are scoped, dependency-safe and audited atomically (9824.682662ms)
+ℹ {"list":{"ms":12.54,"timing":"db;dur=12.563, dbmax;dur=4.190, queries;desc=\"4\", acquire;dur=0.000"},"create":{"ms":43.03,"timing":"db;dur=31.579, dbmax;dur=21.653, queries;desc=\"6\", acquire;dur=0.083"},"edit":{"ms":30.92,"timing":"db;dur=21.100, dbmax;dur=6.399, queries;desc=\"7\", acquire;dur=0.383"},"deactivate":{"ms":30.43,"timing":"db;dur=21.407, dbmax;dur=8.377, queries;desc=\"6\", acquire;dur=0.075"}}
+▶ Slice 1 against a provisioned PostgreSQL cluster
+  ✔ health, readiness, repeatable migration and generated OpenAPI (131.424238ms)
+  ✔ issued staff cookie, denied anonymous or disallowed role and origin (251.818967ms)
+  ✔ scoped options, core masters, normalized shared mobile and bounded reads (109.883226ms)
+  ✔ validation and cross-department/inactive consultant rejections have no side effects (122.317434ms)
+  ✔ one atomic registration for 12 simultaneous retries; independent staff and facility scopes (475.203784ms)
+  ✔ independent registration commands can share a mobile without ID collisions (375.021125ms)
+  ✔ injected audit failure rolls back all writes and permits a later retry (94.788041ms)
+  ✔ database enforces facility link and runtime cannot change audit (40.941659ms)
+  ✔ live grants and sign-out revocation are enforced (72.767314ms)
+✔ Slice 1 against a provisioned PostgreSQL cluster (9776.908433ms)
+✔ Chrome checks appointment contention, retry, queue, slips and staff boundaries (23759.92182ms)
+✔ upgrades preserve OP data and audit history, and migration 006 rolls back on an unexpected dependency (7910.20958ms)
+▶ Slice 2 scheduling constraints, transactions, and scoped queue actions
+  ✔ dated roster, leave, inactive consultant and role/team isolation (174.184159ms)
+  ✔ two staff race for one slot, direct DB constraint, same-key retry, and duplicate-day restriction (124.900759ms)
+  ✔ cancel is scoped and repeatable; committed history remains and frees the slot (104.569831ms)
+  ✔ closed after selection, future check-in, and rollback on an event write failure (179.583561ms)
+  ✔ concurrent independent receptionists return the same check-in chain (116.303248ms)
+  ✔ cancellation and check-in serialize against the same appointment (70.325206ms)
+  ✔ queue revisions, ordering, permissions and explicit Done (361.745536ms)
+✔ Slice 2 scheduling constraints, transactions, and scoped queue actions (6597.773573ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 235342.539658
