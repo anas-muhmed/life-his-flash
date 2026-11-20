@@ -105,5 +105,5 @@ export function mastersView(state, can) {
 
 export function futureModule(route) {
   const label=nav.find(x=>x[0]===route)?.[1];
-  return pageHead(label,'LIFE HIS Flash') + '<p class="card p-5">This module is scheduled for a later slice. Use the preserved v14 reference for the original demo workflow.</p>';
+  return pageHead(label,'LIFE HIS Flash') + '<p class="card p-5">This module is available in the original v16 prototype. The connected demo has no live data or actions here. On the owner computer, run <code>lifehis prototype</code> to explore the original workflow.</p>';
 }

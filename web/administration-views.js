@@ -1,16 +1,20 @@
 // Screens whose persisted fields differ from the browser-only prototype.
 export function installAdministrationViews(ui) {
-  const {ACT,MODALS,DB,S,api,mutate,esc,card,cardHead,field,input,btn,select,table,td,
+  const {ACT,MODALS,DB,S,api,mutate,esc,card,cardHead,field,input,btn,select,table,td,searchBox,badge,timeZone,
     modalWrap,modalHead,modalFoot,openModal,setPath,render,toast}=ui;
   const state=S.b1;
   const config='/admin/configuration';
   const accessPath='/admin/access';
   const roleTab='Role Master & Employee Role Map';
-  const labels={
-    'his.patients':'Patient registration','his.service_centers':'Service Center','his.departments':'Department',
-    'his.roles':'Roles','his.role_permissions':'Role permissions','his.employee_roles':'Employee role mapping',
-    'his.hospital_settings':'Hospital Settings','his.hospital_visit_types':'Visit types',
-    'his.soap_templates':'SOAP templates','his.opd_schedule_templates':'Weekly OPD templates','his.consultant_days':'Dated OPD schedules',
+  const auditSubjects={
+    'his.patients':'Patient registration','his.service_centers':'Service center','his.departments':'Department',
+    'his.roles':'Role','his.role_permissions':'Role permission','his.employee_roles':'Staff role assignment',
+    'his.hospital_settings':'Hospital settings','his.hospital_visit_types':'Visit type',
+    'his.soap_templates':'SOAP template','his.opd_schedule_templates':'Weekly OPD schedule','his.consultant_days':'Consultant schedule',
+  };
+  const auditTagTones={
+    Created:'teal',Activated:'teal',Deactivated:'amber',Removed:'red',Assigned:'teal',Granted:'teal',Revoked:'amber',
+    'Name changed':'blue','Name set':'blue','Duration changed':'blue',
   };
   const sections=['Chief Complaints','History of Present Illness','Medication History','Surgical History'];
   const box=(title,subtitle,body)=>card(cardHead(esc(title),esc(subtitle))+'<div class="space-y-3 p-4">'+body+'</div>');
@@ -51,10 +55,6 @@ export function installAdministrationViews(ui) {
     state.scheduleEdit.eveningStart=(state.scheduleEdit.eveningStart??'16:00').slice(0,5);
     state.scheduleEdit.slotMinutes=String(state.scheduleEdit.slotMinutes);
   };
-  const audit=async(cursor)=>{
-    const values={...(state.auditSource?{source:state.auditSource}:{}),...(state.auditAction?{action:state.auditAction}:{}),...(state.auditSearch?{q:state.auditSearch}:{}),...cursor};
-    state.audit=await api('/admin/audit?'+new URLSearchParams(values));
-  };
   async function load(tab) {
     if(tab==='Hospital Settings'||tab==='Follow-up Duration Config') await baselineSettings();
     if(tab==='Visit Type Master') await visitRows();
@@ -63,7 +63,10 @@ export function installAdministrationViews(ui) {
       state.employee=state.access.employees.some(row=>row.id===state.employee)?state.employee:state.access.employees[0]?.id??'';
       state.pickedRole=state.access.roles.some(row=>row.id===state.pickedRole)?state.pickedRole:state.access.roles[0]?.id??'';
     }
-    if(tab==='Audit Log') await audit();
+    if(tab==='Audit Log') {
+      state.audit=await api('/admin/audit');
+      state.auditSearch='';
+    }
     if(tab==='SOAP Master'||tab==='OPD Scheduling Master') {
       state.references=await api(config+'/references');
       if(tab==='SOAP Master'){
@@ -242,21 +245,77 @@ export function installAdministrationViews(ui) {
     grid(text('S.form.name','Role name *')+text('S.form.description','Description'))+
     tick('Active','S.form.active',S.form.active)+permissionRows(S.form.permissions,true),'b1RoleSave');
 
-  function auditView() {
-    const json=value=>value?'<code class="text-[11px]">'+esc(JSON.stringify(value))+'</code>':'—';
-    return box('Audit Log','Read-only preserved history · current facility',grid(
-      ref('S.b1.auditSource','Affected record',[['','All supported sources'],...Object.entries(labels)])+
-      ref('S.b1.auditAction','Action',[['','All actions'],'INSERT','UPDATE','DELETE']))+
-      text('S.b1.auditSearch','Search actor, source or record')+
-      button('Apply filters','b1AuditFilter',{v:'secondary'})+
-      table(['Time (UTC)','User','Module / record','Action','Previous','New'],state.audit.items.map(row=>tr([
-        td(fmt(row.time)),td(fmt(row.actorName)),td(fmt(labels[row.source]??row.source)+json(row.record)),
-        td(fmt(row.action)),td(json(row.prior)),td(json(row.after)),
-      ])))+(state.audit.next?button('Next page','b1AuditNext'):''));
+  function auditEvent({source,action,prior,after}) {
+    const subject=auditSubjects[source]??'Record';
+    const name=after?.name??prior?.name??after?.section??prior?.section;
+    let detail=name?subject+' · '+name:subject;
+    const tags=[];
+    if(source==='his.hospital_settings' && after) {
+      if(after.display_name && prior?.display_name!==after.display_name) {
+        tags.push(prior?.display_name?'Name changed':'Name set');
+        detail='Hospital display name · '+(prior?.display_name?prior.display_name+' → ':'')+after.display_name;
+      }
+      if(Number.isInteger(prior?.follow_up_days) && Number.isInteger(after?.follow_up_days) &&
+        prior.follow_up_days!==after.follow_up_days) {
+        detail=(tags.length?detail+' · ':'')+'Follow-up duration · '+prior.follow_up_days+' → '+after.follow_up_days+' days';
+        tags.push('Duration changed');
+      }
+    }
+    if(action==='UPDATE') {
+      if(prior?.name && after?.name && prior.name!==after.name) {
+        tags.push('Name changed');
+        detail=subject+' · '+prior.name+' → '+after.name;
+      }
+      if(typeof prior?.active==='boolean' && typeof after?.active==='boolean' && prior.active!==after.active) {
+        tags.push(after.active?'Activated':'Deactivated');
+      }
+    }
+    if(!tags.length) {
+      const tag=source==='his.role_permissions'?{INSERT:'Granted',DELETE:'Revoked'}[action]:
+        source==='his.employee_roles' && action==='INSERT'?'Assigned':undefined;
+      tags.push(tag??{INSERT:'Created',UPDATE:'Updated',DELETE:'Removed'}[action]??'Changed');
+    }
+    return {tags,detail};
   }
-  async function loadAudit(cursor) {try{await audit(cursor);render();}catch(error){toast('Audit Log unavailable',esc(error.message),'warn');}}
-  ACT.b1AuditFilter=()=>void loadAudit();
-  ACT.b1AuditNext=()=>void loadAudit(state.audit.next);
+  function auditView() {
+    const q=state.auditSearch.trim().toLowerCase();
+    const {items,next}=state.audit;
+    const rows=items.map(row=>({
+      time:row.time,
+      user:row.actorId?(row.actorName||'Unknown staff member'):'Database maintenance',
+      module:row.source==='his.patients'?'OP Management':'Administration',
+      event:auditEvent(row),
+    })).filter(row=>[row.user,row.module,...row.event.tags,row.event.detail].join(' ').toLowerCase().includes(q));
+    const clock=new Intl.DateTimeFormat('en-IN',{timeZone:timeZone(),hour:'2-digit',minute:'2-digit',hour12:true});
+    const date=new Intl.DateTimeFormat('en-IN',{timeZone:timeZone(),day:'numeric',month:'short',year:'numeric'});
+    const today=date.format(new Date());
+    const rowsHtml=rows.map(row=>{
+      const timestamp=new Date(row.time);
+      const day=date.format(timestamp);
+      const event=`<div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">${row.event.tags.map(tag=>badge(esc(tag),auditTagTones[tag]??'slate')).join('')}<span class="min-w-0">${esc(row.event.detail)}</span></div>`;
+      return `<tr class="hover:bg-slate-50">${td(clock.format(timestamp).toUpperCase()+
+        (day===today?'':`<span class="block text-[11px]">${esc(day)}</span>`),'text-slate-500')}${td(esc(row.user))}${
+        td(badge(row.module,'slate'))}${td(event,'whitespace-normal! [overflow-wrap:anywhere]')}</tr>`;
+    });
+    return card(`<div class="flex items-center gap-3 px-5 py-3">${searchBox('S.b1.auditSearch','Search user, module or event','w-80 min-w-0')}<span class="ml-auto shrink-0 text-[12px] text-slate-500">${rows.length} of ${items.length}${next?' loaded':''} events</span></div>${
+      table(['Time','User','Module','Event'],rowsHtml,{empty:'No audit events match'})}${
+      next?'<div class="flex justify-end border-t border-slate-100 px-5 py-3">'+button('Load older events','b1AuditNext')+'</div>':''}`);
+  }
+  ACT.b1AuditNext=async()=>{
+    const current=state.audit;
+    if(!current.next || current.loading) return;
+    current.loading=true;
+    try {
+      const page=await api('/admin/audit?'+new URLSearchParams(current.next));
+      if(state.audit!==current || S.adm.tab!=='Audit Log') return;
+      state.audit={items:[...current.items,...page.items],next:page.next};
+      render();
+    } catch(error) {
+      if(state.audit===current && S.adm.tab==='Audit Log') toast('Could not load older events',esc(error.message),'warn');
+    } finally {
+      current.loading=false;
+    }
+  };
   ACT.b1SettingsSave=()=>post(config+'/settings',{displayName:state.displayName,revision:state.settings.revision},'Hospital Settings','Settings saved');
   ACT.fuSave=()=>post(config+'/settings',{followUpDays:Number(S.adm.fu),revision:state.settings.revision},'Follow-up Duration Config','Configuration saved');
   const screens={'Hospital Settings':settingsView,'Follow-up Duration Config':followUp,'Visit Type Master':visitView,

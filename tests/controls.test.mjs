@@ -73,7 +73,7 @@ test('Chrome acceptance exercises navigation, form controls, safe slips and staf
     assert.equal(await nav(module).getAttribute('aria-current'),'page');
     if(future.has(module)){
       assert.match(await nav(module).innerText(),/Later/);
-      await page.getByText(/This module is scheduled for a later slice/).waitFor();
+      await page.getByText(/This module is available in the original v16 prototype/).waitFor();
     }
   }
   await page.getByText('Your staff role cannot view Administration masters.').waitFor();

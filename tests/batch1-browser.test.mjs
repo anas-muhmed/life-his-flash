@@ -33,7 +33,10 @@ test('v16 Administration workflow saves configuration, delegates a registered fe
   page.on('pageerror',error=>problems.push(error.message));
   assert.equal(await page.locator('[data-adm-tile]').count(),16);
   assert.equal(await tile(page,'Super Admin & Licensing').getAttribute('aria-disabled'),'true');
-  assert.equal(await page.locator('aside [data-to="superadmin"]').count(),0);
+  const company=page.locator('aside [data-to="superadmin"]');
+  assert.equal(await company.getAttribute('aria-disabled'),'true');
+  await company.click({force:true});
+  await toast(page,'Permission denied');
   await tile(page,'Hospital Settings').click();
   await bind(page,'S.b1.displayName').fill('Synthetic Preview Hospital');
   await button(page,'Save settings').click();
@@ -93,10 +96,21 @@ test('v16 Administration workflow saves configuration, delegates a registered fe
 
   await back(page);
   await tile(page,'Audit Log').click();
-  await bind(page,'S.b1.auditSource').selectOption('his.hospital_settings');
-  await bind(page,'S.b1.auditSearch').fill('Demo IT Admin');
-  await button(page,'Apply filters').click();
-  await page.getByRole('row').filter({hasText:'Synthetic Preview Hospital'}).first().waitFor();
+  const search=page.getByRole('textbox',{name:'Search user, module or event'});
+  await search.fill('synthetic preview hospital');
+  const event=page.getByRole('row').filter({hasText:'Synthetic Preview Hospital'});
+  await event.waitFor();
+  assert.deepEqual(await page.getByRole('columnheader').allTextContents(),['Time','User','Module','Event']);
+  const [time,user,module]=await event.getByRole('cell').allTextContents();
+  assert.match(time,/^\d{1,2}:\d{2}\s*[AP]M/);
+  assert.equal(user,'Demo IT Admin');
+  assert.equal(module,'Administration');
+  await event.getByText('Name set',{exact:true}).waitFor();
+  await event.getByText('Hospital display name · Synthetic Preview Hospital',{exact:true}).waitFor();
+  await search.fill('demo it admin administration created role');
+  await page.getByText('Role · <Synthetic Chart Readers>',{exact:true}).waitFor();
+  await search.fill('no such event 123');
+  await page.getByText('No audit events match',{exact:true}).waitFor();
   assert.deepEqual(problems,[]);
 });
 
