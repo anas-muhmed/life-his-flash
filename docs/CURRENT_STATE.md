@@ -34,4 +34,16 @@ The Audit Log uses the v16 four-column screen with plain-language summaries. Sea
 
 The closure branch fixes LAN-compatible registration and appointment retries, clears stale patient selections, connects patient lookup and check-in to the next reception step, and keeps IT Admin OP access read-only. Migration 011 extends the Administration Audit Log's approved master-change projection. It keeps protected history in `his` and applies only in the synthetic milestone environment. [Milestone evidence and reviewer steps](evidence/administration-op-closure/README.md).
 
-Independent tester acceptance and LAN rollout of the closure branch are pending. The existing LAN profile is still on migrations 001–009. SaaS integration and Company Super Admin await separate authorization.
+The closure is the owner's tested review baseline at `58d6684`. The LAN and review builds use their original migration ledgers.
+
+## Synthetic SaaS integration pilot
+
+The isolated `pilot/multi-hospital-saas` branch verifies two customer databases behind one Fastify app without touching the existing preview. See [evidence and reproduction](evidence/saas-pilot/README.md) and the [owner walkthrough](learn/SAAS_PILOT_OWNER.md). Production approval and Batch 1 tester acceptance remain pending.
+
+## Automatic audit setup pilot
+
+The `pilot/automatic-audit` branch adds migration 010. Later migrations default to creating audit history for each new `his` business table. Approved exceptions keep metadata and omit history. See [the developer examples and test evidence](evidence/audit-defaults/README.md). The existing LAN preview remains on its current migrations.
+
+## Controlled SaaS integration
+
+The separate integration worktree combines the existing OP and Administration app with the verified tenant router and managed audit setup. It runs two disposable hospital databases on one PostgreSQL server, with migrations 001–011. The loopback review is on port 4179. See [verification and reviewer instructions](evidence/saas-integration/README.md). Independent acceptance and Company Super Admin remain pending.

@@ -21,8 +21,8 @@ export class IdentityRepository {
   }
 
   async principal(hash: string) {
-    return (await this.db.query<Staff>(`
-      SELECT e.id, e.display_name AS "displayName", f.id AS "facilityId",
+    return (await this.db.query<Staff & {login:string}>(`
+      SELECT i.login, e.id, e.display_name AS "displayName", f.id AS "facilityId",
              f.name AS "facilityName", coalesce(settings.display_name,f.name) AS "hospitalName", f.time_zone AS "timeZone",
              ARRAY(
                SELECT DISTINCT p.permission

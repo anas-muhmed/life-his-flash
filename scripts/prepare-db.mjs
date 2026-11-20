@@ -3,6 +3,15 @@ import { readFile, readdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import pg from 'pg';
 import { hashPassword } from '../dist/server/services/auth.js';
+import { applyAuditedMigration, auditDefaultsMigration } from './audited-migration.mjs';
+
+// The tested closure installed the view-only 011 before the separate 010
+// bootstrap existed on that branch. Only that exact pair may be reconciled.
+const closureProjection='011_admin_master_audit_details.sql';
+const closureChecksums={
+  [auditDefaultsMigration]:'6f8ba5cda04a6f989ce4a72d00e4a89de5acb49bd070546af0d08ca3dc5bf9e3',
+  [closureProjection]:'5886d99d8c50f73c10786ce19103cf44fac600faaaa814200ad192cbd171429c',
+};
 
 export const staffFixtures = [
   ['reception.one', 'MAIN', 'REC01', 'Demo Reception One', 'OP Receptionist', 'registration'],
@@ -15,23 +24,36 @@ export const staffFixtures = [
   ['branch.it', 'BRANCH', 'IT01', 'Demo Branch IT', 'IT Administrator', 'it-admin'],
 ];
 
-export async function migrate(client, verify = async () => {}) {
+export async function migrate(client, verify = async () => {}, {
+  directory = new URL('../db/migrations/', import.meta.url),
+} = {}) {
   await client.query("SELECT pg_advisory_lock(hashtext('lifehis:migrations'))");
   try {
     await client.query(`CREATE TABLE IF NOT EXISTS public.his_migrations (
       filename text PRIMARY KEY, checksum text NOT NULL, applied_at timestamptz NOT NULL DEFAULT now()
     )`);
-    const dir = new URL('../db/migrations/', import.meta.url);
-    for (const filename of (await readdir(dir)).filter(x => x.endsWith('.sql')).sort()) {
-      const sql = await readFile(new URL(filename, dir), 'utf8');
-      const checksum = createHash('sha256').update(sql).digest('hex');
-      const row = (await client.query('SELECT checksum FROM public.his_migrations WHERE filename = $1', [filename])).rows[0];
-      if (row && row.checksum !== checksum) throw new Error('Applied migration checksum mismatch: ' + filename);
-      if (row) continue;
+    const files=(await readdir(directory)).filter(x=>x.endsWith('.sql')).sort();
+    const migrations=new Map(await Promise.all(files.map(async filename=>{
+      const sql = await readFile(new URL(filename, directory), 'utf8');
+      return [filename,{sql,checksum:createHash('sha256').update(sql).digest('hex')}];
+    })));
+    const {rows}=await client.query('SELECT filename,checksum FROM public.his_migrations ORDER BY filename');
+    for (const row of rows) {
+      if(migrations.get(row.filename)?.checksum!==row.checksum) throw new Error('Missing or mismatched applied migration: '+row.filename);
+      migrations.delete(row.filename);
+    }
+    const latest=rows.at(-1);
+    const pendingEarlier=[...migrations.keys()].filter(filename=>latest && filename<latest.filename);
+    const reconcilesClosure=pendingEarlier.length===1 && pendingEarlier[0]===auditDefaultsMigration &&
+      latest.filename===closureProjection && latest.checksum===closureChecksums[closureProjection] &&
+      migrations.get(auditDefaultsMigration)?.checksum===closureChecksums[auditDefaultsMigration];
+    if(pendingEarlier.length && !reconcilesClosure) throw new Error('Out-of-order migrations: '+pendingEarlier.join(', '));
+    for (const [filename,{sql,checksum}] of migrations) {
       await client.query('BEGIN');
       try {
         await verify(client, filename, 'before');
-        await client.query(sql);
+        if (filename > auditDefaultsMigration) await applyAuditedMigration(client,filename,sql);
+        else await client.query(sql);
         await verify(client, filename, 'after');
         await client.query('INSERT INTO public.his_migrations(filename, checksum) VALUES ($1, $2)', [filename, checksum]);
         await client.query('COMMIT');

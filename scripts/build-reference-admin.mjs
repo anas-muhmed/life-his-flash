@@ -9,6 +9,7 @@ if(!block) throw new Error('Cannot locate v16 Administration source');
 const script=block[1]
   .replace('const canRoute =','let canRoute =')
   .replace('const admOk =','let admOk =')
+  .replace('>LIFE Multispeciality Hospital</span>','>${staff.tenantId?esc(staff.hospitalName):"LIFE Multispeciality Hospital"}</span>')
   .replace('Ernakulam · Main Campus</div>','${esc(staff.facilityName)}</div>')
   .replace(/Enterprise-wide: applies to [^.]+\./g,'This facility only.')
   .replace('Enterprise-wide · all branches','Facility scoped')

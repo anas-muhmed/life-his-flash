@@ -38,9 +38,12 @@ async function readOrCreateSecrets(dir) {
 }
 
 export async function startLocal({ persistent = false, httpPort = 0, timing = false, logger = false } = {}) {
-  await mkdir(parent,{recursive:true,mode:0o700});
   const profile = process.env.HIS_LOCAL_PROFILE ?? 'local';
   if (!/^[a-z][a-z0-9-]{0,39}$/.test(profile)) throw new Error('Invalid HIS_LOCAL_PROFILE.');
+  if (persistent && (['batch1-dev','milestone-review'].includes(profile) || [4177,4178].includes(httpPort))) {
+    throw new Error('Use the approved review worktree for the existing preview.');
+  }
+  await mkdir(parent,{recursive:true,mode:0o700});
   const dir = persistent ? resolve(parent, profile) : await mkdtemp(resolve(parent, 'run-'));
   await mkdir(dir, {recursive:true,mode:0o700});
   const credentials = await readOrCreateSecrets(dir);

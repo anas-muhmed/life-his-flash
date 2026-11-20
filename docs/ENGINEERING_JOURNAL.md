@@ -71,3 +71,14 @@ Rohan confirmed one application schema. Migration 006 moves the history tables a
 - Checkpointed the existing v16 preview edits in a separate worktree at `cc82719`. Used disposable synthetic PostgreSQL clusters for writes and a read-only catalog check for the 4177 preview. Original v14/v16 hashes were verified.
 - Fixed OP retry keys on plain HTTP in Chrome, stale booking patient selection, patient/queue handoffs and authorized read-only OP presentation. Applied the configured facility display name to the connected OP header and token slip. Extended the scoped audit projection in migration 011 so the v16 Audit Log can describe more master edits using existing protected history.
 - Final `npm test` passed 31 results with zero failures or skips. Verified concurrent booking and check-in, cross-facility access, rollback, registration persistence after Fastify restart, and representative v16 comparisons. The review app uses a separate profile on port 4178. Follow the [evidence and reviewer walkthrough](evidence/administration-op-closure/README.md) for reproduction, outstanding contracts and independent acceptance.
+
+## Automatic audit history in migrations
+
+- Added migration 010 and integrated default audit provisioning into the existing migration runner. New `his` business tables created by later migrations receive metadata and matching `z_` history before the next migration statement. Opening exemption declarations record the reviewer reference and reason and retain metadata stamping.
+- The disposable integration test verified first-write capture, exemption enforcement, privilege denial and transaction rollback. Existing migrations and the owner LAN preview were not modified. [Design, examples and transcript](evidence/audit-defaults/README.md)
+
+## 20 Nov 2026 · Controlled SaaS integration
+
+- Integrated `58d6684`, `f41ff60` and `94180e9` in a dedicated review worktree. Kept both 010 and 011 SQL files and validated the exact synthetic closure-ledger reconciliation path. Separated the preview provisioner process from the Fastify runtime.
+- Exercised both customers through the real Administration and OP browser workflows and replaced the pilot report route with verification of the actual token-slip PDF. Tested database identity, restricted grants, bounded pools, migration repeatability and customer-specific restore. [Evidence and reviewer access](evidence/saas-integration/README.md)
+- Final `npm test` passed 42 results with zero failures or skips. Live checks on 4179 passed for both hospitals. Read-only checks confirmed that 4177 and 4178 retained their approved migration ledgers.

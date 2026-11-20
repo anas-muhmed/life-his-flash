@@ -66,3 +66,7 @@ Open `http://127.0.0.1:4174/#admin` and use the synthetic `it.admin@lifehis.test
 ## Administration Batch 1
 
 Use the [developer handoff](docs/batch1/DEVELOPER.md) for access registration, audit-table and API contracts. See the [owner acceptance guide](docs/batch1/OWNER.md) for the isolated version 16 preview and [verification ledger](docs/evidence/batch1/README.md) for results and pending policy decisions.
+
+## Two-hospital synthetic review
+
+Run `npm run saas:preview` from the integration worktree for the separate loopback preview on port 4179. The launcher provisions two disposable PostgreSQL databases. The [integration evidence and owner walkthrough](docs/evidence/saas-integration/README.md) give test accounts, migration and recovery details, and reproduction commands.

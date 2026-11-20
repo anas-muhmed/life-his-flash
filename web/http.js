@@ -26,7 +26,7 @@ export async function api(path, { body, method = body === undefined ? 'GET' : 'P
     headers: {
       ...(body === undefined ? {} : {'content-type':'application/json'}),
       ...(key ? {'idempotency-key':key} : {}),
-      ...(staff ? {'x-his-staff-context':encodeURIComponent(staff.facilityId) + '/' + encodeURIComponent(staff.id)} : {}),
+      ...(staff ? {'x-his-staff-context':[...(staff.tenantId?[staff.tenantId]:[]),staff.facilityId,staff.id].map(encodeURIComponent).join('/')} : {}),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
