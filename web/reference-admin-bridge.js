@@ -37,10 +37,12 @@ function availableCenterAreas(value) {
 
 saveDB=()=>{};
 navBadge=()=>0;
-canRoute=route=>route!=='superadmin';
+// Keep the v16 navigation entry visible while denying the company screen.
+canRoute=()=>true;
+SCREENS.superadmin=()=>noAccess();
 admOk=()=>true;
 go=route=>{
-  if(route==='superadmin') batchAccessDenied();
+  if(route==='superadmin') toast('Permission denied','Company Super Admin is reserved. Use lifehis prototype for the original preview.','warn');
   else if(route==='admin') void openFeature(null);
   else location.assign('/#'+route);
 };
@@ -85,7 +87,7 @@ DB.schedules={};
 S.adm.recent=[];
 const supported=new Set(['quickReg','toggleSidebar','openSwitchUser','mAdd','mEdit','mSave','mToggle','closeModal','set','admHome',
   'mCodeUse','mRadio','noop','vtAdd','vtEdit','vtToggle','vtSave','fuSave','b1RoleNew','b1RolePick','b1RolePermission',
-  'b1RoleSave','b1RoleAssign','b1SettingsSave','b1AuditFilter','b1AuditNext','b1SoapAdd','b1SoapEdit','b1SoapSave',
+  'b1RoleSave','b1RoleAssign','b1SettingsSave','b1AuditNext','b1SoapAdd','b1SoapEdit','b1SoapSave',
   'b1ScheduleLoad','b1ScheduleSave','b1ScheduleDay']);
 const bindAllowed=path=>typeof path==='string' && (
   path.startsWith('S.form.') || path.startsWith('S.b1.') || path.startsWith('S.adm.mf.') ||
@@ -94,6 +96,9 @@ const bindAllowed=path=>typeof path==='string' && (
 
 function decorate() {
   const root=document.querySelector('#app');
+  const company=root.querySelector('aside [data-to=superadmin]');
+  company?.setAttribute('aria-disabled','true');
+  company?.setAttribute('title','Prototype only · open the original v16 preview');
   const sheet=document.querySelector('#modal [data-act=noop]');
   if(sheet && S.modal) {
     sheet.setAttribute('role','dialog');
@@ -107,6 +112,7 @@ function decorate() {
     }
   }
   root.querySelector('#gsearch')?.setAttribute('readonly','');
+  root.querySelector('[data-bind="S.b1.auditSearch"]')?.setAttribute('aria-label','Search user, module or event');
   if(!config()) return;
   root.querySelector('[data-bind="S.adm.q"]')?.setAttribute('aria-label','Search '+config().noun+'s');
   if(S.modal?.type==='master') {
@@ -291,7 +297,7 @@ ACT.openSwitchUser=async()=>{
 window.addEventListener('his-session-invalid',()=>location.replace('/?signin=1#admin'));
 
 S.b1={};
-const views=installAdministrationViews({ACT,MODALS,DB,S,api,mutate,esc,card,cardHead,field,input,btn,select,table,td,
+const views=installAdministrationViews({ACT,MODALS,DB,S,api,mutate,esc,card,cardHead,field,input,btn,select,table,td,searchBox,badge,timeZone:()=>staff.timeZone,
   modalWrap,modalHead,modalFoot,openModal,setPath,render:()=>render(),toast});
 try {
   staff=await api('/me');

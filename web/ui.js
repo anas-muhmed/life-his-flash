@@ -15,6 +15,7 @@ export const nav = [
   ['workbench','Doctor Workbench','stethoscope'], ['nursing','Nursing','heart-pulse'], ['op-billing','OP Billing','receipt'],
   ['ip-billing','IP Billing','receipt-text'], ['pharmacy','Pharmacy','pill'], ['lab','Laboratory (LIS)','flask-conical'],
   ['purchase','Purchase','shopping-cart'], ['inventory','Inventory / Stores','warehouse'], ['admin','Administration','shield-check'],
+  ['superadmin','Super Admin','key-square'],
 ];
 
 export const opTabs = [

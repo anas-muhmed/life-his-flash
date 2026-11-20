@@ -17,3 +17,11 @@ ON CONFLICT (facility_id,code) DO NOTHING;
 INSERT INTO his.role_permissions(role_id,permission) VALUES
  ('it-admin','admin.roles.manage'), ('it-admin','admin.audit.view'), ('it-admin','admin.configuration.manage')
 ON CONFLICT DO NOTHING;
+
+-- Hospital IT Admin can review OP records in their assigned facility.
+INSERT INTO his.role_permissions(role_id,permission) VALUES
+ ('it-admin','op.registration.view'),
+ ('it-admin','patient.search'),
+ ('it-admin','op.appointments.view'),
+ ('it-admin','op.queue.view')
+ON CONFLICT DO NOTHING;
