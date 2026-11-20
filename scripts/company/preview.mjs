@@ -40,11 +40,17 @@ try {
   worker=await startCompanyWorker(lab,{pollMs:500});
   const credentials=fileURLToPath(new URL('../../company-test-credentials',import.meta.url));
   const temp=credentials+'.'+randomBytes(8).toString('hex');
-  const staff=customers.flatMap(customer=>Object.entries(customer.staffPasswords).map(([email,pw])=>
-    email.replace('@lifehis.test','@'+customer.slug+'.pilot.test').padEnd(36)+pw));
+  const login=(username,password,label)=>['Username: '+username+' ['+label+']','Password: '+password,''];
+  const staff=customers.flatMap(customer=>[
+    customer.hospitalName,
+    'Administration: '+url+'/#admin',
+    ...login('it.admin@'+customer.slug+'.pilot.test',customer.staffPasswords['it.admin@lifehis.test'],'IT Admin, for Administration login'),
+    'OP Management: '+url+'/#op',
+    ...login('reception.one@'+customer.slug+'.pilot.test',customer.staffPasswords['reception.one@lifehis.test'],'OP Reception, for patient registration and appointments'),
+  ]);
   try {
-    await writeFile(temp,['LIFE HIS synthetic company preview',url+'/superadmin','',
-      'Username'.padEnd(36)+'Password',operator.login.padEnd(36)+operator.password,...staff,''].join('\n'),{mode:0o600,flag:'wx'});
+    await writeFile(temp,['LIFE HIS synthetic company preview','','Company Super Admin',url+'/superadmin',
+      ...login(operator.login,operator.password,'Company Operator, for hospital onboarding'),...staff].join('\n'),{mode:0o600,flag:'wx'});
     await rename(temp,credentials);
   } finally {await rm(temp,{force:true});}
   console.log('Company Super Admin '+url+'/superadmin');
