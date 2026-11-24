@@ -1,4 +1,6 @@
-# LIFE HIS Flash · Slices 1 and 2
+# LIFE HIS Flash
+
+For the integrated synthetic review, use the [final stabilization handoff](docs/evidence/final-stabilization/README.md). It includes the 4181 preview, reviewer walkthrough, scope matrix and test evidence. The earlier slice and preview instructions below document their respective baselines.
 
 The OP registration, appointment, check-in and consultant queue workflows run on Fastify, TypeScript and PostgreSQL with generated synthetic staff. The original [v14 HTML](reference/LIFE-HIS-Flash%20%289%29.html) and [v2 contract](reference/LIFE_HIS_Codex_Master_v2.md) are preserved.
 
@@ -73,4 +75,4 @@ Run `npm run saas:preview` from the integration worktree for the separate loopba
 
 ## Company Super Admin review
 
-Run `npm run company:preview` from the company onboarding worktree for the persistent synthetic preview on port 4180. Use the local `company-test-credentials` file and [review walkthrough](docs/evidence/company-onboarding/README.md).
+Run `npm run company:preview` from the final stabilization worktree for the persistent synthetic preview on port 4181. Use the local `company-test-credentials` file and the [final reviewer walkthrough](docs/evidence/final-stabilization/README.md). The [original onboarding checkpoint](docs/evidence/company-onboarding/README.md) has its own worktree and preview on port 4180.

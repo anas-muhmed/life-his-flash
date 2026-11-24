@@ -134,7 +134,7 @@ function render() {
   if(restoreSearch) {const search=root.querySelector('#q-main');search?.focus();if(at!==null) search?.setSelectionRange(at,at);}
   createIcons({icons,attrs:{'stroke-width':1.9}});
 }
-let modalFocus;
+let modalFocus,refreshing;
 function openModal(modal) {
   modalFocus=document.activeElement;
   S.modal=modal;
@@ -154,20 +154,23 @@ function closeModal() {
   if(modalFocus?.isConnected) modalFocus.focus();
 }
 async function refresh() {
-  if(!S.operator || S.modal) return;
+  const operator=S.operator;
+  if(!operator || S.modal || refreshing) return;
+  refreshing=true;
   try {
     const rows=await api('/superadmin/customers');
     const events=S.route==='activity'?await api('/superadmin/activity'):S.events;
-    if(!S.operator) return;
+    if(S.operator!==operator) return;
     if(JSON.stringify(rows)!==JSON.stringify(S.rows)||JSON.stringify(events)!==JSON.stringify(S.events)||S.error) {
       Object.assign(S,{rows,events,error:''});
       if(!S.modal) render();
     }
   } catch(error) {
+    if(S.operator!==operator) return;
     if(error.status===401) {S.operator=null;S.rows=[];S.events=[];closeModal();}
     S.error=error.message;
     render();
-  }
+  } finally {refreshing=false;}
 }
 async function mutate(path,body,form) {
   if(S.busy) return;
@@ -181,7 +184,8 @@ async function mutate(path,body,form) {
   } catch(error) {
     if(error.status===401) {closeModal();S.operator=null;S.error=error.message;render();}
     else {
-      overlay.querySelector('#company-form-error').textContent=error.message;
+      const message=overlay.querySelector('#company-form-error');
+      if(message) message.textContent=error.message;
       form?.querySelector('input[type="password"]')?.focus();
     }
   } finally {

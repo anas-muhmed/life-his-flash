@@ -1,5 +1,7 @@
 # Company Super Admin onboarding
 
+This page records the original onboarding checkpoint on port 4180. For the final isolated review on port 4181, use the [stabilization handoff](../final-stabilization/README.md).
+
 The isolated worktree starts from the accepted SaaS baseline `6bc2e4e`. Port 4180 uses its own persistent, synthetic PostgreSQL cluster. The two preloaded hospitals use the existing SaaS fixtures. New customers get one facility, the configured Administrator and OP Reception accounts, and synthetic OP master data. They start with zero patient records.
 
 ## v16 and scope
