@@ -54,6 +54,21 @@ test('Company operator onboards a third hospital through v16 and the private wor
   assert.match(operator.headers['set-cookie'],/lifehis_company=.*HttpOnly.*SameSite=Strict/i);
   const operatorCookie=cookie(operator);
 
+  await t.test('readiness depends on the company directory and exposes only status',async()=>{
+    const ready=await call('/ready');
+    assert.equal(ready.statusCode,200);
+    assert.deepEqual(ready.json(),{status:'ready',scope:'router-and-directory'});
+    const invalidDirectory=await makeApp({tenancy,company:{
+      ...config,databaseUrl:lab.connectionString('postgres','lifehis_invalid_directory',random()),
+    },logger:false});
+    try {
+      assert.equal((await invalidDirectory.inject('/health')).statusCode,200);
+      const unavailable=await invalidDirectory.inject('/ready');
+      assert.equal(unavailable.statusCode,503);
+      assert.deepEqual(unavailable.json(),{status:'unavailable'});
+    } finally {await invalidDirectory.close();}
+  });
+
   await t.test('separate company session, no clinical access, and restricted control SQL',async()=>{
     assert.equal((await call(company+'/customers')).statusCode,401);
     const staff=await fixtureLogin(a,'it.admin');
@@ -188,8 +203,6 @@ test('Company operator onboards a third hospital through v16 and the private wor
     await center.getByLabel('Service center area *',{exact:true}).selectOption('Radiology / Imaging');
     await button(center,'Create service center').click();
     await hospitalAdmin.getByRole('row').getByText('Cedar Radiology',{exact:true}).waitFor();
-    await hospitalAdmin.close();
-
     const reception=await hospitalPage('reception','op');
     await reception.getByLabel('Mobile number *',{exact:true}).fill('0000000117');
     await reception.getByLabel('First name *',{exact:true}).fill('Cedar');
@@ -201,6 +214,19 @@ test('Company operator onboards a third hospital through v16 and the private wor
     await reception.getByRole('dialog').getByText(initial.name,{exact:true}).waitFor();
     await reception.getByRole('dialog').getByText(registered.token.code,{exact:true}).waitFor();
     await shot(reception,'onboarded-hospital-token');
+    await button(reception,'Close').click();
+    await button(reception,'View in token queue').click();
+    const tokenRow=reception.getByRole('row').filter({hasText:registered.token.code});
+    await tokenRow.getByText('Cedar Fixture',{exact:true}).waitFor();
+    await action(reception,base+'/op/queue/actions',()=>button(tokenRow,'Call').click(),{status:200});
+    await tokenRow.getByText('Called',{exact:true}).waitFor();
+    await shot(reception,'onboarded-hospital-queue');
+    await button(hospitalAdmin,'Back to Administration').click();
+    await hospitalAdmin.locator('[data-adm-tile="Audit Log"]').click();
+    const registrationAudit=hospitalAdmin.getByRole('row').filter({hasText:'Patient registration'});
+    await registrationAudit.getByText('OP Reception',{exact:true}).waitFor();
+    await shot(hospitalAdmin,'onboarded-hospital-audit');
+    await hospitalAdmin.close();
     await db.end();
     await reception.close();
     assert.deepEqual(errors,[]);
@@ -212,8 +238,14 @@ test('Company operator onboards a third hospital through v16 and the private wor
     assert.equal((await call(base+'/patients/'+shared,cReception)).statusCode,404);
     const found=(await call(base+'/admin/audit?source=his.service_centers',cAdmin)).json().items;
     assert.ok(found.some(row=>row.after?.code==='SC-CEDAR' && row.actorName===initial.contactName));
+    const patientAudit=(await call(base+'/admin/audit?source=his.patients',cAdmin)).json().items;
+    const event=patientAudit.find(row=>row.record.id===registered.patient.id);
+    assert.equal(event?.action,'INSERT');
+    assert.equal(event.actorId,'REC01');
+    assert.equal(event.prior,null);
+    assert.equal(event.after,null);
     const queue=(await call(base+'/op/queue',cReception)).json().items;
-    assert.ok(queue.some(row=>row.id===registered.token.id));
+    assert.ok(queue.some(row=>row.id===registered.token.id && row.status==='Called'));
     for(const fixture of [a,b]) {
       const auth=cookie(await fixtureLogin(fixture,'reception.one'));
       assert.equal((await call(base+'/patients/'+shared,auth)).json().name,fixture.hospitalName+' Synthetic');

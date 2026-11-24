@@ -43,7 +43,7 @@ canRoute=()=>true;
 SCREENS.superadmin=()=>noAccess();
 admOk=()=>true;
 go=route=>{
-  if(route==='superadmin') toast('Permission denied','Company Super Admin is reserved. Use lifehis prototype for the original preview.','warn');
+  if(route==='superadmin') toast('Permission denied','Company Super Admin requires a separate company operator sign-in.','warn');
   else if(route==='admin') void openFeature(null);
   else location.assign('/#'+route);
 };
@@ -99,7 +99,7 @@ function decorate() {
   const root=document.querySelector('#app');
   const company=root.querySelector('aside [data-to=superadmin]');
   company?.setAttribute('aria-disabled','true');
-  company?.setAttribute('title','Prototype only · open the original v16 preview');
+  company?.setAttribute('title','Requires a separate company operator sign-in');
   const sheet=document.querySelector('#modal [data-act=noop]');
   if(sheet && S.modal) {
     sheet.setAttribute('role','dialog');

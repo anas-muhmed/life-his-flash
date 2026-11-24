@@ -106,7 +106,7 @@ test('the 58d6684 migration ledger can add 010 without rewriting installed 011 o
       WHERE source_table='his.service_centers' ORDER BY event_id`)).rows;
     const ledger=async()=> (await db.query(`SELECT filename,checksum,applied_at::text FROM public.his_migrations
       ORDER BY applied_at,filename`)).rows;
-    const [before,view,installed]=await Promise.all([history(),feed(),ledger()]);
+    const before=await history(),view=await feed(),installed=await ledger();
     assert.equal(view[1].prior.location,'Ground');
     assert.equal(view[1].after.location,'First');
 

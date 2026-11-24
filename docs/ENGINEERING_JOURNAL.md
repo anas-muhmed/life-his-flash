@@ -88,3 +88,10 @@ Rohan confirmed one application schema. Migration 006 moves the history tables a
 - Inspected the v16 Super Admin source and Chrome views. Reused the reference shell, tabs, controls and drawer styling for the supported client list, onboarding and Activity Log. Kept commercial and multi-site controls pending. Separated company and staff login.
 - Added a durable company directory and worker-owned state transitions. Verified the interrupted provisioning and retry path, explicit activation, role and database isolation, the activated hospital's real Administration and OP flows, and persistence after restarting PostgreSQL and Fastify. [Evidence](evidence/company-onboarding/README.md)
 - The full suite passed 48 results. The final focused rerun passed six results after adding activation validation for the initial staff identities and roles. The 4180 preview was restarted with the final worker. The earlier previews remained ready.
+
+## 24 Nov 2026 · Final stabilization
+
+- Created a final review worktree from `c8f177e` and brought over the five labeled test accounts. Verified the v14 and v16 hashes and confirmed the tenant and control migration SQL stayed byte-identical.
+- Made company readiness check the directory, clarified separate company sign-in in hospital navigation, guarded the console against stale responses and extended the onboarding acceptance test through the OP queue and hospital Audit Log.
+- Started the integrated synthetic preview on loopback port 4181. Verified its five logins and read both seeded hospital migration ledgers and audit catalogs. Previews 4177–4180 kept their processes and databases. Independent acceptance remains pending. [Reviewer handoff](evidence/final-stabilization/README.md) · [Engineering evidence](evidence/final-stabilization/ZOETICKET_LOG.md)
+- Full Chrome, API and PostgreSQL regressions exited 0 with 49 passed, zero failed and zero skipped. Both v16 comparison options and the isolated customer restore ran. [Final transcript](evidence/final-stabilization/verification.txt)

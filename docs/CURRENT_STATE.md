@@ -1,5 +1,11 @@
 # Restart checkpoint
 
+## Current integrated review · 24 November 2026
+
+The `milestone/final-stabilization` branch serves its isolated synthetic review on loopback port 4181. Company onboarding, hospital Administration and OP run together with a separate PostgreSQL database per hospital. The review cluster uses tenant migrations 001–011 and the company control migration. Previews 4177–4180 retain their own versions and databases. Independent acceptance and production release remain pending. [Final walkthrough, status and evidence](evidence/final-stabilization/README.md)
+
+## Historical checkpoints
+
 **Mode** [OBSERVED] Mode 2, Slice 2 implemented and locally verified on synthetic fixtures. The owner accepted Slice 1 and authorized Slice 2 only. Slice 3 awaits authorization.
 
 **Reference and accepted baseline** [OBSERVED] The original v14 HTML is 680,221 bytes with SHA-256 `2653117d3b518af4aaeb8ae954b38d4ab0924faa5f7b2e503534772739373127`. The v2 master is preserved. The Slice 1 source and original measurements are under [Slice 1 baseline](evidence/slice-1/README.md). The mobile index strategy, earlier UI audit and matched evidence are in [Slice 1 acceptance](evidence/slice-1-acceptance/README.md).

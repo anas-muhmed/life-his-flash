@@ -21,6 +21,9 @@ export class CompanyStore implements TenantDirectory {
       statement_timeout:5000,idle_in_transaction_session_timeout:6000,application_name:'lifehis-company-web'});
     this.pool.on('error',()=>{ /* PostgreSQL removes failed idle clients. */ });
   }
+  async ready() {
+    await this.pool.query('SELECT 1 FROM company.customers LIMIT 0');
+  }
   async location(id:string):Promise<TenantLocation | undefined> {
     const {rows:[row]}=await this.pool.query<{database:string;principal:string;secret:string}>([
       'SELECT database_name AS database,runtime_login AS principal,runtime_secret AS secret',

@@ -1,0 +1,90 @@
+LIFE HIS final stabilization — completed replacement run
+npm test exit status: 0
+Node 24.22.1 / Google Chrome 156.0.8078.47 / PostgreSQL 18.6
+Chrome comparison and logical restore evidence enabled.
+
+> lifehis-flash@0.1.0 test
+> npm run build && node --test --test-concurrency=1 tests/*.test.mjs
+> lifehis-flash@0.1.0 build
+> npm run build:api && npm run build:web
+> lifehis-flash@0.1.0 build:api
+> tsc -p tsconfig.json
+> lifehis-flash@0.1.0 build:web
+> node scripts/build-reference-admin.mjs && vite build --config vite.config.mjs
+✓ built in 2.13s
+✔ Chrome verifies Service Center create, search, edit, duplicate handling and status (22529.675324ms)
+✔ Service Center API, append-only history and authenticated metadata (7083.646539ms)
+✔ migrations audit new business tables before the first write and honor reviewed history exemptions (5595.3563ms)
+✔ audit-table detects gaps, repairs supported tables, preserves history and fails closed (5611.738617ms)
+✔ registered features stay denied until a scoped role grant; revocation and guarded administration are audited (5251.945354ms)
+✔ approved configuration and stricter master edits persist without changing established rules (4638.219597ms)
+✔ v16 Administration workflow saves configuration, delegates a registered feature and shows protected history in Chrome (15168.979422ms)
+✔ capture v16 source and connected master layout at matching viewports (40673.409634ms)
+✔ staff browser registration, handoffs and search persist across isolated sessions (24242.325257ms)
+ℹ Chrome 156.0.8078.47 · 1440×1000 · six synthetic staff profiles · HTTP without a secure context · Fastify restart against the same disposable PostgreSQL · zero page errors/external requests.
+▶ Company operator onboards a third hospital through v16 and the private worker
+  ✔ readiness depends on the company directory and exposes only status (229.225465ms)
+  ✔ separate company session, no clinical access, and restricted control SQL (307.327795ms)
+  ✔ Chrome onboarding, failed validation and retry, explicit activation, and real C workflows (16905.092341ms)
+  ✔ existing A/B patient, master and audit data stay separate (1038.092967ms)
+  ✔ company directory, activation, accounts and hospital data survive a PostgreSQL and app restart (1520.87654ms)
+✔ Company operator onboards a third hospital through v16 and the private worker (27322.022019ms)
+✔ the untouched v16 prototype contains the connected company screens (3138.500406ms)
+✔ Chrome acceptance exercises navigation, form controls, safe slips and staff switching (19671.292092ms)
+ℹ Checking navigation.
+ℹ Checking search.
+ℹ Checking fields.
+ℹ Checking registration.
+ℹ Checking queue.
+ℹ Chrome print PDF contained only the chosen synthetic slip.
+ℹ Checking switching.
+ℹ Checking retry-conflict.
+ℹ Checking observer.
+ℹ All 12 route labels, OP feature tabs, field options, guarded handoffs, row slip print, same-tab account switch, second-tab invalidation and stale-cookie rejection exercised.
+✔ Chrome Department Master preserves the prototype controls and shares saved rows (16201.824143ms)
+✔ Department writes are scoped, dependency-safe and audited atomically (6652.228584ms)
+ℹ {"list":{"ms":12.54,"timing":"db;dur=11.379, dbmax;dur=6.035, queries;desc=\"4\", acquire;dur=0.000"},"create":{"ms":34.05,"timing":"db;dur=28.021, dbmax;dur=13.330, queries;desc=\"6\", acquire;dur=0.080"},"edit":{"ms":19.01,"timing":"db;dur=15.870, dbmax;dur=4.129, queries;desc=\"7\", acquire;dur=0.055"},"deactivate":{"ms":22.55,"timing":"db;dur=17.556, dbmax;dur=8.843, queries;desc=\"6\", acquire;dur=0.064"}}
+▶ Slice 1 against a provisioned PostgreSQL cluster
+  ✔ health, readiness, repeatable migration and generated OpenAPI (176.391239ms)
+  ✔ issued staff cookie, denied anonymous or disallowed role and origin (373.400156ms)
+  ✔ scoped options, core masters, normalized shared mobile and bounded reads (106.642615ms)
+  ✔ validation and cross-department/inactive consultant rejections have no side effects (99.615906ms)
+  ✔ one atomic registration for 12 simultaneous retries; independent staff and facility scopes (260.634471ms)
+  ✔ independent registration commands can share a mobile without ID collisions (200.019492ms)
+  ✔ injected audit failure rolls back all writes and permits a later retry (62.981727ms)
+  ✔ database enforces facility link and runtime cannot change audit (26.512777ms)
+  ✔ live grants and sign-out revocation are enforced (35.312572ms)
+✔ Slice 1 against a provisioned PostgreSQL cluster (8684.529608ms)
+▶ synthetic two-hospital integration uses the existing LIFE HIS workflows
+  ✔ versioned provisioning, separate ownership, no foreign CONNECT and partial state (584.612133ms)
+  ✔ lazy pools and trusted sign-in, stale tab and forged customer selectors (415.275504ms)
+  ✔ equal patient IDs, concurrent application routes and facility-scoped Administration (1488.176413ms)
+  ✔ wrong valid pool, disabled customer, removed membership and unreachable database fail closed (640.818874ms)
+  ✔ pool cap, budget accounting, idle eviction and shutdown drain (195.041568ms)
+  ✔ Chrome completes real Administration and OP workflows for both hospitals (18978.538066ms)
+  ✔ logical backup and separate Hospital A restore leave Hospital B unchanged (857.205719ms)
+  ✔ a managed migration as Hospital A owner audits the first write in A only (148.7982ms)
+✔ synthetic two-hospital integration uses the existing LIFE HIS workflows (29817.4852ms)
+ℹ Observed 4 runtime backends across 2 databases during 40 interleaved requests.
+ℹ Two concurrent Chrome staff contexts booked the same slot time in separate hospitals, verified 011 audit details, and printed the actual OP token slip for each.
+ℹ Restore matched 24 history tables, 7 business tables, marker and 11 migration checksums. Archive 312629 bytes.
+✔ Chrome checks appointment contention, retry, queue, slips and staff boundaries (18394.004374ms)
+✔ upgrades preserve OP data and audit history, and migration 006 rolls back on an unexpected dependency (12281.805214ms)
+✔ the 58d6684 migration ledger can add 010 without rewriting installed 011 or history (11211.100924ms)
+▶ Slice 2 scheduling constraints, transactions, and scoped queue actions
+  ✔ dated roster, leave, inactive consultant and role/team isolation (193.343829ms)
+  ✔ two staff race for one slot, direct DB constraint, same-key retry, and duplicate-day restriction (287.187585ms)
+  ✔ cancel is scoped and repeatable; committed history remains and frees the slot (405.980321ms)
+  ✔ closed after selection, future check-in, and rollback on an event write failure (930.28563ms)
+  ✔ concurrent independent receptionists return the same check-in chain (613.919057ms)
+  ✔ cancellation and check-in serialize against the same appointment (210.317574ms)
+  ✔ queue revisions, ordering, permissions and explicit Done (1034.858173ms)
+✔ Slice 2 scheduling constraints, transactions, and scoped queue actions (14166.248253ms)
+ℹ tests 49
+ℹ suites 0
+ℹ pass 49
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 316640.625137

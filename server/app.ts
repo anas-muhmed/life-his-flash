@@ -171,8 +171,12 @@ export async function makeApp(options: AppOptions) {
   app.get(service + '/openapi.json', { schema: { hide: true } }, async () => app.swagger());
   app.get('/ready', async (_request, reply) => {
     // Router readiness does not open all customer pools; provisioning checks them separately.
-    if(access) return {status:'ready',scope:'router'};
     try {
+      if(company) {
+        await company.ready();
+        return {status:'ready',scope:'router-and-directory'};
+      }
+      if(access) return {status:'ready',scope:'router'};
       await reads.ready();
       return { status: 'ready' };
     } catch {
