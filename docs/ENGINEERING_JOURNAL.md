@@ -103,3 +103,10 @@ Rohan confirmed one application schema. Migration 006 moves the history tables a
 - Chrome exposed an activity query parameter mismatch with Fastify's no-coercion configuration. Validated the decimal string at the boundary before converting it. Fixed the activity selector's accessible name and reused a valid session in the restart test to keep the regression within the existing login rate limit.
 - Prepared a genuine worker-validated Orchid Hospital request on 4182, with staff access locked until the operator activates it. Verified targeted Chrome and company integration checks, stale-directory recovery, and secure staff handoff. [Review evidence](evidence/operator-refinement/README.md)
 - Final verification passed 8 focused and 50 full-suite test results. The full run included Chrome parity and the isolated Hospital A restore rehearsal. Independent acceptance remains pending. [Transcript](evidence/operator-refinement/verification.txt)
+
+## 25 Nov 2026 · Unified local demo
+
+- Consolidated the owner demo on 4182 and stopped the older 4177 and 4181 preview processes. Kept the original worktrees, files, database folders and migration checksums.
+- Enabled short aliases for the specified local synthetic identities. Credential checks, protected sessions and role boundaries remain in effect. Dashboard navigation and OP review links make the IT Admin path usable without granting reception actions.
+- Filled empty sample queues and appointment lists through the reception API for Hospital A and Hospital B. Repointed the owner tools and limited the read-only terminal connection to Hospital A Administration data. [Demo walkthrough](evidence/unified-demo/README.md)
+- Full regression passed 50 results with zero failures or skips. The live Chrome scope and read-only owner launcher checks passed. [Transcript](evidence/unified-demo/verification.txt)

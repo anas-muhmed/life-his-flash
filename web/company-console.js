@@ -216,10 +216,11 @@ function signInView() {
   return `<main class="grid min-h-dvh place-items-center px-5"><form id="company-sign-in" class="w-full max-w-sm space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
     <div class="flex items-center gap-2.5">${LOGO_MARK}<span class="text-[15px] font-bold">LIFE HIS <span class="text-brand">Flash</span></span></div>
     <h1 class="text-[20px] font-semibold">Company Super Admin</h1>
-    ${field('Company email',`<input class="${INPUT} border-slate-200" name="login" type="email" autocomplete="username" required>`)}
+    ${field('Company username or email',`<input class="${INPUT} border-slate-200" name="login" type="text" autocapitalize="none" spellcheck="false" autocomplete="username" required>`)}
     ${field('Password',`<input class="${INPUT} border-slate-200" name="password" type="password" autocomplete="current-password" required>`)}
     ${S.error?`<p role="alert" class="text-[13px] text-rose-700">${esc(S.error)}</p>`:''}
-    ${btn('Sign in',{v:'primary',attrs:'type="submit"'})}</form></main>`;
+    ${btn('Sign in',{v:'primary',attrs:'type="submit"'})}
+    <a href="/" class="block text-sm font-medium text-teal-700 hover:underline">Hospital staff sign-in</a></form></main>`;
 }
 function screen() {
   return `<div class="mb-3 flex flex-wrap items-center justify-between gap-2.5">

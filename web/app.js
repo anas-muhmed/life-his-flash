@@ -46,7 +46,14 @@ function opView() {
     return `<button type="button" id="op-tab-${label.toLowerCase().replaceAll(/[^a-z]+/g,'-')}" data-action="op-tab" data-value="${esc(label)}" aria-pressed="${active}" ${disabled?'disabled':''}
       class="module-tab ${active?'module-tab-active':''} disabled:cursor-not-allowed disabled:opacity-50">${ic(icon)}${esc(label)}${openTab(label) ? '' : '<span class="badge" aria-hidden="true">Later</span>'}</button>`;
   }).join('')}</div>`;
-  const content = state.tab === 'OP Registration' ? registrationView(state,can(create),can('op.queue.view'))
+  const readOnlyLinks = !can(create) && (can('patient.search') || can('op.appointments.view') || can('op.queue.view'))
+    ? `<section class="card mt-3 p-4">
+      ${can('patient.search')?'<p class="mb-2 text-sm text-slate-600">Use the search bar to open a patient in this facility.</p>':''}
+      <div class="flex flex-wrap gap-2">
+        ${can('op.appointments.view')?btn('Review appointments',{action:'review-appointments',icon:'calendar-days'}):''}
+        ${can('op.queue.view')?btn('Review token queue',{action:'open-queue',icon:'list-ordered'}):''}
+      </div></section>`:'';
+  const content = state.tab === 'OP Registration' ? registrationView(state,can(create),can('op.queue.view'))+readOnlyLinks
     : state.tab === 'Token Queue' ? `<div class="mt-5">${currentQueueView()}</div>`
     : appointmentTabs.includes(state.tab) ? scheduling.view(state.tab)
       : '<p class="card mt-5 p-5">' + esc(state.tab) + ' is unavailable in Slice 1 and Slice 2.</p>';
@@ -507,6 +514,7 @@ const actions = {
   'registration-queue':()=>openTokenQueue(state.result?.consultant.id),
   'return-op':()=>navigate('op'),
   'op-tab':button=>{ state.tab=button.dataset.value; render(); hydrate(); },
+  'review-appointments':()=>{state.tab='OP Appointments';render();hydrate();},
   'print-token':()=>{
     const current=state.result;
     if (current) printToken({

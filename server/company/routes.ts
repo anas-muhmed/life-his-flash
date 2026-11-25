@@ -27,7 +27,7 @@ const activityQuery=Type.Object({
   limit:Type.Optional(Type.String({pattern:'^(?:[1-9][0-9]?|100)$'})),
 },{additionalProperties:false});
 
-export function registerCompany(app:FastifyInstance, store:CompanyStore, secure:boolean) {
+export function registerCompany(app:FastifyInstance, store:CompanyStore, secure:boolean, aliases?:Readonly<Record<string,string>>) {
   const cookie={httpOnly:true,sameSite:'strict' as const,secure,path:base};
   const operator=async(request:FastifyRequest)=>{
     const token=request.cookies[session];
@@ -39,7 +39,9 @@ export function registerCompany(app:FastifyInstance, store:CompanyStore, secure:
   app.post<{Body:Static<typeof signIn>}>(base+'/auth/sign-in',{
     schema:{body:signIn},config:{rateLimit:{max:12,timeWindow:'1 minute'}},
   },async(request,reply)=>{
-    const credential=await store.credential(request.body.login.trim().toLowerCase());
+    const entered=request.body.login.trim().toLowerCase();
+    const login=aliases && Object.hasOwn(aliases,entered)?aliases[entered]:entered;
+    const credential=await store.credential(login);
     const valid=await checkPassword(request.body.password,credential?.passwordHash??dummyCredential);
     if(!valid || !credential) throw new DomainError(401,'COMPANY_INVALID_CREDENTIALS','Company sign-in failed.');
     const token=randomBytes(32).toString('base64url');

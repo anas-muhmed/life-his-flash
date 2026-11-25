@@ -8,11 +8,12 @@ export function signInView(error, pending) {
       <h1 class="text-xl font-semibold">Staff sign-in</h1>
       <p class="mb-4 mt-1 text-slate-600">Synthetic LIFE HIS workspace</p>
       <form id="sign-in-form" class="space-y-4">
-        <label class="block"><span class="label">Staff email</span><input class="input" name="login" type="email" autocomplete="username" required></label>
+        <label class="block"><span class="label">Staff username or email</span><input class="input" name="login" type="text" autocapitalize="none" spellcheck="false" autocomplete="username" required></label>
         <label class="block"><span class="label">Password</span><input class="input" name="password" type="password" autocomplete="current-password" required></label>
         ${error ? `<p class="alert" role="alert">${esc(error)}</p>` : ''}
         <div class="[&_button]:w-full">${btn(pending ? 'Signing in…' : 'Sign in',{primary:true,submit:true,disabled:pending})}</div>
       </form>
+      <a href="/superadmin" class="mt-4 inline-block text-sm font-medium text-teal-700 hover:underline">Company operator sign-in</a>
     </div>
   </main>`;
 }
@@ -68,9 +69,19 @@ export function dashboard(state, can) {
   const date = new Intl.DateTimeFormat('en-IN',{dateStyle:'full',timeZone:state.staff.timeZone}).format(new Date());
   const actions = (can('op.registration.create') ? btn('New registration',{action:'new-registration',icon:'user-plus',primary:true}) : '') +
     (can('op.queue.view') ? btn('Open token queue',{action:'open-queue',icon:'list-ordered'}) : '');
-  return pageHead('Dashboard',date,actions) + (can('op.queue.view')
-    ? queueView(state.queue,state.staff.timeZone,state.queueError)
-    : '<p class="card p-5">Use the navigation to open the workspace assigned to your role.</p>');
+  const destinations=[
+    (can('op.registration.view') || can('op.appointments.view')) &&
+      ['#op','OP Management','Patient search, appointments and reception', 'user-plus'],
+    (can('admin.masters.view') || can('admin.roles.manage') || can('admin.configuration.manage')) &&
+      ['#admin','Administration','Masters, roles and hospital setup','shield-check'],
+  ].filter(Boolean);
+  return pageHead('Dashboard',date,actions) +
+    (destinations.length?`<nav aria-label="Hospital workspaces" class="mb-4 grid gap-3 sm:grid-cols-2">
+      ${destinations.map(([url,label,description,icon])=>`<a href="${url}" class="card flex items-center gap-3 p-4 hover:border-teal-600">
+        <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-teal-50 text-brand">${ic(icon)}</span>
+        <span><strong class="block">${label}</strong><span class="text-sm text-slate-600">${description}</span></span></a>`).join('')}</nav>`:'') +
+    (can('op.queue.view') ? queueView(state.queue,state.staff.timeZone,state.queueError) :
+      '<p class="card p-5">Use the navigation to open your hospital workspace.</p>');
 }
 
 export function handoffView(state) {
@@ -108,5 +119,5 @@ export function futureModule(route) {
   if(route==='superadmin') {
     return pageHead(label,'Company workspace') + '<p class="card p-5">Company Super Admin uses a separate operator sign-in. This hospital account cannot open the company workspace.</p>';
   }
-  return pageHead(label,'LIFE HIS Flash') + '<p class="card p-5">This module is available in the original v16 prototype. The connected demo has no live data or actions here. On the owner computer, run <code>lifehis prototype</code> to explore the original workflow.</p>';
+  return pageHead(label,'LIFE HIS Flash') + '<p class="card p-5">This module is pending. For connected workflows, open <a class="font-semibold underline" href="#op">OP Management</a> or <a class="font-semibold underline" href="#admin">Administration</a>.</p>';
 }
