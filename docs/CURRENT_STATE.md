@@ -1,5 +1,9 @@
 # Restart checkpoint
 
+## Super Admin operator review · 25 November 2026
+
+The isolated `milestone/operator-refinement` branch has its own synthetic preview on port 4182. The review adds actionable status counts, an onboarding detail drawer and paged hospital activity. The 4181 fallback remains at `b7fbc3a`. [Recording steps and evidence](evidence/operator-refinement/README.md)
+
 ## Current integrated review · 24 November 2026
 
 The `milestone/final-stabilization` branch serves its isolated synthetic review on loopback port 4181. Company onboarding, hospital Administration and OP run together with a separate PostgreSQL database per hospital. The review cluster uses tenant migrations 001–011 and the company control migration. Previews 4177–4180 retain their own versions and databases. Independent acceptance and production release remain pending. [Final walkthrough, status and evidence](evidence/final-stabilization/README.md)

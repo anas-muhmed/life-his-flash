@@ -95,3 +95,11 @@ Rohan confirmed one application schema. Migration 006 moves the history tables a
 - Made company readiness check the directory, clarified separate company sign-in in hospital navigation, guarded the console against stale responses and extended the onboarding acceptance test through the OP queue and hospital Audit Log.
 - Started the integrated synthetic preview on loopback port 4181. Verified its five logins and read both seeded hospital migration ledgers and audit catalogs. Previews 4177–4180 kept their processes and databases. Independent acceptance remains pending. [Reviewer handoff](evidence/final-stabilization/README.md) · [Engineering evidence](evidence/final-stabilization/ZOETICKET_LOG.md)
 - Full Chrome, API and PostgreSQL regressions exited 0 with 49 passed, zero failed and zero skipped. Both v16 comparison options and the isolated customer restore ran. [Final transcript](evidence/final-stabilization/verification.txt)
+
+## 25 Nov 2026 · Super Admin operator refinement
+
+- Created an isolated review on 4182 from `b7fbc3a`. Reused the v16 shell, styling and drawer helpers. Replaced unavailable commercial metrics with directory counts and connected the hospital drawer to real validation outcomes and company activity.
+- Added company-authorized safe customer details and stable-ID cursor paging for activity. The original activity array response remains available. Tenant and company SQL migrations and both reference files remain byte-identical.
+- Chrome exposed an activity query parameter mismatch with Fastify's no-coercion configuration. Validated the decimal string at the boundary before converting it. Fixed the activity selector's accessible name and reused a valid session in the restart test to keep the regression within the existing login rate limit.
+- Prepared a genuine worker-validated Orchid Hospital request on 4182, with staff access locked until the operator activates it. Verified targeted Chrome and company integration checks, stale-directory recovery, and secure staff handoff. [Review evidence](evidence/operator-refinement/README.md)
+- Final verification passed 8 focused and 50 full-suite test results. The full run included Chrome parity and the isolated Hospital A restore rehearsal. Independent acceptance remains pending. [Transcript](evidence/operator-refinement/verification.txt)

@@ -12,7 +12,7 @@ export interface HospitalInput {
   contactName:string; contactRole:string; phone:string; adminLogin:string; adminHash:string;
   receptionLogin:string; receptionHash:string;
 }
-const summary='id,code,name,address,site_name AS "siteName",location,contact_name AS "contactName",phone,status,pending_action AS "pendingAction",failure,created_at AS "createdAt"';
+const summary='id,code,name,address,site_name AS "siteName",location,contact_name AS "contactName",contact_role AS "contactRole",phone,status,pending_action AS "pendingAction",failure,created_at AS "createdAt"';
 
 export class CompanyStore implements TenantDirectory {
   readonly pool: pg.Pool;
@@ -62,12 +62,24 @@ export class CompanyStore implements TenantDirectory {
   async list() {
     return (await this.pool.query('SELECT '+summary+' FROM company.customers ORDER BY created_at DESC,id LIMIT 250')).rows;
   }
-  async activity() {
+  async customer(id:string) {
+    const {rows:[row]}=await this.pool.query('SELECT '+summary+' FROM company.customers WHERE id=$1',[id]);
+    if(!row) throw new DomainError(404,'CUSTOMER_NOT_FOUND','Hospital was not found.');
+    const {rows:accounts}=await this.pool.query(
+      "SELECT kind,login FROM company.memberships WHERE customer_id=$1 AND kind IN ('admin','reception') ORDER BY kind",[id]);
+    const {rows:[validation]}=await this.pool.query(
+      `SELECT action,occurred_at AS "occurredAt" FROM company.events WHERE customer_id=$1
+       AND action IN ('Database validated','Provisioning failed','Activation failed','Hospital activated')
+       ORDER BY id DESC LIMIT 1`,[id]);
+    return {...row,accounts,validation:validation??null};
+  }
+  async activity(customerId?:string,before?:string,limit=100) {
     return (await this.pool.query([
-      'SELECT e.id,e.action,e.occurred_at AS "occurredAt",o.name AS operator,c.name AS hospital',
+      'SELECT e.id,e.customer_id AS "customerId",e.action,e.occurred_at AS "occurredAt",o.name AS operator,c.name AS hospital',
       'FROM company.events e JOIN company.operators o ON o.id=e.operator_id JOIN company.customers c ON c.id=e.customer_id',
-      'ORDER BY e.id DESC LIMIT 100',
-    ].join(' '))).rows;
+      'WHERE ($1::uuid IS NULL OR e.customer_id=$1) AND ($2::bigint IS NULL OR e.id<$2)',
+      'ORDER BY e.id DESC LIMIT $3',
+    ].join(' '),[customerId??null,before??null,limit])).rows;
   }
   async onboard(input:HospitalInput,operator:string) {
     const client=await this.pool.connect();

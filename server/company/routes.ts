@@ -21,6 +21,11 @@ const input=Type.Object({
 },{additionalProperties:false});
 const signIn=Type.Object({login:text(150),password:text(256)},{additionalProperties:false});
 const params=Type.Object({id:Type.String({format:'uuid'})},{additionalProperties:false});
+const activityQuery=Type.Object({
+  customerId:Type.Optional(Type.String({format:'uuid'})),
+  before:Type.Optional(Type.String({pattern:'^[1-9][0-9]{0,18}$'})),
+  limit:Type.Optional(Type.String({pattern:'^(?:[1-9][0-9]?|100)$'})),
+},{additionalProperties:false});
 
 export function registerCompany(app:FastifyInstance, store:CompanyStore, secure:boolean) {
   const cookie={httpOnly:true,sameSite:'strict' as const,secure,path:base};
@@ -54,9 +59,21 @@ export function registerCompany(app:FastifyInstance, store:CompanyStore, secure:
     await operator(request);
     return store.list();
   });
-  app.get(base+'/activity',async request=>{
+  app.get<{Params:Static<typeof params>}>(base+'/customers/:id',{schema:{params}},async request=>{
     await operator(request);
-    return store.activity();
+    return store.customer(request.params.id);
+  });
+  app.get<{Querystring:Static<typeof activityQuery>}>(base+'/activity',{schema:{querystring:activityQuery}},async request=>{
+    await operator(request);
+    const {customerId,before,limit}=request.query;
+    if(before && BigInt(before)>9223372036854775807n) {
+      throw new DomainError(400,'INVALID_ACTIVITY_CURSOR','The activity page could not be opened.');
+    }
+    if(limit===undefined) return store.activity(customerId,before);
+    const pageSize=Number(limit);
+    const rows=await store.activity(customerId,before,pageSize+1);
+    const items=rows.slice(0,pageSize);
+    return {items,nextBefore:rows.length>pageSize?items.at(-1)?.id:null};
   });
   app.post<{Body:Static<typeof input>}>(base+'/customers',{schema:{body:input},
     config:{rateLimit:{max:20,timeWindow:'1 minute'}},
