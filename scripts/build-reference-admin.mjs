@@ -47,13 +47,7 @@ const companyHelpers=[
   segment(company,'const modalWrap =','/* ---------- Add / edit client & branch ---------- */')
     .replace('data-sa="close" aria-label="Close"','type="button" data-sa="close" aria-label="Close"'),
 ].join('\n');
-const companyScreen=segment(company,'  const TABS =','  ACT.nav =')
-  .replace('R === "payments" ? paymentsScreen() : R === "activity" ? activityScreen() : clientsScreen()','R === "activity" ? activityScreen() : clientsScreen()')
-  .replace('Provision hospitals & branches, control licences and access · as of ${fmt(T0)}','Provision hospitals and control access · as of ${fmt(T0)}')
-  .replace('title="No access"','title="Pending · outside onboarding scope" aria-disabled="true"')
-  .replace('act: "askReset"','disabled: true, attrs: \'title="Pending · outside onboarding scope"\'')
-  .replace('mb-3 flex shrink-0 items-center gap-3','mb-3 flex shrink-0 flex-wrap items-center gap-3');
-await writeFile('web/reference-generated/company.js',[brand,sidebar,companyHelpers,companyScreen,
+await writeFile('web/reference-generated/company.js',[brand,sidebar,companyHelpers,
   await readFile('web/company-console.js','utf8')].join('\n'));
 await writeFile('web/reference-generated/company.css',
   '@import "tailwindcss" source(none);\n@source "./company.js";\n@theme { --color-ink: #0f172a; }\n'+styles);

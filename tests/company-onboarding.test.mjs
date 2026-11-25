@@ -27,7 +27,7 @@ test('Company operator onboards a third hospital through v16 and the private wor
   const credentials={login:'operator@company.test',password:random(),runtime:random()};
   const tenancy={customers:[],memberships:{},signingKey:randomBytes(32),maxPools:3,connectionsPerPool:2};
   const [a,b]=['a','b'].map(fixture);
-  let lab,app,worker,browser,config;
+  let lab,app,worker,browser,config,hospitalStaffCookie,cedarReceptionCookie;
   async function stop() {
     await browser?.close();
     browser=null;
@@ -73,6 +73,7 @@ test('Company operator onboards a third hospital through v16 and the private wor
     assert.equal((await call(company+'/customers')).statusCode,401);
     const staff=await fixtureLogin(a,'it.admin');
     assert.equal(staff.statusCode,200);
+    hospitalStaffCookie=cookie(staff);
     assert.equal((await call(company+'/customers',cookie(staff))).statusCode,401);
     assert.equal((await call(company+'/customers',cookie(staff),'POST',initial)).statusCode,401);
     assert.equal((await call(company+'/auth/sign-in',null,'POST',{login:'it.admin@a.pilot.test',password:a.staffPasswords['it.admin@lifehis.test']})).statusCode,401);
@@ -119,15 +120,30 @@ test('Company operator onboards a third hospital through v16 and the private wor
     await action(page,company+'/auth/sign-in',()=>button(page,'Sign in').click(),{status:200});
     await page.getByText('Hospital A',{exact:true}).waitFor();
     await shot(page,'connected-company-list');
-    await button(page,'Add Client / Branch').click();
-    const drawer=page.getByRole('dialog',{name:'Add new client'});
+    const card=key=>page.locator('button[data-sa="filter"][data-key="'+key+'"]');
+    await card('ready').click();
+    assert.equal(await card('ready').getAttribute('aria-pressed'),'true');
+    await page.getByText('No hospitals match these filters.').waitFor();
+    await button(page,'Clear filters').click();
+    await page.getByLabel('Search hospitals').fill('Hospital A');
+    assert.equal(await page.getByRole('row').count(),2);
+    await button(page,'Clear filters').click();
+    await page.setViewportSize({width:1024,height:768});
+    await shot(page,'refined-company-1024');
+    await page.setViewportSize({width:390,height:844});
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
+    await shot(page,'refined-company-390');
+    await page.setViewportSize({width:1649,height:929});
+    await button(page,'Onboard hospital').click();
+    const drawer=page.getByRole('dialog',{name:'Onboard hospital'});
     await drawer.waitFor();
     await shot(page,'connected-new-client-drawer');
     for(const [name,value] of Object.entries(initial)) await drawer.locator('[name="'+name+'"]').fill(value);
-    customer=await action(page,company+'/customers',()=>button(drawer,'Create client & branch').click(),{read:true});
+    customer=await action(page,company+'/customers',()=>button(drawer,'Submit onboarding request').click(),{read:true});
     assert.equal(customer.status,'queued');
-    const row=page.getByRole('row').filter({hasText:initial.name});
-    await row.getByText('Queued',{exact:true}).waitFor();
+    const detail=page.getByRole('dialog',{name:initial.name});
+    await detail.getByText('Queued',{exact:true}).waitFor();
+    await detail.getByText('Staff sign-in locked',{exact:true}).waitFor();
     const [duplicate,sameEmail]=await Promise.all([
       call(company+'/customers',operatorCookie,'POST',initial),
       call(company+'/customers',operatorCookie,'POST',{...initial,name:'Duplicate reserved account',code:'DUP-ACCOUNT'}),
@@ -140,8 +156,8 @@ test('Company operator onboards a third hospital through v16 and the private wor
     assert.doesNotMatch(masked.body,/runtime_secret|password_hash|pilot_runtime|postgresql:/);
 
     await worker.run();
-    await row.getByText('Failed',{exact:true}).waitFor();
-    await row.getByText('Database provisioning or validation failed.',{exact:true}).waitFor();
+    await detail.getByText('Failed',{exact:true}).waitFor();
+    await detail.getByText('Database provisioning or validation failed.',{exact:true}).waitFor();
     assert.equal((await staffLogin(initial.adminLogin,initial.adminPassword)).statusCode,401);
     await shot(page,'connected-failed');
     const dbName='pilot_hospital_'+customer.id.replaceAll('-','');
@@ -151,31 +167,37 @@ test('Company operator onboards a third hospital through v16 and the private wor
     assert.equal(counts.facilities,1);
     assert.ok(counts.history>0);
 
-    await button(row,'Retry provisioning').click();
+    await button(detail,'Retry provisioning').click();
     await action(page,company+'/customers/'+customer.id+'/retry',()=>button(page.getByRole('dialog'),'Confirm retry').click());
     assert.equal((await call(company+'/customers/'+customer.id+'/retry',operatorCookie,'POST')).statusCode,409);
     await worker.run();
-    await row.getByText('Ready for activation',{exact:true}).waitFor();
+    await detail.getByText('Ready for activation',{exact:true}).waitFor();
+    await detail.getByText('Setup validation passed',{exact:false}).waitFor();
+    await shot(page,'refined-ready-drawer');
     assert.equal((await staffLogin(initial.adminLogin,initial.adminPassword)).statusCode,401);
     assert.equal((await db.query('SELECT count(*)::int AS n FROM his.z_service_centers')).rows[0].n,counts.history);
 
     await db.query("UPDATE his.employees SET active=false WHERE facility_id='MAIN' AND id='IT01'");
-    await button(row,'Activate hospital').click();
+    await button(detail,'Activate hospital').click();
     await action(page,company+'/customers/'+customer.id+'/activate',()=>button(page.getByRole('dialog'),'Confirm activation').click());
     await worker.run();
-    await row.getByText('Activation checks failed.',{exact:true}).waitFor();
+    await detail.getByText('Activation checks failed.',{exact:true}).waitFor();
     assert.equal((await staffLogin(initial.receptionLogin,initial.receptionPassword)).statusCode,401);
     await db.query("UPDATE his.employees SET active=true WHERE facility_id='MAIN' AND id='IT01'");
-    await button(row,'Retry provisioning').click();
+    await button(detail,'Retry provisioning').click();
     await action(page,company+'/customers/'+customer.id+'/retry',()=>button(page.getByRole('dialog'),'Confirm retry').click());
     await worker.run();
-    await row.getByText('Ready for activation',{exact:true}).waitFor();
+    await detail.getByText('Ready for activation',{exact:true}).waitFor();
 
-    await button(row,'Activate hospital').click();
+    await button(detail,'Activate hospital').click();
     await action(page,company+'/customers/'+customer.id+'/activate',()=>button(page.getByRole('dialog'),'Confirm activation').click());
     await worker.run();
-    await row.getByText('Active',{exact:true}).waitFor();
-    await button(page,'Activity Log').click();
+    await detail.getByText('Active',{exact:true}).waitFor();
+    assert.equal(await detail.getByRole('link',{name:/Open staff sign-in/}).getAttribute('href'),'/#op');
+    await detail.getByText('Activation checks passed',{exact:false}).waitFor();
+    await shot(page,'refined-active-drawer');
+    await button(detail,'View Activity Log').click();
+    assert.equal(await page.getByLabel('Hospital',{exact:true}).inputValue(),customer.id);
     for(const message of ['Onboarding requested','Provisioning failed','Retry requested','Database validated','Activation failed','Hospital activated']) {
       await page.getByRole('row').filter({hasText:initial.name}).getByText(message,{exact:true}).first().waitFor();
     }
@@ -232,9 +254,38 @@ test('Company operator onboards a third hospital through v16 and the private wor
     assert.deepEqual(errors,[]);
   });
 
+  await t.test('customer details and paged activity enforce company authorization and stable customer scope',async()=>{
+    const staff=hospitalStaffCookie;
+    assert.ok(staff);
+    const detailPath=company+'/customers/'+customer.id;
+    const activityPath=company+'/activity?customerId='+customer.id+'&limit=2';
+    for(const path of [detailPath,activityPath]) {
+      assert.equal((await call(path,null)).statusCode,401);
+      assert.equal((await call(path,staff)).statusCode,401);
+    }
+    assert.equal((await call(company+'/customers/'+randomUUID(),operatorCookie)).statusCode,404);
+    assert.equal((await call(company+'/activity?customerId=invalid',operatorCookie)).statusCode,400);
+    assert.equal((await call(activityPath+'&before=9999999999999999999',operatorCookie)).statusCode,400);
+    const details=await call(detailPath,operatorCookie);
+    assert.equal(details.statusCode,200);
+    assert.deepEqual(details.json().accounts,[{kind:'admin',login:initial.adminLogin},{kind:'reception',login:initial.receptionLogin}]);
+    assert.equal(details.json().validation.action,'Hospital activated');
+    assert.doesNotMatch(details.body,/runtime_secret|password_hash|database_name|postgresql:/);
+    const first=(await call(activityPath,operatorCookie)).json();
+    assert.equal(first.items.length,2);
+    assert.ok(first.nextBefore);
+    const second=(await call(activityPath+'&before='+first.nextBefore,operatorCookie)).json();
+    assert.equal(second.items.length,2);
+    for(const item of [...first.items,...second.items]) assert.equal(item.customerId,customer.id);
+    assert.ok(BigInt(first.items.at(-1).id)>BigInt(second.items[0].id));
+    const other=(await call(company+'/activity?customerId='+randomUUID()+'&limit=2',operatorCookie)).json();
+    assert.deepEqual(other,{items:[],nextBefore:null});
+  });
+
   await t.test('existing A/B patient, master and audit data stay separate',async()=>{
     const cAdmin=cookie(await staffLogin(initial.adminLogin,initial.adminPassword));
     const cReception=cookie(await staffLogin(initial.receptionLogin,initial.receptionPassword));
+    cedarReceptionCookie=cReception;
     assert.equal((await call(base+'/patients/'+shared,cReception)).statusCode,404);
     const found=(await call(base+'/admin/audit?source=his.service_centers',cAdmin)).json().items;
     assert.ok(found.some(row=>row.after?.code==='SC-CEDAR' && row.actorName===initial.contactName));
@@ -262,7 +313,8 @@ test('Company operator onboards a third hospital through v16 and the private wor
   });
 
   await t.test('company directory, activation, accounts and hospital data survive a PostgreSQL and app restart',async()=>{
-    const existing=cookie(await staffLogin(initial.receptionLogin,initial.receptionPassword));
+    const existing=cedarReceptionCookie;
+    assert.ok(existing);
     await stop();
     await boot();
     assert.equal((await call(company+'/me',operatorCookie)).statusCode,200);
