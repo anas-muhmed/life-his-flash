@@ -285,7 +285,7 @@ test('synthetic two-hospital integration uses the existing LIFE HIS workflows', 
       page.setDefaultTimeout(10000);
       page.on('pageerror',error=>errors.push(error.message));
       await page.goto(url+'/#'+route);
-      await page.getByLabel('Staff email').fill(alias(kind,customer.slug));
+      await page.getByLabel('Staff username or email').fill(alias(kind,customer.slug));
       await page.getByLabel('Password').fill(customer.staffPasswords[kind+'@lifehis.test']);
       const response=page.waitForResponse(r=>new URL(r.url()).pathname===pathPrefix+'/auth/sign-in');
       await button(page,'Sign in').click();

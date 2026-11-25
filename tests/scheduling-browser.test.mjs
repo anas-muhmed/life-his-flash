@@ -27,7 +27,7 @@ test('Chrome checks appointment contention, retry, queue, slips and staff bounda
     page.on('pageerror',err=>errors.push(err.message));
     await page.goto(url+'/#op');
     const email=alias+'@lifehis.test';
-    await page.getByLabel('Staff email').fill(email);
+    await page.getByLabel('Staff username or email').fill(email);
     await page.getByLabel('Password').fill(run.staff[email]);
     await button(page,'Sign in').click();
     await page.getByRole('heading',{name:'OP Management',exact:true}).waitFor();

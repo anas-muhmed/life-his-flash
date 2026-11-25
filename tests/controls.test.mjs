@@ -24,7 +24,7 @@ test('Chrome acceptance exercises navigation, form controls, safe slips and staf
   const errors=[];
   page.on('pageerror',err=>errors.push(err.message));
   const btn=(name)=>page.getByRole('button',{name,exact:true});
-  const nav=(name)=>page.getByRole('link',{name,exact:true});
+  const nav=(name)=>page.getByRole('navigation',{name:'Hospital modules'}).getByRole('link',{name,exact:true});
   const search=page.getByRole('searchbox',{name:'Search patient, UHID or mobile'});
   const field=(name)=>page.getByLabel(name,{exact:true});
   const pressRadio=async(name,value)=>{
@@ -38,7 +38,7 @@ test('Chrome acceptance exercises navigation, form controls, safe slips and staf
     await page.bringToFront();
     const login=alias+'@lifehis.test';
     await page.getByRole('heading',{name:'Staff sign-in'}).waitFor();
-    await field('Staff email').fill(login);
+    await field('Staff username or email').fill(login);
     await field('Password').fill(password ?? run.staff[login]);
     await btn('Sign in').click();
     if(password===undefined) await page.getByRole('navigation',{name:'Hospital modules'}).waitFor();
@@ -73,7 +73,7 @@ test('Chrome acceptance exercises navigation, form controls, safe slips and staf
     assert.equal(await nav(module).getAttribute('aria-current'),'page');
     if(future.has(module)){
       assert.match(await nav(module).innerText(),/Later/);
-      await page.getByText(/This module is available in the original v16 prototype/).waitFor();
+      await page.getByText(/This module is pending/).waitFor();
     }
   }
   await page.getByText('Your staff role cannot view Administration masters.').waitFor();

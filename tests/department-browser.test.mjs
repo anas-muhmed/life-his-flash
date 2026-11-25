@@ -12,7 +12,7 @@ test('Chrome Department Master preserves the prototype controls and shares saved
     const page=await browser.newPage({viewport:{width:1649,height:929}});
     await page.goto(run.url+'/#admin');
     const username=alias+'@lifehis.test';
-    await page.getByLabel('Staff email').fill(username);
+    await page.getByLabel('Staff username or email').fill(username);
     await page.getByLabel('Password').fill(run.staff[username]);
     await button(page,'Sign in').click();
     const tile=page.locator('[data-adm-tile="Department Master"]');

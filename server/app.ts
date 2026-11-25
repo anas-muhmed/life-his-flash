@@ -60,10 +60,14 @@ export type AppOptions = ({
   timing?: boolean;
   logger?: boolean;
   company?: CompanyConfig;
+  localDemoAliases?: { staff:Readonly<Record<string,string>>; company:Readonly<Record<string,string>> };
 }
 
 export async function makeApp(options: AppOptions) {
   if(options.company && !options.tenancy) throw new Error('Company onboarding requires hospital database routing.');
+  if(options.localDemoAliases && (!options.company || options.secureCookies)) {
+    throw new Error('Demo aliases require the isolated company preview.');
+  }
   const company=options.company?new CompanyStore(options.company):undefined;
   const access=options.tenancy?new TenantAccess(options.tenancy,company):undefined;
   const db=new Database(options.tenancy && access?new TenantPools(access,options.tenancy):options.databaseUrl!,options.poolMax);
@@ -188,9 +192,12 @@ export async function makeApp(options: AppOptions) {
     schema: { body: schema.signIn, response: { 200: schema.staff } },
     config: { rateLimit: { max: 15, timeWindow: '1 minute' } },
   }, async (request, reply) => {
-    const tenantId=await access?.forLogin(request.body.login);
+    const entered=request.body.login.trim().toLowerCase();
+    const aliases=options.localDemoAliases?.staff;
+    const login=aliases && Object.hasOwn(aliases,entered)?aliases[entered]:entered;
+    const tenantId=await access?.forLogin(login);
     if(tenantId) bindTenant(tenantId);
-    const start=await auth.signIn(request.body.login,request.body.password);
+    const start=await auth.signIn(login,request.body.password);
     const token=access && tenantId?access.seal(tenantId,start.token):start.token;
     reply.setCookie(SESSION, token, { ...cookieOptions, maxAge: start.maxAge });
     return start.staff;
@@ -326,7 +333,7 @@ export async function makeApp(options: AppOptions) {
     await scopedStaff(request,patientChartPermission);
     return {allowed:true,syntheticCapability:true};
   });
-  if(company) registerCompany(app,company,options.secureCookies??false);
+  if(company) registerCompany(app,company,options.secureCookies??false,options.localDemoAliases?.company);
   else {
     app.get('/superadmin',async (_request,reply)=>reply.code(403).send({code:'ACCESS_DENIED'}));
     app.all(service+'/superadmin/*',async (_request,reply)=>reply.code(403).send({code:'ACCESS_DENIED'}));

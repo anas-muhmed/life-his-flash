@@ -16,7 +16,7 @@ async function session(browser,run,viewport) {
   page.setDefaultTimeout(9000);
   await page.goto(run.url+'/#admin');
   const login='it.admin@lifehis.test';
-  await page.getByLabel('Staff email').fill(login);
+  await page.getByLabel('Staff username or email').fill(login);
   await page.getByLabel('Password').fill(run.staff[login]);
   await button(page,'Sign in').click();
   await tile(page,'Service Center Master').waitFor();

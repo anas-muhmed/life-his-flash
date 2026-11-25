@@ -4,6 +4,7 @@ import { readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fixture, startLab } from '../saas-pilot/lab.mjs';
+import { configureLocalDemo, seedLocalDemo } from './local-demo.mjs';
 import { prepareControl, publishFixture, startCompanyWorker } from './control.mjs';
 
 const directory=fileURLToPath(new URL('../../.company-preview',import.meta.url));
@@ -23,6 +24,13 @@ try {
   const company=await prepareControl(lab,operator);
   for(const customer of customers) await publishFixture(lab,customer,operator.login);
 
+  const demoPassword=await readFile(join(directory,'demo-password'),'utf8').then(value=>value.trim()).catch(error=>{
+    if(error.code!=='ENOENT') throw error;
+    return null;
+  });
+  if(demoPassword!==null && (demoPassword.length<7 || demoPassword.length>256)) throw new Error('Invalid local demo password.');
+  const localDemoAliases=demoPassword?await configureLocalDemo(lab,customers,operator,demoPassword):undefined;
+
   api=fork(fileURLToPath(new URL('../saas-preview-server.mjs',import.meta.url)),[],{
     env:{LANG:'C.UTF-8'},serialization:'advanced',
   });
@@ -35,12 +43,20 @@ try {
     api.once('error',reject);
     void exited.then(()=>reject(new Error('The Company Super Admin preview exited during startup.')));
   });
-  api.send({company,tenancy:{customers:[],memberships:{},signingKey:Buffer.from(signingKey,'base64url'),maxPools:3,connectionsPerPool:2}});
+  api.send({company,localDemoAliases,tenancy:{customers:[],memberships:{},signingKey:Buffer.from(signingKey,'base64url'),maxPools:3,connectionsPerPool:2}});
   const url=await ready;
   worker=await startCompanyWorker(lab,{pollMs:500});
+  if(demoPassword) {
+    for(const username of ['reception','reception-b']) {
+      try { await seedLocalDemo(url,demoPassword,username); }
+      catch(error) {console.warn(error instanceof Error?error.message:'Synthetic sample data could not be added.');}
+    }
+  }
   const credentials=fileURLToPath(new URL('../../company-test-credentials',import.meta.url));
   const temp=credentials+'.'+randomBytes(8).toString('hex');
   const login=(username,password,label)=>['Username: '+username+' ['+label+']','Password: '+password,''];
+  const entries=localDemoAliases?Object.entries(localDemoAliases.staff).flatMap(([alias])=>
+    login(alias,demoPassword,(alias.endsWith('-b')?'Hospital B':'Hospital A')+' · '+(alias.startsWith('it-admin')?'IT Admin, Administration and OP review':'Reception, OP registration and queue'))):[];
   const staff=customers.flatMap(customer=>[
     customer.hospitalName,
     'Administration: '+url+'/#admin',
@@ -50,7 +66,7 @@ try {
   ]);
   try {
     await writeFile(temp,['LIFE HIS synthetic company preview','','Company Super Admin',url+'/superadmin',
-      ...login(operator.login,operator.password,'Company Operator, for hospital onboarding'),...staff].join('\n'),{mode:0o600,flag:'wx'});
+      ...login(localDemoAliases?'super-admin':operator.login,demoPassword??operator.password,'Company Operator, for hospital onboarding'),...(localDemoAliases?entries:staff)].join('\n'),{mode:0o600,flag:'wx'});
     await rename(temp,credentials);
   } finally {await rm(temp,{force:true});}
   console.log('Company Super Admin '+url+'/superadmin');

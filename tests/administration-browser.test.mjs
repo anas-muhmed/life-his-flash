@@ -15,7 +15,7 @@ test('Chrome verifies Service Center create, search, edit, duplicate handling an
     page.setDefaultTimeout(7000);
     await page.goto(run.url+'/#admin');
     const username=alias+'@lifehis.test';
-    await page.getByLabel('Staff email').fill(username);
+    await page.getByLabel('Staff username or email').fill(username);
     await page.getByLabel('Password').fill(run.staff[username]);
     await btn(page,'Sign in').click();
     return page;

@@ -4,9 +4,9 @@ import { makeApp } from '../dist/server/app.js';
 
 if(!process.connected) throw new Error('Start this process through the synthetic SaaS launcher.');
 const [config]=await once(process,'message');
-const {tenancy,company}=config.company?config:{tenancy:config,company:undefined};
+const {tenancy,company,localDemoAliases}=config.company?config:{tenancy:config,company:undefined};
 const port=company?4182:4179;
-const app=await makeApp({tenancy,company,staticPath:resolve('web/dist'),logger:false});
+const app=await makeApp({tenancy,company,localDemoAliases,staticPath:resolve('web/dist'),logger:false});
 let closing=false;
 async function stop() {
   if(closing) return;

@@ -29,7 +29,7 @@ test('staff browser registration, handoffs and search persist across isolated se
     });
     await page.goto(origin+'/#'+route);
     await page.getByRole('heading',{name:'Staff sign-in'}).waitFor();
-    await page.getByLabel('Staff email').fill(alias+'@lifehis.test');
+    await page.getByLabel('Staff username or email').fill(alias+'@lifehis.test');
     await page.getByLabel('Password').fill(run.staff[alias+'@lifehis.test']);
     await page.getByRole('button',{name:'Sign in',exact:true}).click();
     await page.getByRole('navigation',{name:'Hospital modules'}).waitFor();

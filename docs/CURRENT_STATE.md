@@ -1,5 +1,9 @@
 # Restart checkpoint
 
+## Unified synthetic demo · 25 November 2026
+
+Use `lifehis demo` to open the dashboard on port 4182. Hospital staff and Company Super Admin reach their respective workspaces on the same port. Older local previews are stopped and their databases remain available as historical checkpoints. The owner DB tool reads Hospital A from the unified preview. [Demo commands and access](evidence/unified-demo/README.md)
+
 ## Super Admin operator review · 25 November 2026
 
 The isolated `milestone/operator-refinement` branch has its own synthetic preview on port 4182. The review adds actionable status counts, an onboarding detail drawer and paged hospital activity. The 4181 fallback remains at `b7fbc3a`. [Recording steps and evidence](evidence/operator-refinement/README.md)

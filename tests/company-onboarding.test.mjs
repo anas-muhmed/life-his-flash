@@ -42,14 +42,15 @@ test('Company operator onboards a third hospital through v16 and the private wor
     lab=await startLab({directory});
     config=await prepareControl(lab,credentials);
     for(const customer of [a,b]) await publishFixture(lab,customer,credentials.login);
-    app=await makeApp({tenancy,company:config,staticPath:resolve('web/dist'),logger:false});
+    app=await makeApp({tenancy,company:config,staticPath:resolve('web/dist'),logger:false,
+      localDemoAliases:{staff:{'it-admin':'it.admin@a.pilot.test'},company:{'super-admin':credentials.login}}});
     return app.listen({host:'127.0.0.1',port:0});
   }
   const url=await boot();
   const call=(path,auth,method='GET',payload,headers={})=>app.inject({method,url:path,payload,headers:{...(auth?{cookie:auth}:{}),...headers}});
   const staffLogin=(login,password)=>call(base+'/auth/sign-in',null,'POST',{login,password});
   const fixtureLogin=(who,role)=>staffLogin(role+'@'+who.slug+'.pilot.test',who.staffPasswords[role+'@lifehis.test']);
-  const operator=await call(company+'/auth/sign-in',null,'POST',{login:credentials.login,password:credentials.password});
+  const operator=await call(company+'/auth/sign-in',null,'POST',{login:'super-admin',password:credentials.password});
   assert.equal(operator.statusCode,200);
   assert.match(operator.headers['set-cookie'],/lifehis_company=.*HttpOnly.*SameSite=Strict/i);
   const operatorCookie=cookie(operator);
@@ -71,13 +72,13 @@ test('Company operator onboards a third hospital through v16 and the private wor
 
   await t.test('separate company session, no clinical access, and restricted control SQL',async()=>{
     assert.equal((await call(company+'/customers')).statusCode,401);
-    const staff=await fixtureLogin(a,'it.admin');
+    const staff=await staffLogin('it-admin',a.staffPasswords['it.admin@lifehis.test']);
     assert.equal(staff.statusCode,200);
     hospitalStaffCookie=cookie(staff);
     assert.equal((await call(company+'/customers',cookie(staff))).statusCode,401);
     assert.equal((await call(company+'/customers',cookie(staff),'POST',initial)).statusCode,401);
     assert.equal((await call(company+'/auth/sign-in',null,'POST',{login:'it.admin@a.pilot.test',password:a.staffPasswords['it.admin@lifehis.test']})).statusCode,401);
-    assert.equal((await staffLogin(credentials.login,credentials.password)).statusCode,401);
+    assert.equal((await staffLogin('super-admin',credentials.password)).statusCode,401);
     assert.equal((await call(base+'/patients/'+shared,operatorCookie)).statusCode,401);
     assert.equal((await call(company+'/customers',operatorCookie,'POST',{...initial,status:'active'})).statusCode,400);
     assert.equal((await call(company+'/customers',operatorCookie,'POST',initial,{origin:'https://other.test'})).statusCode,403);
@@ -115,7 +116,7 @@ test('Company operator onboards a third hospital through v16 and the private wor
       if(read) return response.json();
     }
     await page.goto(url+'/superadmin');
-    await page.getByLabel('Company email').fill(credentials.login);
+    await page.getByLabel('Company username or email').fill(credentials.login);
     await page.getByLabel('Password',{exact:true}).fill(credentials.password);
     await action(page,company+'/auth/sign-in',()=>button(page,'Sign in').click(),{status:200});
     await page.getByText('Hospital A',{exact:true}).waitFor();
