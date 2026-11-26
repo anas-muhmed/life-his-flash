@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
@@ -56,14 +57,14 @@ test('Finance Accounts through tenant routing, PostgreSQL and Chrome', {timeout:
   await app.ready();
 
   let sa,sa2,sb,reader,asset,assetB,parent,nested,type,ledger;
-  await t.test('managed migrations provision three protected histories and exactly four permanent roots',async()=>{
-    assert.equal(pa.versions.migrationCount,14);
-    assert.equal(pa.versions.auditedTables,27);
-    const tables=['account_groups','account_types','ledgers'];
+  await t.test('managed migrations provision four protected histories and exactly four permanent roots',async()=>{
+    assert.equal(pa.versions.migrationCount,15);
+    assert.equal(pa.versions.auditedTables,28);
+    const tables=['account_groups','account_types','ledgers','account_exports'];
     const coverage=await query(dbA,`SELECT table_name,count(*)::int AS n FROM information_schema.columns
       WHERE table_schema='his' AND table_name=ANY($1) AND column_name=ANY($2) GROUP BY table_name ORDER BY table_name`,
       [[...tables,...tables.map(name=>'z_'+name)],['created_user','created_date','created_time','updated_by_name','updated_date','updated_time','created_ip','updated_ip']]);
-    assert.equal(coverage.length,6);
+    assert.equal(coverage.length,8);
     assert.ok(coverage.every(row=>row.n===8));
     const roots=async()=>query(dbA,'SELECT id,root_kind,code FROM his.account_groups ORDER BY code');
     const before=await roots();
@@ -74,7 +75,7 @@ test('Finance Accounts through tenant routing, PostgreSQL and Chrome', {timeout:
     const rootHistory=await query(dbA,'SELECT actor_id,operation,provenance FROM his.z_account_groups');
     assert.equal(rootHistory.length,4);
     assert.ok(rootHistory.every(row=>row.actor_id===null&&row.operation==='INSERT'));
-    assert.equal((await query(dbA,'SELECT count(*)::int n FROM his.account_types'))[0].n,0);
+    assert.equal((await query(dbA,'SELECT count(*)::int n FROM his.account_types'))[0].n,37);
     await assert.rejects(()=>dbA.query("UPDATE his.account_groups SET name='Altered' WHERE root_kind='asset'"),
       {constraint:'account_group_root_locked'});
     await assert.rejects(()=>dbA.query("INSERT INTO his.account_groups(code,name) VALUES ('NO-ROOT','Invalid root')"),
@@ -136,50 +137,61 @@ test('Finance Accounts through tenant routing, PostgreSQL and Chrome', {timeout:
     assert.equal((await send(app,sa,'/groups/'+parent.id+'/edit',{code:parent.code,name:parent.name,active:false,revision:0})).json().code,
       'ACCOUNT_GROUP_STATUS_CONFLICT');
     const input={code:nested.code,name:'Cash & Equivalents',active:true,revision:0};
-    assert.equal((await send(app,sa,'/groups/'+nested.id+'/edit',{...input,parentId:asset})).statusCode,400);
-    const patch=expected(await send(app,sa,'/groups/'+nested.id+'/edit',input),200);
+    assert.equal((await send(app,sa,'/groups/'+parent.id+'/edit',{
+      ...input,code:parent.code,name:parent.name,parentId:nested.id,
+    })).json().code,'ACCOUNT_GROUP_CYCLE');
+    const patch=expected(await send(app,sa,'/groups/'+nested.id+'/edit',{...input,parentId:asset,sort:24}),200);
+    assert.equal(patch.parentId,asset);
+    assert.equal(patch.sort,24);
     assert.equal(patch.revision,1);
     assert.equal((await send(app,sa2,'/groups/'+nested.id+'/edit',input)).json().code,'ACCOUNT_RECORD_CHANGED');
-    await assert.rejects(()=>dbA.query('UPDATE his.account_groups SET parent_id=$1 WHERE id=$2',[nested.id,parent.id]),
-      {constraint:'account_group_parent_locked'});
+    const moves=[
+      send(app,sa,'/groups/'+parent.id+'/edit',{...input,code:parent.code,name:parent.name,parentId:nested.id}),
+      send(app,sa2,'/groups/'+nested.id+'/edit',{...input,revision:1,parentId:parent.id}),
+    ];
+    const outcomes=await Promise.all(moves);
+    assert.deepEqual(outcomes.map(x=>x.statusCode).sort(),[200,409]);
+    assert.equal(outcomes.find(x=>x.statusCode===409).json().code,'ACCOUNT_GROUP_CYCLE');
+    nested=expected(await send(app,sa,'/groups'),200).groups.find(row=>row.id===nested.id);
     const history=await query(dbA,`SELECT operation,actor_id,facility_id,source_ip,request_id,prior->>'name' AS previous,after->>'name' AS current
       FROM his.z_account_groups WHERE record_id->>'id'=$1 ORDER BY event_id`,[nested.id]);
-    assert.deepEqual(history.map(({operation,previous,current})=>[operation,previous,current]),
+    assert.deepEqual(history.slice(0,2).map(({operation,previous,current})=>[operation,previous,current]),
       [['INSERT',null,'Cash Holdings'],['UPDATE','Cash Holdings','Cash & Equivalents']]);
     assert.ok(history.every(row=>row.actor_id&&row.facility_id==='MAIN'&&row.source_ip&&row.request_id));
     assert.equal((await query(dbA,"SELECT count(*)::int n FROM his.z_account_groups WHERE after->>'code'='QA-DUPE'"))[0].n,1);
   });
 
   await t.test('ledger type reuse, root and nested mapping, and lifecycle dependencies',async()=>{
+    const ledgerGroup=expected(await send(app,sa,'/groups',groupInput('QA-LEDGER-PARENT','Ledger Test Group',asset)),201);
     const results=await Promise.all([send(app,sa,'/types',{name:'Cash  Account'}),send(app,sa2,'/types',{name:'cash account'})]);
     assert.deepEqual(results.map(r=>r.statusCode).sort(),[200,201]);
     assert.equal(results[0].json().id,results[1].json().id);
     type=results.find(result=>result.statusCode===201).json();
     const entry={code:'LED-ROOT',name:'Outpatient Petty Cash',groupId:asset,typeId:type.id,address:'Main reception',active:true};
     expected(await send(app,sa,'/ledgers',entry),201);
-    ledger=expected(await send(app,sa2,'/ledgers',{...entry,code:'LED-NEST',name:'Pharmacy Petty Cash',groupId:nested.id}),201);
+    ledger=expected(await send(app,sa2,'/ledgers',{...entry,code:'LED-NEST',name:'Pharmacy Petty Cash',groupId:ledgerGroup.id}),201);
     const chart=expected(await send(app,reader,'/ledgers'),200);
     assert.equal(chart.types.find(item=>item.id===type.id).name,type.name);
-    assert.equal(chart.ledgers.find(item=>item.id===ledger.id).groupId,nested.id);
+    assert.equal(chart.ledgers.find(item=>item.id===ledger.id).groupId,ledgerGroup.id);
     assert.deepEqual(expected(await send(app,sb,'/ledgers'),200).ledgers,[]);
     assert.equal((await send(app,sb,'/ledgers',{...entry,groupId:assetB})).json().code,'ACCOUNT_TYPE_UNAVAILABLE');
     assert.equal((await send(app,sa,'/ledgers',{...entry,code:'LED-OTHER',name:' outpatient petty cash '})).json().code,'ACCOUNT_NAME_EXISTS');
-    const groupEdit={code:nested.code,name:'Cash & Equivalents',active:false,revision:1};
-    assert.equal((await send(app,sa,'/groups/'+nested.id+'/edit',groupEdit)).json().code,'ACCOUNT_GROUP_STATUS_CONFLICT');
+    const groupEdit={code:ledgerGroup.code,name:ledgerGroup.name,active:false,revision:ledgerGroup.revision};
+    assert.equal((await send(app,sa,'/groups/'+ledgerGroup.id+'/edit',groupEdit)).json().code,'ACCOUNT_GROUP_STATUS_CONFLICT');
     const inactive=expected(await send(app,sa,'/ledgers/'+ledger.id+'/edit',{...entry,code:ledger.code,
-      name:ledger.name,groupId:nested.id,address:undefined,active:false,revision:0}),200);
+      name:ledger.name,groupId:ledgerGroup.id,address:undefined,active:false,revision:0}),200);
     assert.equal(inactive.revision,1);
     assert.equal(inactive.address,'Main reception');
-    expected(await send(app,sa,'/groups/'+nested.id+'/edit',groupEdit),200);
+    expected(await send(app,sa,'/groups/'+ledgerGroup.id+'/edit',groupEdit),200);
     assert.equal((await send(app,sa,'/ledgers/'+ledger.id+'/edit',{...entry,code:ledger.code,name:ledger.name,
-      groupId:nested.id,revision:1})).json().code,'LEDGER_GROUP_INACTIVE');
-    assert.equal((await query(dbA,'SELECT count(*)::int n FROM his.z_account_types'))[0].n,1);
+      groupId:ledgerGroup.id,revision:1})).json().code,'LEDGER_GROUP_INACTIVE');
+    assert.equal((await query(dbA,'SELECT count(*)::int n FROM his.z_account_types'))[0].n,38);
     const events=await query(dbA,'SELECT operation,actor_id,facility_id FROM his.z_ledgers ORDER BY event_id');
     assert.deepEqual(events.map(event=>event.operation),['INSERT','INSERT','UPDATE']);
     assert.ok(events.every(event=>event.actor_id&&event.facility_id==='MAIN'));
     const runtime=await lab.connect(a.database,{user:a.principal,password:a.secret});
     await assert.rejects(()=>runtime.query('DELETE FROM his.z_ledgers'),{code:'42501'});
-    await assert.rejects(()=>runtime.query('UPDATE his.account_groups SET parent_id=id'),{code:'42501'});
+    await assert.rejects(()=>runtime.query("UPDATE his.account_groups SET parent_id=id WHERE root_kind='asset'"),{constraint:'account_group_root_locked'});
     await runtime.end();
   });
 
@@ -213,6 +225,7 @@ test('Finance Accounts through tenant routing, PostgreSQL and Chrome', {timeout:
     browser=await chromium.launch({executablePath:process.env.HIS_CHROME||'/usr/bin/google-chrome'});
     const context=await browser.newContext({viewport:{width:1649,height:929}});
     const page=await browserSignIn(context,url,a);
+    page.setDefaultTimeout(8000);
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
     await page.getByRole('heading',{name:'Account Group Master',exact:true}).waitFor();
@@ -220,6 +233,7 @@ test('Finance Accounts through tenant routing, PostgreSQL and Chrome', {timeout:
     assert.equal(await menu.getByRole('button',{name:'Group Master',exact:true}).getAttribute('aria-current'),'page');
     await page.getByLabel('Group Code').fill('QA-CHROME');
     await page.getByLabel('Group Name').fill('Browser Finance Group');
+    await page.getByLabel('Report Sort Order').fill('27');
     await page.getByRole('button',{name:'Open group list'}).click();
     const picker=page.getByRole('combobox',{name:'Under (Parent Group)'});
     await picker.fill('DEPTH-75');
@@ -233,15 +247,22 @@ test('Finance Accounts through tenant routing, PostgreSQL and Chrome', {timeout:
     await menu.getByRole('button',{name:'Ledger Master',exact:true}).click();
     await page.getByLabel('Ledger Code').fill('QA-CHROME-L');
     await page.getByLabel('Ledger Name').fill('Browser Petty Cash');
-    await page.getByRole('button',{name:'Add account type',exact:true}).click();
+    await page.getByRole('button',{name:'Add new account type',exact:true}).click();
     await page.getByLabel('Account type name').fill('Browser Cash');
-    await page.getByRole('dialog').getByRole('button',{name:'Add account type',exact:true}).click();
+    await page.getByLabel('Account type name').press('Enter');
     await page.getByText('Account type selected.',{exact:true}).waitFor();
     await page.getByRole('button',{name:'Open group list'}).click();
     const groups=page.getByRole('combobox',{name:'Under (Group)'});
     await groups.fill('Browser Finance Group');
     await page.getByRole('option',{name:/Browser Finance Group/}).click();
-    await page.getByText('Additional info',{exact:true}).click();
+    await page.getByRole('checkbox',{name:'Main Ledger'}).check();
+    await page.getByLabel('Report Sort Order').fill('35');
+    await page.getByLabel('PAN Number').fill('ZZZZZ1234Z');
+    await page.getByLabel('GST Number').fill('32ZZZZZ1234Z1Z5');
+    await page.getByLabel('Bank Account Number').fill('000000000123');
+    await page.getByRole('button',{name:'Save Ledger',exact:true}).click();
+    await page.getByText('Required with a bank account',{exact:true}).waitFor();
+    await page.getByLabel('IFSC Code').fill('TEST0000001');
     await page.getByLabel('Address',{exact:true}).fill('Synthetic reception, floor 1');
     await page.getByRole('button',{name:'Save Ledger',exact:true}).click();
     await page.getByText('Ledger created.',{exact:true}).waitFor();
@@ -253,6 +274,16 @@ test('Finance Accounts through tenant routing, PostgreSQL and Chrome', {timeout:
     assert.equal(await ledgerRow.locator('.account-type').textContent(),'Browser Cash');
     const weight=locator=>locator.locator('.account-node-name').evaluate(el=>Number(getComputedStyle(el).fontWeight));
     assert.ok(await weight(parentRow)>await weight(ledgerRow));
+    for(const [label,extension] of [['PDF','pdf'],['Excel','xlsx']]) {
+      const promised=page.waitForEvent('download');
+      await page.getByRole('button',{name:'Export All Accounts ('+label+')',exact:true}).click();
+      const download=await promised;
+      const bytes=await readFile(await download.path());
+      assert.ok(download.suggestedFilename().endsWith('.'+extension));
+      assert.ok(bytes.subarray(0,4).equals(extension==='pdf'?Buffer.from('%PDF'):Buffer.from([80,75,3,4])));
+      assert.ok(bytes.includes(Buffer.from('QA-CHROME-L')));
+    }
+    assert.deepEqual((await query(dbA,'SELECT format FROM his.account_exports ORDER BY created_at')).map(row=>row.format),['pdf','xlsx']);
     await page.setViewportSize({width:1024,height:768});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),1024);
     await page.getByRole('link',{name:'Administration',exact:true}).click();
@@ -263,14 +294,20 @@ test('Finance Accounts through tenant routing, PostgreSQL and Chrome', {timeout:
     await review.getByRole('button',{name:'Ledger Master',exact:true}).click();
     await review.getByRole('searchbox',{name:'Search Ledger Tree'}).fill('QA-CHROME-L');
     await review.locator('[data-code=QA-CHROME-L]').waitFor();
-    assert.equal(await review.getByRole('button',{name:'Add account type',exact:true}).count(),0);
+    await review.locator('[data-code=QA-CHROME-L] button').click();
+    assert.equal(await review.getByRole('button',{name:'Add new account type',exact:true}).isEnabled(),false);
+    assert.equal(await review.getByLabel('PAN Number').inputValue(),'ZZZZZ1234Z');
     assert.equal(await review.getByRole('button',{name:'New Ledger',exact:true}).count(),0);
     const other=await browserSignIn(await browser.newContext(),url,b);
     await other.getByRole('searchbox',{name:'Search Groups Tree'}).fill('QA-CHROME');
-    await other.getByText('No matching records.',{exact:true}).waitFor();
-    const dbRows=await query(dbA,"SELECT created_user,name,address FROM his.ledgers WHERE code='QA-CHROME-L'");
+    await other.getByText(/Nothing matches/).waitFor();
+    const dbRows=await query(dbA,"SELECT created_user,name,address,report_order,main_ledger,pan,gstin,bank_account,ifsc FROM his.ledgers WHERE code='QA-CHROME-L'");
     assert.deepEqual(dbRows.map(({name,address})=>[name,address]),[['Browser Petty Cash','Synthetic reception, floor 1']]);
     assert.ok(dbRows[0].created_user);
+    assert.deepEqual([dbRows[0].report_order,dbRows[0].main_ledger,dbRows[0].pan,dbRows[0].gstin,dbRows[0].bank_account,dbRows[0].ifsc],
+      [35,true,'ZZZZZ1234Z','32ZZZZZ1234Z1Z5','000000000123','TEST0000001']);
+    assert.ok((await query(dbA,"SELECT after FROM his.z_ledgers WHERE after->>'code'='QA-CHROME-L'"))
+      .every(({after})=>!('pan' in after)&&!('bank_account' in after)));
     assert.deepEqual(errors,[]);
   });
 

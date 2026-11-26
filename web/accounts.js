@@ -1,406 +1,242 @@
 import { api } from './http.js';
-import { accountTree } from './account-tree.js';
-import { btn, drawIcons, esc, ic, pageHead } from './ui.js';
+import { esc } from './ui.js';
+import { createV18 } from './reference-generated/accounts.js';
 import './accounts.css';
 
-const tabs={groups:{title:'Account Group Master',name:'Group Master',noun:'Group',permission:'finance.account-groups',icon:'folder-tree'},
-  ledgers:{title:'Ledger Master',name:'Ledger Master',noun:'Ledger',permission:'finance.ledgers',icon:'book-open-text'}};
-const createType='finance.account-types.create';
-const editorId='accounts-editor';
-const blank=()=>({id:null,code:'',name:'',parentId:'',groupId:'',typeId:'',address:'',active:true});
-const rootTones={asset:'teal',liability:'violet',income:'blue',expense:'amber'};
+const group='Account Group Master';
+const ledger='Ledger Master';
+const perms={[group]:'finance.account-groups',[ledger]:'finance.ledgers'};
+const typeWrite='finance.account-types.create';
+const fields={
+  'acc-g-code':'Group Code','acc-g-name':'Group Name','acc-g-sort':'Report Sort Order',
+  'acc-l-code':'Ledger Code','acc-l-name':'Ledger Name','acc-l-sort':'Report Sort Order',
+  'acc-l-pan':'PAN Number','acc-l-gst':'GST Number','acc-l-bank':'Bank Account Number',
+  'acc-l-ifsc':'IFSC Code','acc-l-address':'Address','s-S-acc-lf-type':'Account Type',
+};
+const savePermissions={accSaveG:group,accSaveL:ledger};
+const editorActions=new Set(['accSaveG','accSaveL','accPickOpen','accPickSel','accTypeAdd','accTypeSave','set']);
+const empty=()=>({groups:[],acctGroups:[],ledgers:[],acctTypes:[]});
 
-function status(active) {
-  return `<span class="account-status ${active?'account-active':''}"><span aria-hidden="true"></span>${active?'Active':'Inactive'}</span>`;
-}
-function action(label, name, id, extra='') {
-  return `<button type="button" data-action="accounts-${name}" ${id?`data-id="${esc(id)}"`:''} ${extra}>${label}</button>`;
-}
-function input(label,name,value,limit,editable) {
-  return `<label><span class="label">${label} <span aria-hidden="true">*</span></span><input class="input" id="accounts-${name}"
-    name="${name}" value="${esc(value)}" maxlength="${limit}" ${editable?'required':'readonly'} autocomplete="off"></label>`;
-}
-
-export function createAccounts({render,can,scope,safeMessage,modal,dialog}) {
-  const allows=(tab,verb)=>can(tabs[tab].permission+'.'+verb);
-  const fresh=()=>({tab:'groups',data:null,model:null,loading:false,busy:false,error:'',notice:'',form:blank(),open:new Set(),
-    search:'',picker:{open:false,query:'',index:-1}});
-  let state=fresh(), sequence=0;
-  const current=()=>tabs[state.tab];
-  const isGroup=()=>state.tab==='groups';
-  const allowed=()=>allows('groups','view')||allows('ledgers','view');
-  const editable=()=>!state.busy && (!isGroup()||!state.form.rootKind) && allows(state.tab,state.form.id?'edit':'create');
-  const parentKey=()=>isGroup()?'parentId':'groupId';
-  const parentLocked=()=>!editable()||(isGroup()&&!!state.form.id);
-  const pickerOptions=()=>state.model.groups.filter(({item})=>item.active &&
-    (item.code+' '+item.name).toLowerCase().includes(state.picker.query.trim().toLowerCase()));
-
-  function setData(data) {
-    state.data=data;
-    state.model=accountTree(data.groups,data.ledgers??[],data.types??[]);
-  }
-  function resetForm(parent='') {
-    state.form={...blank(),[parentKey()]:parent};
-    state.picker={open:false,query:'',index:-1};
-    state.error='';
-  }
-  function focus(id) { document.getElementById(id)?.focus(); }
-
-  async function load({reset=false}={}) {
-    if(!allowed()||state.busy) return;
-    if(!allows(state.tab,'view')) state.tab='ledgers';
-    const staff=scope(), request=++sequence;
-    state.loading=true;
-    state.error='';
+export function createAccounts({render,can,scope,safeMessage}) {
+  const S={},DB=empty(),ACT={},SCREENS={},ledgerCounts=new Map();
+  let loading=false,busy=false,ready=false,notice=null,sequence=0,types=new Map();
+  const canScreen=(feature,action='View')=>can(perms[feature]+'.'+action.toLowerCase());
+  const canEdit=feature=>canScreen(feature,(feature===group?S.acc.gf:S.acc.lf)?.id?'Edit':'Create');
+  const pathKeys=path=>path.split('.').slice(1);
+  const getPath=path=>pathKeys(path).reduce((value,key)=>value?.[key],S);
+  const setPath=(path,value)=>{
+    if(!/^S\.acc\.(?:[gl][qf]|newType|pick\.q)(?:\.[a-zA-Z]+)?$/.test(path)) return;
+    const keys=pathKeys(path),key=keys.pop();
+    keys.reduce((value,k)=>value[k],S)[key]=value;
+  };
+  const ic=(name,cls)=>`<i data-lucide="${name}" class="${cls??''}" aria-hidden="true"></i>`;
+  function paint() {
+    const positions=[...document.querySelectorAll('[data-accounts-root] [data-scroll]')]
+      .map(el=>[el.dataset.scroll,el.scrollTop,el.scrollLeft]);
+    const input=document.activeElement;
+    const selection=typeof input?.selectionStart==='number'?[input.selectionStart,input.selectionEnd]:null;
     render();
+    for(const [key,top,left] of positions) {
+      document.querySelector(`[data-accounts-root] [data-scroll="${key}"]`)?.scrollTo(left,top);
+    }
+    if(selection) document.getElementById(input.id)?.setSelectionRange?.(...selection);
+  }
+  function toast(title, detail='', tone='ok') {
+    notice={title,detail,tone};
+    paint();
+  }
+  const reference=createV18({S,DB,ACT,SCREENS,esc,ic,getPath,setPath,
+    can:(_module,feature,action)=>canScreen(feature,action),render:paint,toast,
+    curUser:()=>({name:scope()?.displayName??''}),
+    callbacks:{save,addType,exportFile,hospitalName:()=>scope()?.hospitalName??'',facilityName:()=>scope()?.facilityName??''},
+    ledgerCounts,permFor:undefined,attrsToData:undefined});
+  const initial=structuredClone(S.acc);
+
+  async function load() {
+    if(!scope()||busy||(!canScreen(group)&&!canScreen(ledger))) return;
+    if(!canScreen(S.acc.tab)) S.acc.tab=ledger;
+    const staff=scope(),request=++sequence,tab=S.acc.tab;
+    loading=true;
+    paint();
     try {
-      const data=await api('/accounts/'+state.tab);
-      if(request!==sequence||staff!==scope()) return;
-      setData(data);
-      if(reset) {
-        const currentItem=(isGroup()?data.groups:data.ledgers)?.find(item=>item.id===state.form.id);
-        resetForm();
-        if(currentItem) state.form={...blank(),...currentItem};
-        state.notice='Workspace refreshed.';
-      }
+      const data=await api('/accounts/'+(tab===group?'groups':'ledgers'));
+      if(staff!==scope()||request!==sequence) return;
+      DB.acctGroups=data.groups;
+      ledgerCounts.clear();
+      for(const row of data.ledgerCounts??[]) ledgerCounts.set(row.groupId,row.count);
+      types=new Map((data.types??[]).map(type=>[type.name,type.id]));
+      DB.acctTypes=[...types.keys()];
+      DB.ledgers=(data.ledgers??[]).map(row=>({...row,type:DB.acctTypes.find(name=>types.get(name)===row.typeId)??''}));
+      reference.setRoots(DB.acctGroups);
+      reference.init();
+      if(tab===ledger&&!S.acc.lf.id&&!S.acc.lf.name) ACT.accNewL();
+      ready=true;
     } catch(error) {
-      if(request===sequence&&staff===scope()) state.error=safeMessage(error);
+      if(staff===scope()&&request===sequence) notice={title:safeMessage(error),tone:'warn'};
     } finally {
-      if(request===sequence&&staff===scope()) {state.loading=false; render();}
+      if(staff===scope()&&request===sequence) { loading=false; paint(); }
     }
   }
 
-  function treeRows() {
-    const rows=state.model.rows(state.open,state.search,state.form.id);
-    if(!rows.length) return '<p class="p-5 text-slate-600" role="status">No matching records.</p>';
-    return rows.map(({item,depth,ledger,hasChildren,expanded,selected,type})=>{
-      const groupAction=isGroup()?'Add subgroup':'Add ledger';
-      const kind=ledger?'Ledger':'Group';
-      const indent=Math.min(depth,12)*12;
-      return `<li class="account-row ${selected?'account-selected':''}" style="--account-indent:${indent}px" data-kind="${kind}"
-        data-code="${esc(item.code)}" data-depth="${depth+1}">
-        ${!ledger&&hasChildren&&!state.search.trim()
-          ? action(ic(expanded?'chevron-down':'chevron-right'),'toggle',item.id,
-            `class="account-expand" aria-label="${expanded?'Collapse':'Expand'} ${esc(item.name)}" aria-expanded="${expanded}"`)
-          : '<span class="account-expand" aria-hidden="true"></span>'}
-        <span class="account-node-icon account-tone-${rootTones[item.rootKind]??'plain'}">${ic(ledger?'file-text':expanded?'folder-open':'folder')}</span>
-        ${action(`<span class="account-code">${esc(item.code)}</span><span class="account-node-name" title="${esc(item.name)}">${esc(item.name)}</span>
-          ${ledger?'':'<span class="account-kind" title="Group">Group</span>'}`,ledger||isGroup()?'pick':'toggle',item.id,
-          `class="account-node" ${ledger||isGroup()?`aria-current="${selected?'true':'false'}"`:
-            hasChildren&&!state.search.trim()?`aria-expanded="${expanded}"`:'disabled'}`)}
-        ${status(item.active)}
-        ${!ledger&&item.active&&allows(state.tab,'create')
-          ? action(`${ic('plus')}<span class="account-child-label">${groupAction}</span>`,'child',item.id,
-            `class="account-child" aria-label="${groupAction} under ${esc(item.name)}" title="${groupAction} under ${esc(item.name)}" ${state.busy?'disabled':''}`)
-          : ''}
-        ${ledger?`<span class="account-type" title="${esc(type)}">${esc(type)}</span>`:''}
-      </li>`;
-    }).join('');
-  }
-
-  function updateTree() {
-    const rows=document.getElementById('accounts-rows');
-    if(!rows) return;
-    rows.innerHTML=treeRows();
-    drawIcons();
-  }
-
-  function optionMarkup() {
-    const options=pickerOptions();
-    return options.length?options.map(({item,depth},index)=>action(
-      `<span class="account-code">${esc(item.code)}</span> ${esc(item.name)}`,'parent',item.id,
-      `role="option" aria-selected="${index===state.picker.index}" id="accounts-option-${index}" class="account-option"
-      style="--account-indent:${state.picker.query?0:Math.min(depth,12)*12}px"`)).join('')
-      : '<p class="p-3 text-slate-600" role="status">No active groups match.</p>';
-  }
-
-  function updatePicker() {
-    const list=document.getElementById('accounts-options');
-    const field=document.getElementById('accounts-parent');
-    if(!list||!field) return;
-    list.innerHTML=optionMarkup();
-    field.removeAttribute('aria-activedescendant');
-    if(state.picker.index>=0) {
-      const id='accounts-option-'+state.picker.index;
-      field.setAttribute('aria-activedescendant',id);
-      document.getElementById(id)?.scrollIntoView({block:'nearest'});
+  async function execute(operation) {
+    if(busy||loading) return;
+    const staff=scope();
+    busy=true;
+    notice=null;
+    paint();
+    try {
+      const done=await operation();
+      if(scope()===staff) done();
+    } catch(error) {
+      if(scope()===staff) notice={title:safeMessage(error),tone:'warn'};
+    } finally {
+      if(scope()===staff) {busy=false;paint();}
     }
   }
 
-  function picker() {
-    const parent=state.model.byId.get(state.form[parentKey()]);
-    const li=parent ? state.model.path(parent.id).map(item=>item.name).join(' › ') : '';
-    if(parentLocked()) {
-      return `<div><span class="label">${isGroup()?'Under (Parent Group)':'Under (Group)'}</span>
-        <p class="input account-locked">${esc(li|| (state.form.rootKind?'Primary group · no parent':'No group selected'))}</p></div>`;
+  function save(kind,form,record) {
+    const isGroup=kind==='groups', feature=isGroup?group:ledger;
+    if(!canEdit(feature)) return;
+    const {type,...fields}=record;
+    const body=isGroup?fields:{...fields,typeId:types.get(type)};
+    if(form.id) body.revision=form.revision;
+    return execute(async()=>{
+      const item=await api('/accounts/'+kind+(form.id?'/'+form.id+'/edit':''),{body});
+      return ()=>{
+        const items=isGroup?DB.acctGroups:DB.ledgers;
+        const index=items.findIndex(row=>row.id===item.id);
+        const saved=isGroup?item:{...item,type};
+        if(index<0) items.push(saved); else items[index]=saved;
+        if(isGroup) Object.assign(S.acc,{gf:{...saved},gSel:item.id,gq:'',gAuto:'',gErr:{}});
+        else Object.assign(S.acc,{lf:{...saved},lSel:item.id,lq:'',lAuto:'',lErr:{}});
+        reference.openTo(isGroup?S.acc.gOpen:S.acc.lOpen,isGroup?item.parentId:item.groupId);
+        reference.reveal((isGroup?'g-':'l-')+item.id);
+        notice={title:(isGroup?'Group':'Ledger')+(form.id?' updated.':' created.')};
+      };
+    });
+  }
+
+  function addType(raw) {
+    if(!can(typeWrite)||!canEdit(ledger)) return;
+    const name=String(raw??'').trim().replace(/\s+/g,' ');
+    if(!name||name.length>40) return toast('Enter an account type name of up to 40 characters.','','warn');
+    return execute(async()=>{
+      const type=await api('/accounts/types',{body:{name}});
+      return ()=>{
+        types.set(type.name,type.id);
+        DB.acctTypes=[...types.keys()].sort((a,b)=>a.localeCompare(b));
+        S.acc.lf.type=type.name;
+        S.acc.newType=null;
+        notice={title:'Account type selected.'};
+      };
+    });
+  }
+
+  function exportFile(format,build) {
+    if(!canScreen(ledger)||S.acc.tab!==ledger) return;
+    return execute(async()=>{
+      const file=build();
+      await api('/accounts/exports',{body:{format}});
+      return ()=>{
+        reference.download(file.blob,file.name);
+        notice={title:format==='pdf'?'PDF downloaded.':'Excel workbook downloaded.'};
+      };
+    });
+  }
+
+  function click(event) {
+    const el=event.target.closest('[data-act],[data-accpick]');
+    if(!el?.closest('[data-accounts-root]')) {
+      if(S.acc.pick.open&&!event.target.closest('[data-accpickbox]')) ACT.accPickClose();
+      return false;
     }
-    return `<div id="accounts-picker" class="relative">
-      <label class="label" for="accounts-parent">${isGroup()?'Under (Parent Group)':'Under (Group)'} <span aria-hidden="true">*</span></label>
-      <div class="flex gap-1">
-        <input class="input" id="accounts-parent" value="${esc(state.picker.open?state.picker.query:parent?.name??'')}"
-          role="combobox" aria-autocomplete="list" aria-controls="accounts-options" aria-expanded="${state.picker.open}" aria-required="true"
-          placeholder="Type to search account groups…" autocomplete="off">
-        ${action(ic('chevron-down'),'picker',null,'class="btn px-2" aria-label="Open group list" title="Open group list"')}
-      </div>
-      <div id="accounts-options" role="listbox" aria-label="Account groups" class="account-options" ${state.picker.open?'':'hidden'}>${state.picker.open?optionMarkup():''}</div>
-      ${li?`<p class="account-path" title="${esc(li)}">${esc(li)}</p>`:''}
-    </div>`;
+    const d=el.dataset;
+    if(d.accpick) {
+      if(!busy&&!loading&&!S.acc.pick.open&&canEdit(S.acc.tab)) ACT.accPickOpen({t:d.accpick});
+      return true;
+    }
+    event.preventDefault();
+    if(d.act==='reload') { void load(); return true; }
+    if(busy||loading) return true;
+    if(d.act==='accTab') {
+      if(canScreen(d.val)&&d.val!==S.acc.tab) {
+        ACT.accTab(d);
+        ready=false;
+        notice=null;
+        void load();
+      }
+      return true;
+    }
+    if(d.act==='denied') {toast('Your staff role does not have this permission.','','warn');return true;}
+    const feature=savePermissions[d.act]??S.acc.tab;
+    if(editorActions.has(d.act)&&!(d.act==='set'&&['S.acc.gq','S.acc.lq'].includes(d.path))&&!canEdit(feature)) return true;
+    if((d.act==='accNewChild'||d.act==='accNewG')&&!canScreen(group,'Create')) return true;
+    if((d.act==='accNewLedgerIn'||d.act==='accNewL')&&!canScreen(ledger,'Create')) return true;
+    if(d.act.startsWith('accType')&&!can(typeWrite)) return true;
+    if(d.act==='set') {
+      setPath(d.path,d.val==='true'?true:d.val==='false'?false:d.val);
+      paint();
+    } else void ACT[d.act]?.(d,el);
+    return true;
   }
 
-  function ledgerFields() {
-    const types=state.data.types;
-    return `<div><label class="label" for="accounts-type">Account Type <span aria-hidden="true">*</span></label>
-      <div class="flex gap-1">
-        <select class="input" id="accounts-type" name="typeId" ${editable()?'required':'disabled'}>
-          <option value="">Select type…</option>${types.map(type=>`<option value="${esc(type.id)}" ${type.id===state.form.typeId?'selected':''}>${esc(type.name)}</option>`).join('')}
-        </select>
-        ${editable()&&can(createType)?action(ic('plus'),'add-type',null,'class="btn px-2" aria-label="Add account type" title="Add account type"'):''}
-      </div>
-      ${!types.length?`<p class="account-path">${can(createType)?'Use + to create the first account type.':'Ask Finance to add an account type.'}</p>`:''}
-    </div>`;
-  }
-
-  function editor() {
-    const form=state.form, name=current().noun;
-    const edit=editable(), canCreate=allows(state.tab,'create');
-    const heading=form.rootKind?'System group':form.id?'Modify '+name:'Create '+name;
-    if(!form.id&&!canCreate) return `<section class="card account-panel"><header class="account-panel-head"><h2>${name} details</h2></header><p class="p-4 text-slate-600">Select a ${name.toLowerCase()} in the tree to view its details.</p></section>`;
-    return `<form class="card account-panel" id="${editorId}">
-      <header class="account-panel-head"><div><h2>${heading}</h2>
-        <p>${esc(form.id?form.code+' · '+form.name:isGroup()?'New subgroup under an existing group':'New ledger under an account group')}</p></div>
-        ${!edit?'<span class="badge">View only</span>':''}
-      </header>
-      <div class="account-fields">
-        ${isGroup()?input('Group Code','code',form.code,16,edit):''}
-        ${input(name+' Name','name',form.name,120,edit)}
-        ${isGroup()?'':`<div class="account-field-pair">${input('Ledger Code','code',form.code,16,edit)}${ledgerFields()}</div>`}
-        ${picker()}
-        <label><span class="label">Status</span><select class="input" id="accounts-active" name="active" ${edit?'':'disabled'}>
-          <option value="true" ${form.active?'selected':''}>Active</option><option value="false" ${form.active?'':'selected'}>Inactive</option></select></label>
-        ${isGroup()?'':`<details class="account-details" ${form.address?'open':''}><summary>Additional info</summary>
-          <label><span class="label">Address</span><textarea class="input" id="accounts-address" name="address" rows="2" maxlength="500"
-          ${edit?'':'readonly'}>${esc(form.address)}</textarea></label></details>`}
-      </div>
-      <footer class="account-panel-footer">
-        ${canCreate?btn('New '+name,{action:'accounts-new',disabled:state.busy}):''}
-        ${form.rootKind?'<span class="text-slate-600">System groups are protected.</span>':''}
-        ${edit||state.busy?btn(state.busy?'Saving…':'Save '+name,{primary:true,submit:true,disabled:state.busy||state.loading}):''}
-      </footer>
-    </form>`;
-  }
-
-  function tree() {
-    const title=isGroup()?'Groups Tree':'Ledger Tree';
-    return `<section class="card account-panel">
-      <header class="account-panel-head account-tree-head">
-        <div class="flex min-w-0 items-center gap-2"><span class="account-mark">${ic('list-tree')}</span>
-        <div><h2>${title}</h2><p>${isGroup()?'Asset · Liability · Income · Expense':'Groups and their ledgers'}</p></div></div>
-        <div class="account-tree-actions">
-          ${btn('Expand all',{action:'accounts-expand-all',disabled:state.busy})}
-          ${btn('Collapse',{action:'accounts-collapse',disabled:state.busy})}
-          ${btn('Refresh',{action:'accounts-refresh',disabled:state.busy||state.loading})}
-        </div>
-      </header>
-      <div class="account-tree-tools">
-        <label class="account-search">${ic('search')}<span class="sr-only">Search ${title}</span>
-          <input id="accounts-search" type="search" value="${esc(state.search)}" autocomplete="off"
-          placeholder="${isGroup()?'Search group code or name…':'Search ledger, group or account type…'}"></label>
-        ${isGroup()?'':'<span class="account-search-note"><b>Group</b> · Ledger <span>Account type appears at right</span></span>'}
-      </div>
-      <ul class="account-rows" id="accounts-rows" aria-label="${title}">${treeRows()}</ul>
-    </section>`;
-  }
-
-  function view() {
-    if(!allowed()) return pageHead('Accounts','Finance')+'<p class="alert">Your staff role cannot access Accounts.</p>';
-    const labels=Object.entries(tabs).filter(([id])=>allows(id,'view')).map(([id,tab])=>action(
-      `${ic(tab.icon)}${tab.name}`,'tab',id,`class="account-tab" aria-current="${id===state.tab?'page':'false'}" ${state.busy?'disabled':''}`)).join('');
-    const records=state.data?.[state.tab];
-    const active=records?.filter(item=>item.active).length;
-    const summary=records?`<span class="badge"><strong>${active}</strong> active · ${records.length-active} inactive</span>`:'';
-    const title=pageHead(current().title,isGroup()?'Define the group hierarchy of the chart of accounts.':'Create and modify ledgers under any account group.',summary);
-    return `<div class="accounts-workspace">
-      <div class="account-strip"><span class="account-strip-label">${ic('book-open-text')}Accounts</span><nav aria-label="Accounts">${labels}</nav></div>
-      ${title}
-      ${state.error?`<p class="alert mb-3" role="alert">${esc(state.error)}</p>`:''}
-      ${state.notice?`<p class="listen mb-3" role="status">${esc(state.notice)}</p>`:''}
-      ${!state.data?state.error?btn('Retry',{action:'accounts-refresh',disabled:state.loading}):'<p class="listen" role="status">Loading the chart of accounts…</p>':
-        `<div class="account-split">${editor()}${tree()}</div>`}
-    </div>`;
-  }
-
-  function chooseParent(id) {
-    if(!state.model.byId.get(id)?.active||parentLocked()) return;
-    state.form[parentKey()]=id;
-    state.picker={open:false,query:'',index:-1};
-    render();
-    focus('accounts-parent');
-  }
-
-  function openPicker(query='') {
-    if(parentLocked()) return;
-    state.picker={open:true,query,index:-1};
-    render();
-    focus('accounts-parent');
+  function fieldChanged(el,eventType) {
+    if(!el.closest('[data-accounts-root]')||!el.dataset.bind||busy||loading) return;
+    if(eventType==='input'&&(el.type==='checkbox'||el.tagName==='SELECT')) return;
+    if(eventType==='change'&&el.type!=='checkbox'&&el.tagName!=='SELECT') return;
+    const bind=el.dataset.bind;
+    if(!['S.acc.gq','S.acc.lq'].includes(bind)&&!canEdit(S.acc.tab)) return;
+    setPath(bind,el.type==='checkbox'?el.checked:el.value);
+    if(el.dataset.after) ACT[el.dataset.after]?.(el.dataset,el);
+    paint();
   }
 
   function keydown(event) {
-    if(event.target.id!=='accounts-parent') return;
-    if(event.key==='Escape'&&state.picker.open) {
+    const el=event.target;
+    if(!el.closest('[data-accounts-root]')||busy||loading) return;
+    const {accpick,enter}=el.dataset;
+    if(accpick&&['ArrowDown','ArrowUp','Escape'].includes(event.key)) {
       event.preventDefault();
-      event.stopPropagation();
-      closePicker();
-    } else if(event.key==='ArrowDown'||event.key==='ArrowUp') {
+      if(event.key==='Escape') return void ACT.accPickClose();
+      if(!S.acc.pick.open) return void ACT.accPickOpen({t:accpick});
+      const max=reference.pickOptions(accpick).filter(({g})=>(g.code+' '+g.name).toLowerCase().includes(S.acc.pick.q.trim().toLowerCase())).length-1;
+      S.acc.pick.hi=Math.max(0,Math.min(max,S.acc.pick.hi+(event.key==='ArrowDown'?1:-1)));
+      paint();
+    } else if(enter&&event.key==='Enter') {
       event.preventDefault();
-      if(!state.picker.open) openPicker();
-      const count=pickerOptions().length;
-      if(!count) return;
-      state.picker.index=event.key==='ArrowDown'?Math.min(count-1,state.picker.index+1):Math.max(0,state.picker.index-1);
-      updatePicker();
-    } else if(event.key==='Enter') {
-      event.preventDefault();
-      if(!state.picker.open) openPicker();
-      else {
-        const selected=pickerOptions()[Math.max(0,state.picker.index)];
-        if(selected) chooseParent(selected.item.id);
-      }
+      if(!editorActions.has(enter)||canEdit(S.acc.tab)) ACT[enter]?.(el.dataset,el);
+    } else if(el.id==='acc-newtype'&&event.key==='Escape') ACT.accTypeCancel();
+  }
+
+  function decorate() {
+    const root=document.querySelector('[data-accounts-root]');
+    if(!root) return;
+    for(const input of root.querySelectorAll('input,select,textarea')) {
+      if(fields[input.id]) input.setAttribute('aria-label',fields[input.id]);
+      if(!input.matches('[type="search"]')&&(busy||loading||!canEdit(S.acc.tab))) input.disabled=true;
+    }
+    for(const button of root.querySelectorAll('button[data-act]')) {
+      const name=button.dataset.act;
+      if(busy||loading||(editorActions.has(name)&&!canEdit(S.acc.tab)&&button.dataset.val!=='')||
+          (name.startsWith('accType')&&!can(typeWrite))) button.disabled=true;
     }
   }
 
-  function closePicker() {
-    if(!state.picker.open) return;
-    state.picker={open:false,query:'',index:-1};
-    render();
+  function view() {
+    if(!canScreen(group)&&!canScreen(ledger)) return '<h1>Accounts</h1><p role="alert">Your staff role cannot access Accounts.</p>';
+    const feedback=notice?`<div class="${notice.tone==='warn'?'alert':'listen'} mb-3" role="${notice.tone==='warn'?'alert':'status'}"><strong>${esc(notice.title)}</strong> ${esc(notice.detail)}</div>`:'';
+    return `<section data-accounts-root>${feedback}${ready?SCREENS.accounts():
+      (loading||!notice)?'<p role="status">Loading Accounts…</p>':'<button type="button" class="btn" data-act="reload">Retry</button>'}</section>`;
   }
 
-  function fieldChanged(field) {
-    if(field.id==='accounts-search') {
-      state.search=field.value;
-      updateTree();
-    } else if(field.id==='accounts-parent') {
-      if(!state.picker.open) openPicker(field.value);
-      else {
-        state.picker.query=field.value;
-        state.picker.index=-1;
-        updatePicker();
-      }
-    } else if(field.form?.id===editorId && editable() && field.name) {
-      state.form[field.name]=field.name==='active'?field.value==='true':field.value;
-    }
+  function reset() {
+    sequence++;
+    loading=busy=ready=false;
+    notice=null;
+    Object.assign(DB,empty());
+    ledgerCounts.clear();
+    types.clear();
+    S.acc=structuredClone(initial);
   }
-
-  async function save(form) {
-    if(!editable()||state.loading) return;
-    const draft=state.form;
-    const data=new FormData(form);
-    const body={code:data.get('code'),name:data.get('name'),active:data.get('active')==='true'};
-    if(isGroup()&&!draft.id) body.parentId=draft.parentId;
-    if(!isGroup()) Object.assign(body,{groupId:draft.groupId,typeId:data.get('typeId'),address:data.get('address')});
-    if((isGroup()&&!draft.id&&!body.parentId)||(!isGroup()&&!body.groupId)) {
-      state.error='Select an account group in the Under field.';
-      render();
-      focus('accounts-parent');
-      return;
-    }
-    if(draft.id) body.revision=draft.revision;
-    const staff=scope(), tab=state.tab;
-    const path='/accounts/'+tab+(draft.id?'/'+draft.id+'/edit':'');
-    state.picker.open=false;
-    state.busy=true;
-    state.notice=state.error='';
-    render();
-    try {
-      const item=await api(path,{body});
-      if(staff!==scope()) return;
-      const items=state.data[tab];
-      const next=items.some(previous=>previous.id===item.id)?items.map(previous=>previous.id===item.id?item:previous):[...items,item];
-      setData({...state.data,[tab]:next});
-      state.form={...blank(),...item};
-      state.search='';
-      for(const group of state.model.path(item.parentId??item.groupId)) state.open.add(group.id);
-      state.notice=current().noun+(draft.id?' updated.':' created.');
-    } catch(error) {
-      if(staff===scope()) state.error=safeMessage(error);
-    } finally {
-      if(staff===scope()) {state.busy=false;render();}
-    }
-  }
-
-  function addType() {
-    if(!editable()||!can(createType)) return;
-    closePicker();
-    dialog(`<section class="p-5"><h2 id="accounts-type-heading" class="text-lg font-semibold">Add account type</h2>
-      <form id="accounts-type-editor" class="mt-4 space-y-3" aria-labelledby="accounts-type-heading">
-        <label class="block"><span class="label">Account type name</span><input class="input" name="name" maxlength="40" required autocomplete="off"></label>
-        <p role="alert" class="alert" hidden></p><div class="flex justify-end gap-2">
-        ${btn('Cancel',{action:'accounts-cancel-type'})}${btn('Add account type',{primary:true,submit:true})}</div></form></section>`);
-    modal.querySelector('input')?.focus();
-  }
-
-  async function saveType(form) {
-    if(!editable()||!can(createType)||form.dataset.busy) return;
-    const staff=scope(), draft=state.form, message=form.querySelector('[role=alert]');
-    const body={name:new FormData(form).get('name')};
-    form.dataset.busy='true';
-    for(const button of form.querySelectorAll('button')) button.disabled=true;
-    try {
-      const type=await api('/accounts/types',{body});
-      if(staff!==scope()||state.tab!=='ledgers'||state.form!==draft) return;
-      const existing=state.data.types.some(item=>item.id===type.id);
-      if(!existing) setData({...state.data,types:[...state.data.types,type].sort((a,b)=>a.name.localeCompare(b.name))});
-      state.form.typeId=type.id;
-      state.notice='Account type selected.';
-      modal.close();
-      render();
-      focus('accounts-type');
-    } catch(error) {
-      if(staff!==scope()) return;
-      message.hidden=false;
-      message.textContent=safeMessage(error);
-    } finally {
-      delete form.dataset.busy;
-      for(const button of form.querySelectorAll('button')) button.disabled=false;
-    }
-  }
-
-  function handle(name,button) {
-    if(state.busy) return;
-    const {id}=button.dataset;
-    if(name==='tab') {
-      if(id!==state.tab&&allows(id,'view')) {
-        Object.assign(state,fresh(),{tab:id});
-        void load();
-      }
-      return;
-    }
-    if(name==='refresh') {void load({reset:true});return;}
-    if(!state.model) return;
-    if(name==='cancel-type') {modal.close();focus('accounts-type');return;}
-    if(name==='add-type') {addType();return;}
-    if(name==='picker') {if(state.picker.open) closePicker();else openPicker();return;}
-    if(name==='parent') {chooseParent(id);return;}
-    state.picker.open=false;
-    state.notice='';
-    if(name==='toggle') {
-      if(state.open.has(id)) state.open.delete(id); else state.open.add(id);
-    } else if(name==='expand-all') {
-      state.open=new Set(state.model.groups.map(({item})=>item.id));
-    } else if(name==='collapse') {
-      state.open.clear();
-      state.search='';
-    } else if(name==='new'||name==='child') {
-      if(!allows(state.tab,'create')) return;
-      resetForm(id);
-    } else if(name==='pick') {
-      const item=isGroup()?state.model.byId.get(id):state.data.ledgers.find(row=>row.id===id);
-      if(!item) return;
-      resetForm();
-      state.form={...blank(),...item};
-    }
-    render();
-    if(name==='new'||name==='child') focus('accounts-code');
-  }
-
-  return {view,load,handle,fieldChanged,keydown,save,saveType,closePicker,
-    reset:()=>{sequence++;state=fresh();}};
+  return {view,load,reset,click,fieldChanged,keydown,decorate};
 }

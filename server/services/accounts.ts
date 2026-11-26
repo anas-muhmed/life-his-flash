@@ -14,13 +14,17 @@ function fields(input:AccountFields) {
   if(!/^[A-Z0-9][A-Z0-9-]{1,15}$/.test(code) || !name || controls.test(input.name)) {
     throw new DomainError(400,'INVALID_ACCOUNT_FIELDS','Enter a name and a 2–16 character code using letters, numbers or hyphens.');
   }
-  return {code,name,active:input.active};
+  return {code,name,active:input.active,sort:input.sort};
 }
 
 export class AccountsService {
   constructor(private readonly db:Database) {}
 
-  async groups() { return {groups:await new AccountsRepository(this.db).groups()}; }
+  async groups() {
+    const repo=new AccountsRepository(this.db);
+    const [groups,ledgerCounts]=await Promise.all([repo.groups(),repo.ledgerCounts()]);
+    return {groups,ledgerCounts};
+  }
   ledgerWorkspace() { return new AccountsRepository(this.db).ledgerWorkspace(); }
 
   createGroup(input:AccountFields & {parentId:string}) {
@@ -28,10 +32,10 @@ export class AccountsService {
     return this.write('group',repo=>repo.createGroup(value,input.parentId));
   }
 
-  editGroup(id:string, revision:number, input:AccountFields) {
+  editGroup(id:string, revision:number, input:AccountFields & {parentId?:string}) {
     const value=fields(input);
     return this.write('group',async repo=>{
-      const updated=await repo.editGroup(id,revision,value);
+      const updated=await repo.editGroup(id,revision,{...value,parentId:input.parentId});
       if(updated) return updated;
       const group=await repo.group(id);
       if(!group) throw missing();
@@ -45,7 +49,9 @@ export class AccountsService {
     if(/[\x00-\x09\x0b-\x1f\x7f]/.test(address??'')) {
       throw new DomainError(400,'INVALID_LEDGER_ADDRESS','Enter plain text for the address.');
     }
-    const value={...fields(input),groupId:input.groupId,typeId:input.typeId,address};
+    const value={...input,...fields(input),address,
+      pan:input.pan?.trim().toUpperCase(),gst:input.gst?.trim().toUpperCase(),
+      bank:input.bank?.replace(/\s/g,''),ifsc:input.ifsc?.trim().toUpperCase()};
     return this.write('ledger',async repo=>{
       if(id===undefined || revision===undefined) return repo.createLedger({...value,address:address??''});
       const ledger=await repo.editLedger(id,revision,value);
@@ -53,6 +59,10 @@ export class AccountsService {
       if(!await repo.ledgerExists(id)) throw missing();
       throw changed();
     });
+  }
+
+  recordExport(format:'pdf'|'xlsx') {
+    return this.write('ledger',repo=>repo.recordExport(format));
   }
 
   createType(raw:string) {
@@ -64,7 +74,13 @@ export class AccountsService {
   private async write<T>(kind:'group'|'ledger'|'type', operation:(repo:AccountsRepository)=>Promise<T>) {
     try { return await this.db.transaction(tx=>operation(new AccountsRepository(tx))); }
     catch(error) {
-      const {constraint}=error as {constraint?:string};
+      const {constraint,code}=error as {constraint?:string;code?:string};
+      if(constraint==='account_group_cycle'||constraint==='account_group_parent_not_self') {
+        throw new DomainError(409,'ACCOUNT_GROUP_CYCLE','A group cannot sit under itself or one of its subgroups.');
+      }
+      if(kind==='ledger'&&code==='23514') {
+        throw new DomainError(400,'INVALID_LEDGER_DETAILS','Check the PAN, GSTIN, bank account and IFSC fields.');
+      }
       if(constraint==='account_group_code'||constraint==='account_ledger_code') {
         throw new DomainError(409,'ACCOUNT_CODE_EXISTS','This code already exists in this master.');
       }

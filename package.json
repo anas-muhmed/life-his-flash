@@ -5,7 +5,7 @@
   "scripts": {
     "build": "npm run build:api && npm run build:web",
     "build:api": "tsc -p tsconfig.json",
-    "build:web": "node scripts/build-reference-admin.mjs && vite build --config vite.config.mjs",
+    "build:web": "node scripts/build-reference-admin.mjs && node scripts/build-reference-accounts.mjs && vite build --config vite.config.mjs",
     "start": "node dist/server/main.js",
     "local": "npm run build && node scripts/local.mjs",
     "db:prepare": "node scripts/prepare-db.mjs",
