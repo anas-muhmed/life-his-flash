@@ -299,19 +299,30 @@ test('Company operator onboards a third hospital through v16 and the private wor
     assert.equal(event.after,null);
     const queue=(await call(base+'/op/queue',cReception)).json().items;
     assert.ok(queue.some(row=>row.id===registered.token.id && row.status==='Called'));
+    const otherAdmins=[];
     for(const fixture of [a,b]) {
       const auth=cookie(await fixtureLogin(fixture,'reception.one'));
       assert.equal((await call(base+'/patients/'+shared,auth)).json().name,fixture.hospitalName+' Synthetic');
       assert.equal((await call(base+'/patients/'+registered.patient.id,auth)).statusCode,404);
       assert.ok((await call(base+'/op/queue',auth)).json().items.every(row=>row.id!==registered.token.id));
       const admin=cookie(await fixtureLogin(fixture,'it.admin'));
+      otherAdmins.push(admin);
       assert.ok((await call(base+'/admin/service-centers?q=SC-CEDAR',admin)).json().items.length===0);
       assert.ok((await call(base+'/admin/audit?source=his.service_centers',admin)).json().items.every(row=>row.after?.code!=='SC-CEDAR'));
     }
-    const invalid=await call(base+'/patients/registrations',cAdmin,'POST',{
-      firstName:'Forbidden',lastName:'Case',age:20,mobile:'0000000576',sex:'Other',address:'',category:'General',departmentId:'D01',consultantId:'DR02',visitMode:'Walk-in',
+    const before=await call(base+'/dashboard/summary',cAdmin);
+    assert.equal(before.statusCode,200);
+    const write=await call(base+'/patients/registrations',cAdmin,'POST',{
+      firstName:'Cedar Admin',lastName:'Synthetic',age:20,mobile:'0000000576',sex:'Other',address:'',category:'General',departmentId:'D01',consultantId:'DR02',visitMode:'Walk-in',
     },{'idempotency-key':randomUUID()});
-    assert.equal(invalid.statusCode,403);
+    assert.equal(write.statusCode,201,write.body);
+    const after=await call(base+'/dashboard/summary',cAdmin);
+    assert.equal(after.statusCode,200);
+    assert.equal(after.json().visits,before.json().visits+1);
+    const {patient}=write.json();
+    for(const admin of otherAdmins) {
+      assert.equal((await call(base+'/patients/'+patient.id,admin)).statusCode,404);
+    }
   });
 
   await t.test('company directory, activation, accounts and hospital data survive a PostgreSQL and app restart',async()=>{

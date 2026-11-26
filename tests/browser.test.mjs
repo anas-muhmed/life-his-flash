@@ -104,32 +104,64 @@ test('staff browser registration, handoffs and search persist across isolated se
   });
   assert.equal(denied.status(),403);
 
-  const admin=await staffPage('it.admin');
-  await admin.getByText('This role has read-only OP registration access.',{exact:true}).waitFor();
-  assert.equal(await admin.getByRole('button',{name:'New registration',exact:true}).count(),0);
+  const admin=await staffPage('it.admin','dashboard');
+  const metric=label=>admin.locator(`[data-dashboard-metric="${label}"]`);
+  await admin.getByRole('heading',{name:'Department-wise OP visits',exact:true}).waitFor();
+  const before=await (await admin.request.get(run.url+'/api/v1/dashboard/summary')).json();
+  assert.ok(before.visits>=1);
+  assert.equal(await metric('OP visits').textContent(),String(before.visits));
+  const quick=admin.getByRole('region',{name:'Quick actions',exact:true});
+  await quick.getByRole('button',{name:'Book appointment',exact:true}).click();
+  await admin.getByRole('heading',{name:'Consultant schedule',exact:true}).waitFor();
   await admin.getByLabel('Search patient, UHID or mobile').fill(saved.patient.uhid);
   await admin.getByRole('button',{name:'View patient'}).click();
-  assert.equal(await admin.getByRole('dialog').getByRole('button',{name:'Book appointment'}).count(),0);
-  await admin.getByRole('button',{name:'Close',exact:true}).click();
-  await admin.getByRole('button',{name:'OP Appointments',exact:true}).click();
-  await admin.getByRole('heading',{name:'Consultant schedule',exact:true}).waitFor();
-  assert.equal(await admin.getByRole('button',{name:'Book appointment',exact:true}).count(),0);
+  await admin.getByRole('dialog').getByRole('button',{name:'Book appointment'}).click();
+
   const schedule=await (await admin.request.get(run.url+'/api/v1/op/schedule')).json();
   const slotId=schedule.consultants.find(row=>row.id==='DR01').slots[0].id;
-  const options={headers:{'idempotency-key':crypto.randomUUID()},data:{
-    firstName:'Denied',lastName:'Fixture',mobile:'0000000045',age:33,sex:'Other',
-    address:'',category:'General',departmentId:'D02',consultantId:'DR01',visitMode:'Walk-in',
-  }};
-  assert.equal((await admin.request.post(run.url+'/api/v1/patients/registrations',options)).status(),403);
-  assert.equal((await admin.request.post(run.url+'/api/v1/op/appointments',{
-    headers:options.headers,data:{patientId:saved.patient.id,slotId},
-  })).status(),403);
+  const reg=await admin.request.post(run.url+'/api/v1/patients/registrations',{
+    headers:{'idempotency-key':crypto.randomUUID()},data:{
+      firstName:'IT Admin',lastName:'Synthetic',mobile:'0000000045',age:33,sex:'Other',
+      address:'',category:'General',departmentId:'D02',consultantId:'DR01',visitMode:'Walk-in',
+    },
+  });
+  assert.equal(reg.status(),201);
+  const adminToken=(await reg.json()).token;
+  const book=()=>admin.request.post(run.url+'/api/v1/op/appointments',{
+    headers:{'idempotency-key':crypto.randomUUID()},data:{patientId:saved.patient.id,slotId},
+  });
+  const booked=await book();
+  assert.equal(booked.status(),201);
+  const appointment=(await booked.json()).appointment;
+  assert.equal((await admin.request.post(run.url+'/api/v1/op/appointments/'+appointment.id+'/cancel')).status(),200);
+  const rebooked=await book();
+  assert.equal(rebooked.status(),201);
+  const arrival=(await rebooked.json()).appointment;
+  assert.equal((await admin.request.post(run.url+'/api/v1/op/appointments/'+arrival.id+'/check-in')).status(),200);
   await admin.getByRole('button',{name:'Token Queue',exact:true}).click();
-  await admin.getByRole('cell',{name:saved.token.code,exact:true}).waitFor();
-  assert.equal(await admin.getByRole('button',{name:'Call next',exact:true}).count(),0);
-  assert.equal((await admin.request.post(run.url+'/api/v1/op/queue/actions',{
-    data:{consultantId:'DR02',tokenId:saved.token.id,revision:0,action:'Call'},
-  })).status(),403);
+  await admin.getByLabel('Consultant queue').selectOption('DR01');
+  await admin.getByRole('cell',{name:adminToken.code,exact:true}).waitFor();
+  assert.ok(await admin.getByRole('button',{name:'Call next',exact:true}).isEnabled());
+  const called=await admin.request.post(run.url+'/api/v1/op/queue/actions',{
+    data:{consultantId:'DR01',tokenId:adminToken.id,revision:0,action:'Call'},
+  });
+  assert.equal(called.status(),200);
+  const done=await admin.request.post(run.url+'/api/v1/op/queue/actions',{
+    data:{consultantId:'DR01',tokenId:adminToken.id,revision:(await called.json()).revision,action:'Done'},
+  });
+  assert.equal(done.status(),200);
+  await admin.getByRole('link',{name:'Dashboard',exact:true}).click();
+  await admin.getByRole('heading',{name:'Department-wise OP visits',exact:true}).waitFor();
+  const after=await (await admin.request.get(run.url+'/api/v1/dashboard/summary')).json();
+  assert.equal(after.visits,before.visits+2);
+  assert.equal(after.appointments,before.appointments+1);
+  assert.equal(after.completed,before.completed+1);
+  assert.equal(after.departments.reduce((sum,row)=>sum+row.visits,0),after.visits);
+  assert.equal(await metric('Completed tokens').textContent(),String(after.completed));
+  const branchAdmin=await staffPage('branch.it','dashboard');
+  const branchSummary=await (await branchAdmin.request.get(run.url+'/api/v1/dashboard/summary')).json();
+  assert.equal(branchSummary.completed,0);
+  assert.equal((await branchAdmin.request.get(run.url+'/api/v1/patients/'+saved.patient.id)).status(),404);
 
   const reviewer=await staffPage('master.viewer','admin');
   await reviewer.getByRole('heading',{name:'Service & tariff master'}).waitFor();

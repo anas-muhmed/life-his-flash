@@ -3,7 +3,6 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { checkPassword, hashPassword } from '../../dist/server/services/auth.js';
 
-const adminViews=['op.registration.view','patient.search','op.appointments.view','op.queue.view'];
 const reader='lifehis_department_reader';
 
 export async function configureLocalDemo(lab,customers,operator,password) {
@@ -38,7 +37,6 @@ export async function configureLocalDemo(lab,customers,operator,password) {
         }
         aliases.staff[prefix+suffix]=login;
       }
-      await db.query("INSERT INTO his.role_permissions(role_id,permission) SELECT 'it-admin',unnest($1::text[]) ON CONFLICT DO NOTHING",[adminViews]);
       await db.query('COMMIT');
     } catch(error) {await db.query('ROLLBACK');throw error;}
     finally {await db.end();}

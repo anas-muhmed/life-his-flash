@@ -1,4 +1,5 @@
 export const permissions = {
+  dashboardView: 'dashboard.view',
   registrationView: 'op.registration.view',
   registrationCreate: 'op.registration.create',
   patientSearch: 'patient.search',

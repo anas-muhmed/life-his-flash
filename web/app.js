@@ -111,6 +111,25 @@ async function loadOptions(requireReselection = false) {
   if (state.route === 'op') render();
 }
 
+async function loadDashboard() {
+  const operator=state.staff;
+  if (!can('dashboard.view') || state.dashboardLoading) return;
+  state.dashboardLoading=true;
+  state.dashboardError=null;
+  render();
+  try {
+    const data=await api('/dashboard/summary');
+    if (operator===state.staff) state.dashboard=data;
+  } catch (error) {
+    if (operator===state.staff) state.dashboardError=safeMessage(error);
+  } finally {
+    if (operator===state.staff) {
+      state.dashboardLoading=false;
+      if (state.route==='dashboard') render();
+    }
+  }
+}
+
 async function loadQueue(consultant) {
   const operator=state.staff;
   try {
@@ -202,6 +221,7 @@ async function loadMasters() {
 }
 
 function hydrate() {
+  if (state.route==='dashboard') void loadDashboard();
   if (state.route==='accounts') void accounts.load();
   if ((state.route === 'op' || state.route === 'dashboard') && can('op.queue.view')) void loadQueue();
   if (state.route==='op' && can(view) && !state.options) void loadOptions();
@@ -282,7 +302,7 @@ function clearStaff(message) {
     queueDoctor:'',queueLane:null,queueLaneError:null,queueNotice:null,queueBusy:false,
     selectedPatient:null,options:null,masters:null,queue:null,banner:null,tab:'OP Registration',
     mobileMatches:null,formError:null,optionsError:null,mastersError:null,queueError:null,
-    canDiscardKey:false,signInError:message});
+    dashboard:null,dashboardError:null,dashboardLoading:false,canDiscardKey:false,signInError:message});
   render();
 }
 
@@ -524,7 +544,12 @@ const actions = {
   'registration-queue':()=>openTokenQueue(state.result?.consultant.id),
   'return-op':()=>navigate('op'),
   'op-tab':button=>{ state.tab=button.dataset.value; render(); hydrate(); },
-  'review-appointments':()=>{state.tab='OP Appointments';render();hydrate();},
+  'review-appointments':()=>{
+    if (!can('op.appointments.view')) return;
+    state.tab='OP Appointments';
+    navigate('op');
+  },
+  'dashboard-refresh':()=>{void loadDashboard();if(can('op.queue.view')) void loadQueue();},
   'print-token':()=>{
     const current=state.result;
     if (current) printToken({

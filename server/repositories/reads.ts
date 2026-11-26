@@ -1,5 +1,6 @@
 import type { Queryable } from '../db.js';
 import type { PatientSummary } from '../domain.js';
+import type { DashboardSummary } from '../contracts.js';
 
 const patientColumns = 'id, uhid, display_name AS name, mobile, age_years AS "ageAtRegistration", sex';
 const patientPredicates = {
@@ -20,6 +21,30 @@ export class ReadRepository {
 
   async ready() {
     await this.db.query('SELECT 1 FROM his.facilities LIMIT 1');
+  }
+
+  async dashboard(facilityId: string) {
+    return (await this.db.query<DashboardSummary>(`
+      WITH scope AS (
+        SELECT id,(now() AT TIME ZONE time_zone)::date AS day FROM his.facilities WHERE id=$1
+      ), flow AS (
+        SELECT d.name,count(*)::int AS visits
+        FROM scope s
+        JOIN his.op_visits v ON (v.facility_id,v.service_day)=(s.id,s.day)
+        JOIN his.encounters e ON (e.facility_id,e.id)=(v.facility_id,v.encounter_id)
+        JOIN his.departments d ON (d.facility_id,d.id)=(e.facility_id,e.department_id)
+        GROUP BY d.id,d.name
+      ), tokens AS (
+        SELECT count(*) FILTER (WHERE t.status='Waiting')::int AS waiting,
+          count(*) FILTER (WHERE t.status='Done')::int AS completed
+        FROM scope s JOIN his.op_tokens t ON (t.facility_id,t.service_day)=(s.id,s.day)
+      )
+      SELECT s.day::text, coalesce((SELECT sum(visits) FROM flow),0)::int AS visits,
+        tokens.waiting,tokens.completed,
+        (SELECT count(*)::int FROM his.appointments a
+          WHERE (a.facility_id,a.service_day)=(s.id,s.day) AND a.status<>'Cancelled') AS appointments,
+        ARRAY(SELECT row_to_json(f) FROM flow f ORDER BY f.visits DESC,f.name) AS departments
+      FROM scope s CROSS JOIN tokens`,[facilityId]))[0];
   }
 
   async patients(facilityId: string, kind: SearchKind, term: string) {

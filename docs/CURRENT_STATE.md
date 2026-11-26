@@ -1,5 +1,9 @@
 # Restart checkpoint
 
+## IT Admin access and operational Dashboard
+
+Migration 014 gives the protected hospital IT Admin role access to the implemented Dashboard, OP, Administration and Accounts workflows. The 4183 synthetic review uses its existing databases and a real facility-level OP summary. The separate 4182 review remains on its historical checkpoint. [Review and evidence](evidence/it-admin-access/README.md).
+
 ## Finance Accounts review
 
 The isolated `milestone/finance-accounts` worktree connects Group Master and Ledger Master to hospital-scoped PostgreSQL databases. Migrations 012–013 install the four system roots and the audited account masters. The synthetic review runs on loopback port 4183. The separate 4182 environment remains at the unified-demo baseline. Independent acceptance is pending. [Finance workflow and verification](evidence/finance-accounts/README.md).
