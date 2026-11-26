@@ -1,11 +1,13 @@
 import {
   createIcons, Activity, BedDouble, BookOpenText, ChevronDown, FileText, Folder, FolderOpen, FolderTree, ListTree, Plus, Building2, CalendarDays, Check, ChevronRight, CircleHelp, ClipboardList,
+  FolderPlus, FolderPen, NotebookTabs, NotebookPen, Eraser, CircleAlert, FileDown, FileSpreadsheet, FilePenLine, FilePlus2, RotateCcw, Lock, GitBranch, Layers, Save, MapPin, Lightbulb, Landmark, ChevronsUpDown, ChevronsDownUp, SearchX, X, KeySquare,
   FlaskConical, Footprints, HeartPulse, Info, LayoutDashboard, Link, ListOrdered, LogOut, Menu, Pill,
   Printer, Receipt, ReceiptText, Search, ShieldCheck, ShoppingCart, Stethoscope, UserCheck, UserPlus, Warehouse, Zap,
 } from 'lucide';
 
 const icons = {
   Activity, BedDouble, BookOpenText, ChevronDown, FileText, Folder, FolderOpen, FolderTree, ListTree, Plus, Building2, CalendarDays, Check, ChevronRight, CircleHelp, ClipboardList,
+  FolderPlus, FolderPen, NotebookTabs, NotebookPen, Eraser, CircleAlert, FileDown, FileSpreadsheet, FilePenLine, FilePlus2, RotateCcw, Lock, GitBranch, Layers, Save, MapPin, Lightbulb, Landmark, ChevronsUpDown, ChevronsDownUp, SearchX, X, KeySquare,
   FlaskConical, Footprints, HeartPulse, Info, LayoutDashboard, Link, ListOrdered, LogOut, Menu, Pill,
   Printer, Receipt, ReceiptText, Search, ShieldCheck, ShoppingCart, Stethoscope, UserCheck, UserPlus, Warehouse, Zap,
 };

@@ -21,7 +21,7 @@ const openTab = label => label === 'OP Registration' || label === 'Token Queue' 
 const retryStorage = staff => 'lifehis.registration-command.' + (staff.tenantId?staff.tenantId+'.':'') + staff.facilityId + '.' + staff.id;
 const modal = document.querySelector('#dialog');
 const centerManager=createCenterManager({render,scope:()=>state.staff,can,dialog,modal,safeMessage});
-const accounts=createAccounts({render,scope:()=>state.staff,can,safeMessage,dialog,modal});
+const accounts=createAccounts({render,scope:()=>state.staff,can,safeMessage});
 const staffChannel = new BroadcastChannel('lifehis.staff-session');
 const state = {
   staff:null, route:routeFromUrl(), tab:'OP Registration', options:null, queue:null, masters:null,
@@ -81,6 +81,7 @@ function render() {
     renderSearch();
     renderMobileHint();
   }
+  accounts.decorate();
   if (oldFocus) document.getElementById(oldFocus)?.focus({preventScroll:true});
   drawIcons();
 }
@@ -487,7 +488,6 @@ async function patientDetail(index) {
 root.addEventListener('submit',async event=>{
   event.preventDefault();
   const form=event.target;
-  if (form.id==='accounts-editor') { await accounts.save(form); return; }
   if (form.id==='center-search-form') { await centerManager.submit(form); return; }
   if (form.id==='register-form') { await submitRegistration(form); return; }
   if (form.id!=='sign-in-form' || state.signingIn) return;
@@ -509,18 +509,16 @@ root.addEventListener('submit',async event=>{
 
 root.addEventListener('input',event=>{
   const field=event.target;
-  if (state.route==='accounts') accounts.fieldChanged(field);
+  if (state.route==='accounts') accounts.fieldChanged(field,'input');
   if (field.id==='appointment-patient-lookup') scheduling.input(field);
   if (field.id==='gsearch') updateSearch(field.value);
   if (!field.closest('#register-form') || !field.name) return;
   state.form[field.name]=field.value;
   if (field.name==='mobile') updateMobileHint(field.value);
 });
-root.addEventListener('focusin',event=>{
-  if (event.target.id==='accounts-parent' && event.target.getAttribute('aria-expanded')==='false') event.target.select();
-});
 root.addEventListener('change',event=>{
   const field=event.target;
+  if (state.route==='accounts') accounts.fieldChanged(field,'change');
   scheduling.change(field);
   if (field.id==='queue-doctor') {
     state.queueDoctor=field.value; state.queueLane=null; state.queueLaneError=null; state.queueNotice=null;
@@ -601,29 +599,27 @@ const actions = {
 };
 
 modal.addEventListener('submit',event=>{
-  if (event.target.id==='accounts-type-editor') { event.preventDefault(); void accounts.saveType(event.target); return; }
   if (event.target.id!=='center-editor') return;
   event.preventDefault();
   void centerManager.submit(event.target);
 });
 
 document.addEventListener('click',event=>{
+  if (state.route==='accounts'&&accounts.click(event)) return;
   const target = event.target.closest('[data-action]');
   if (target) {
     const action=target.dataset.action;
     if (action==='schedule-refresh' || action.startsWith('appt-')) void scheduling.handle(action,target);
-    else if (action.startsWith('accounts-')) accounts.handle(action.slice('accounts-'.length),target);
     else if (action.startsWith('center-')) centerManager.handle(action,target);
     else actions[action]?.(target);
     return;
   }
   const link = event.target.closest('nav a[href^="#"]');
   if (link) { event.preventDefault(); clearSearch(); navigate(link.hash.slice(1)); return; }
-  if (state.route==='accounts' && !event.target.closest('#accounts-picker')) accounts.closePicker();
   if (!event.target.closest('#global-search') && state.searchOutcome) clearSearch();
 });
 document.addEventListener('keydown',event=>{
-  if (state.route==='accounts' && event.target.id==='accounts-parent') accounts.keydown(event);
+  if (state.route==='accounts') accounts.keydown(event);
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase()==='k' && can('patient.search')) {
     event.preventDefault();
     document.querySelector('#gsearch')?.focus();
@@ -631,9 +627,6 @@ document.addEventListener('keydown',event=>{
   if (event.key==='Escape' && state.searchOutcome) clearSearch();
 });
 window.addEventListener('hashchange',()=>{ if (state.staff && state.route !== routeFromUrl()) navigate(routeFromUrl()); });
-modal.addEventListener('cancel',event=>{
-  if(modal.querySelector('#accounts-type-editor[data-busy="true"]')) event.preventDefault();
-});
 modal.addEventListener('close',()=>{ if (!modal.open) modal.replaceChildren(); });
 window.addEventListener('his-session-invalid',()=>clearStaff('The staff session changed. Sign in again.'));
 staffChannel.onmessage=event=>{

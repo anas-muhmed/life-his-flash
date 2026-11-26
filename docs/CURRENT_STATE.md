@@ -1,5 +1,9 @@
 # Restart checkpoint
 
+## V18 Accounts parity correction
+
+Accounts renders the V18 Group and Ledger masters against the existing hospital API. Migration 015 adds persisted report order, the Main Ledger flag, Additional Info, chart cycle protection and export-request history. The isolated 4183 preview has migration 015 in both synthetic hospital databases. [Source comparison, tests and owner check](evidence/v18-accounts-parity/README.md).
+
 ## IT Admin access and operational Dashboard
 
 Migration 014 gives the protected hospital IT Admin role access to the implemented Dashboard, OP, Administration and Accounts workflows. The 4183 synthetic review uses its existing databases and a real facility-level OP summary. The separate 4182 review remains on its historical checkpoint. [Review and evidence](evidence/it-admin-access/README.md).
