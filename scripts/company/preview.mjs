@@ -5,7 +5,6 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fixture, startLab } from '../saas-pilot/lab.mjs';
 import { configureLocalDemo, seedLocalDemo } from './local-demo.mjs';
-import { accountPermissions } from '../../dist/server/features.js';
 import { prepareControl, publishFixture, startCompanyWorker } from './control.mjs';
 
 const financeReview=process.argv.slice(2).length===1&&process.argv[2]==='--finance-review';
@@ -25,15 +24,7 @@ try {
   });
   const {operator,signingKey,customers}=JSON.parse(await readFile(path,'utf8'));
   const company=await prepareControl(lab,operator);
-  for(const customer of customers) {
-    await publishFixture(lab,customer,operator.login);
-    if(!financeReview) continue;
-    const db=await lab.connect(customer.database);
-    try {
-      await db.query(`INSERT INTO his.role_permissions(role_id,permission)
-        SELECT 'it-admin',unnest($1::text[]) ON CONFLICT DO NOTHING`,[Object.values(accountPermissions)]);
-    } finally {await db.end();}
-  }
+  for(const customer of customers) await publishFixture(lab,customer,operator.login);
 
   const demoPasswordPath=join(directory,'demo-password');
   if(financeReview) {
@@ -73,7 +64,7 @@ try {
   const temp=credentials+'.'+randomBytes(8).toString('hex');
   const login=(username,password,label)=>['Username: '+username+' ['+label+']','Password: '+password,''];
   const entries=localDemoAliases?Object.entries(localDemoAliases.staff).flatMap(([alias])=>
-    login(alias,demoPassword,(alias.endsWith('-b')?'Hospital B':'Hospital A')+' · '+(alias.startsWith('it-admin')?(financeReview?'IT Admin, Finance Accounts and Administration':'IT Admin, Administration and OP review'):'Reception, OP registration and queue'))):[];
+    login(alias,demoPassword,(alias.endsWith('-b')?'Hospital B':'Hospital A')+' · '+(alias.startsWith('it-admin')?(financeReview?'IT Admin, Dashboard, OP, Administration and Accounts':'IT Admin, Administration and OP review'):'Reception, OP registration and queue'))):[];
   const staff=customers.flatMap(customer=>[
     customer.hospitalName,
     ...(financeReview?['Finance Accounts: '+url+'/#accounts']:[]),

@@ -19,6 +19,12 @@ export const staff = Type.Object({
   tenantId: Type.Optional(id),
   id: label, displayName: label, facilityId: label, facilityName: label, hospitalName: label, timeZone: label, permissions: Type.Array(label),
 });
+export const dashboardSummary = Type.Object({
+  day: label, visits: nonnegative, waiting: nonnegative, appointments: nonnegative, completed: nonnegative,
+  departments: Type.Array(Type.Object({ name: label, visits: nonnegative })),
+});
+export type DashboardSummary = Static<typeof dashboardSummary>;
+
 export const patient = Type.Object({
   id, uhid: label, name: label, mobile: label, ageAtRegistration: nonnegative, sex: label,
 });

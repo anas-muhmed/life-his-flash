@@ -1,0 +1,59 @@
+TAP version 13
+# Subtest: Company operator onboards a third hospital through v16 and the private worker
+    # Subtest: readiness depends on the company directory and exposes only status
+    ok 1 - readiness depends on the company directory and exposes only status
+      ---
+      duration_ms: 246.94222
+      type: 'test'
+      ...
+    # Subtest: separate company session, no clinical access, and restricted control SQL
+    ok 2 - separate company session, no clinical access, and restricted control SQL
+      ---
+      duration_ms: 506.816555
+      type: 'test'
+      ...
+    # Subtest: Chrome onboarding, failed validation and retry, explicit activation, and real C workflows
+    ok 3 - Chrome onboarding, failed validation and retry, explicit activation, and real C workflows
+      ---
+      duration_ms: 24446.414419
+      type: 'test'
+      ...
+    # Subtest: customer details and paged activity enforce company authorization and stable customer scope
+    ok 4 - customer details and paged activity enforce company authorization and stable customer scope
+      ---
+      duration_ms: 37.05483
+      type: 'test'
+      ...
+    # Subtest: existing A/B patient, master and audit data stay separate
+    ok 5 - existing A/B patient, master and audit data stay separate
+      ---
+      duration_ms: 1468.383306
+      type: 'test'
+      ...
+    # Subtest: company directory, activation, accounts and hospital data survive a PostgreSQL and app restart
+    ok 6 - company directory, activation, accounts and hospital data survive a PostgreSQL and app restart
+      ---
+      duration_ms: 1399.817449
+      type: 'test'
+      ...
+    1..6
+ok 1 - Company operator onboards a third hospital through v16 and the private worker
+  ---
+  duration_ms: 35008.044744
+  type: 'test'
+  ...
+# Subtest: the untouched v16 prototype contains the connected company screens
+ok 2 - the untouched v16 prototype contains the connected company screens
+  ---
+  duration_ms: 3876.580807
+  type: 'test'
+  ...
+1..2
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40322.655485

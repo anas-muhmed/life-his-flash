@@ -17,6 +17,8 @@ test('registered features stay denied until a scoped role grant; revocation and 
     return {status:response.status,data:await response.json()};
   };
   assert.equal((await request(reception,cap)).status,403);
+  assert.equal((await request(admin,cap)).status,403);
+  assert.equal((await request(observer,'/dashboard/summary')).status,403);
   assert.equal((await request(observer,access)).status,403);
   const registry=(await request(admin,access)).data;
   const chart=registry.modules.find(row=>row.id==='ip').features.find(row=>row.label==='Patient Chart');

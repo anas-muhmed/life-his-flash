@@ -67,21 +67,57 @@ export function shell(state, body, can) {
   </div>`;
 }
 
+function dashboardSummary(data) {
+  const counts=[
+    ['OP visits',data.visits,'user-plus'], ['Waiting now',data.waiting,'list-ordered'],
+    ['Appointments today',data.appointments,'calendar-days'], ['Completed tokens',data.completed,'check'],
+  ];
+  const max=Math.max(1,...data.departments.map(row=>row.visits));
+  return {
+    cards:`<section aria-label="Today’s overview" class="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
+      ${counts.map(([label,value,icon])=>`<div class="card p-4">
+        <p class="flex items-center gap-2 font-medium text-slate-600"><span class="grid size-8 shrink-0 place-items-center rounded-lg bg-teal-50 text-brand">${ic(icon)}</span>${label}</p>
+        <p class="mt-3 text-[27px] font-semibold tabular-nums text-slate-900" data-dashboard-metric="${label}">${value}</p>
+      </div>`).join('')}</section>`,
+    flow:`<section class="card mb-4">${cardHead('Department-wise OP visits','Today at your facility')}
+      <ul class="space-y-3 px-5 pb-5">${data.departments.length?data.departments.map(row=>`<li>
+        <div class="mb-1 flex justify-between gap-2"><span>${esc(row.name)}</span><strong class="tabular-nums">${row.visits}</strong></div>
+        <div class="h-2 overflow-hidden rounded bg-slate-100" aria-hidden="true"><div class="h-full rounded bg-brand" style="width:${row.visits/max*100}%"></div></div>
+      </li>`).join(''):'<li class="text-slate-600">No OP visits recorded today.</li>'}</ul></section>`,
+  };
+}
+
 export function dashboard(state, can) {
-  const date = new Intl.DateTimeFormat('en-IN',{dateStyle:'full',timeZone:state.staff.timeZone}).format(new Date());
-  const actions = (can('op.registration.create') ? btn('New registration',{action:'new-registration',icon:'user-plus',primary:true}) : '') +
+  const day=state.dashboard?.day;
+  const date=day
+    ? new Intl.DateTimeFormat('en-IN',{dateStyle:'full',timeZone:'UTC'}).format(new Date(day+'T00:00:00Z'))
+    : new Intl.DateTimeFormat('en-IN',{dateStyle:'full',timeZone:state.staff.timeZone}).format(new Date());
+  const actions=(can('op.registration.create') ? btn('New registration',{action:'new-registration',icon:'user-plus',primary:true}) : '')+
+    (can('op.appointments.view') ? btn(can('op.appointments.book')?'Book appointment':'View appointments',
+      {action:'review-appointments',icon:'calendar-days'}) : '')+
     (can('op.queue.view') ? btn('Open token queue',{action:'open-queue',icon:'list-ordered'}) : '');
   const destinations=[
     (can('op.registration.view') || can('op.appointments.view')) &&
-      ['#op','OP Management','Patient search, appointments and reception', 'user-plus'],
+      ['#op','OP Management','Patient search, appointments and reception','user-plus'],
     (can('admin.masters.view') || can('admin.roles.manage') || can('admin.configuration.manage')) &&
       ['#admin','Administration','Masters, roles and hospital setup','shield-check'],
+    (can('finance.account-groups.view') || can('finance.ledgers.view')) &&
+      ['#accounts','Accounts','Groups, ledgers and account types','book-open-text'],
   ].filter(Boolean);
-  return pageHead('Dashboard',date,actions) +
-    (destinations.length?`<nav aria-label="Hospital workspaces" class="mb-4 grid gap-3 sm:grid-cols-2">
+  const summary=can('dashboard.view')&&state.dashboard ? dashboardSummary(state.dashboard) : null;
+  const loading=can('dashboard.view')&&!state.dashboard&&!state.dashboardError
+    ? '<p class="listen mb-4" role="status">Loading today’s overview…</p>' : '';
+  return pageHead('Dashboard',date+' · '+state.staff.facilityName,
+    can('dashboard.view')?btn('Refresh',{action:'dashboard-refresh',disabled:state.dashboardLoading}):'')+
+    (state.dashboardError?`<p class="alert mb-4" role="alert">${esc(state.dashboardError)}</p>`:'')+
+    loading+(summary?.cards??'')+
+    (actions?`<section aria-label="Quick actions" class="card mb-4 flex flex-wrap items-center gap-2 p-3">
+      <h2 class="mx-2 text-[10px] font-semibold uppercase tracking-wide text-slate-600">Quick actions</h2>${actions}</section>`:'')+
+    (destinations.length?`<nav aria-label="Hospital workspaces" class="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       ${destinations.map(([url,label,description,icon])=>`<a href="${url}" class="card flex items-center gap-3 p-4 hover:border-teal-600">
         <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-teal-50 text-brand">${ic(icon)}</span>
-        <span><strong class="block">${label}</strong><span class="text-sm text-slate-600">${description}</span></span></a>`).join('')}</nav>`:'') +
+        <span><strong class="block">${label}</strong><span class="text-sm text-slate-600">${description}</span></span></a>`).join('')}</nav>`:'')+
+    (summary?.flow??'')+
     (can('op.queue.view') ? queueView(state.queue,state.staff.timeZone,state.queueError) :
       '<p class="card p-5">Use the navigation to open your hospital workspace.</p>');
 }

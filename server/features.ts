@@ -1,3 +1,5 @@
+import { permissions } from './domain.js';
+
 // One registration point for stable permission keys and their display labels.
 export const patientChartPermission='ip.patient-chart.view';
 export const accountPermissions={
@@ -9,6 +11,9 @@ const action = (key: string, label: string, delegable = true) => ({key,label,del
 const feature = (id: string, label: string, actions: ReturnType<typeof action>[]) => ({id,label,actions});
 
 export const features = [
+  {id:'dashboard',label:'Dashboard',features:[
+    feature('dashboard.summary','Operational overview',[action(permissions.dashboardView,'View')]),
+  ]},
   {id:'op', label:'OP Management', features:[
     feature('op.registration','OP Registration',[action('op.registration.view','View'),action('op.registration.create','Create'),action('patient.search','Search patients')]),
     feature('op.queue','Token Queue',[action('op.queue.view','View'),action('op.queue.manage','Manage')]),

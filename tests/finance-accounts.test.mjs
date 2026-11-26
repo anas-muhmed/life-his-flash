@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import test from 'node:test';
 import { chromium } from 'playwright';
 import { makeApp } from '../dist/server/app.js';
-import { accountPermissions as permissions } from '../dist/server/features.js';
+import { accountPermissions as permissions, features } from '../dist/server/features.js';
 import { fixture, startLab } from '../scripts/saas-pilot/lab.mjs';
 import { migrate } from '../scripts/prepare-db.mjs';
 
@@ -20,9 +20,6 @@ const expected=(response,status)=>{
   return response.json();
 };
 const groupInput=(code,name,parentId)=>({code,name,parentId,active:true});
-const grant=(client,role,keys)=>client.query(`INSERT INTO his.role_permissions(role_id,permission)
-  SELECT $1,unnest($2::text[]) ON CONFLICT DO NOTHING`,[role,keys]);
-
 async function signIn(app,customer,identity='it.admin') {
   const response=await app.inject({method:'POST',url:'/api/v1/auth/sign-in',
     payload:{login:login(identity,customer),password:password(identity,customer)}});
@@ -60,7 +57,7 @@ test('Finance Accounts through tenant routing, PostgreSQL and Chrome', {timeout:
 
   let sa,sa2,sb,reader,asset,assetB,parent,nested,type,ledger;
   await t.test('managed migrations provision three protected histories and exactly four permanent roots',async()=>{
-    assert.equal(pa.versions.migrationCount,13);
+    assert.equal(pa.versions.migrationCount,14);
     assert.equal(pa.versions.auditedTables,27);
     const tables=['account_groups','account_types','ledgers'];
     const coverage=await query(dbA,`SELECT table_name,count(*)::int AS n FROM information_schema.columns
@@ -94,12 +91,16 @@ test('Finance Accounts through tenant routing, PostgreSQL and Chrome', {timeout:
     assert.equal((await send(app,null,'/groups')).statusCode,401);
     sa=await signIn(app,a);
     sb=await signIn(app,b);
-    assert.equal((await send(app,sa,'/groups')).statusCode,403);
-    assert.equal((await send(app,sb,'/ledgers')).statusCode,403);
+    reader=await signIn(app,a,'master.viewer');
+    assert.equal((await send(app,reader,'/groups')).statusCode,403);
+    assert.equal((await send(app,reader,'/ledgers')).statusCode,403);
+    const admin=expected(await app.inject({url:'/api/v1/me',headers:{cookie:sa}}),200);
+    const implemented=features.filter(module=>module.id!=='ip')
+      .flatMap(module=>module.features.flatMap(feature=>feature.actions.map(action=>action.key)));
+    assert.deepEqual([...admin.permissions].sort(),implemented.sort());
     const unauthorized=await app.inject({method:'POST',url:'/api/v1/admin/access/roles',
-      headers:{cookie:sa},payload:{name:'Unauthorized Finance',description:'',active:true,permissions:[permissions.groupsView]}});
+      headers:{cookie:reader},payload:{name:'Unauthorized Finance',description:'',active:true,permissions:[permissions.groupsView]}});
     assert.equal(unauthorized.statusCode,403,unauthorized.body);
-    for(const db of [dbA,dbB]) await grant(db,'it-admin',Object.values(permissions));
     sa2=await signIn(app,a,'it.reviewer');
     const roles=expected(await app.inject({url:'/api/v1/admin/access',headers:{cookie:sa}}),200);
     assert.equal(roles.modules.find(m=>m.id==='finance').features.length,3);

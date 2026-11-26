@@ -212,6 +212,11 @@ export async function makeApp(options: AppOptions) {
   app.get(service + '/me', { schema: { response: { 200: schema.staff } } },
     request => scopedStaff(request));
 
+  app.get(service + '/dashboard/summary', { schema: { response: { 200: schema.dashboardSummary } } }, async request => {
+    const staff = await scopedStaff(request, permissions.dashboardView);
+    return reads.dashboard(staff.facilityId);
+  });
+
   app.get(service + '/op/registration-options', { schema: { response: { 200: schema.masters } } }, async request => {
     const staff = await scopedStaff(request, permissions.registrationView);
     return reads.options(staff.facilityId);
