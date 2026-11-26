@@ -16,7 +16,8 @@
     "audit-table": "node scripts/audit-table.mjs",
     "batch1:preview": "npm run build && node scripts/batch1-preview.mjs",
     "saas:preview": "npm run build && node scripts/saas-preview.mjs",
-    "company:preview": "npm run build && node scripts/company/preview.mjs"
+    "company:preview": "npm run build && node scripts/company/preview.mjs",
+    "finance:preview": "npm run build && node scripts/company/preview.mjs --finance-review"
   },
   "type": "module",
   "dependencies": {

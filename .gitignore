@@ -13,3 +13,6 @@ test-results/
 /.company-preview/
 /company-test-credentials
 /company-test-credentials.*
+/.finance-preview/
+/finance-test-credentials
+/finance-test-credentials.*

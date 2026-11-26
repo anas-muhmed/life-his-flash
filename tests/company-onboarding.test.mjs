@@ -80,6 +80,7 @@ test('Company operator onboards a third hospital through v16 and the private wor
     assert.equal((await call(company+'/auth/sign-in',null,'POST',{login:'it.admin@a.pilot.test',password:a.staffPasswords['it.admin@lifehis.test']})).statusCode,401);
     assert.equal((await staffLogin('super-admin',credentials.password)).statusCode,401);
     assert.equal((await call(base+'/patients/'+shared,operatorCookie)).statusCode,401);
+    assert.equal((await call(base+'/accounts/groups',operatorCookie)).statusCode,401);
     assert.equal((await call(company+'/customers',operatorCookie,'POST',{...initial,status:'active'})).statusCode,400);
     assert.equal((await call(company+'/customers',operatorCookie,'POST',initial,{origin:'https://other.test'})).statusCode,403);
     const restricted=await lab.connect('postgres',{user:'company_app',password:credentials.runtime});
