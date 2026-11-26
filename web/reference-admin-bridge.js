@@ -41,6 +41,9 @@ navBadge=()=>0;
 // Keep the v16 navigation entry visible while denying the company screen.
 canRoute=()=>true;
 SCREENS.superadmin=()=>noAccess();
+NAV.splice(NAV.findIndex(item=>item.id==='admin'),0,{
+  id:'accounts',label:'Accounts',sub:'Account groups and ledgers',icon:'book-open-text',sec:'Finance',
+});
 admOk=()=>true;
 go=route=>{
   if(route==='superadmin') toast('Permission denied','Company Super Admin requires a separate company operator sign-in.','warn');

@@ -1,11 +1,11 @@
 import {
-  createIcons, Activity, BedDouble, Building2, CalendarDays, Check, ChevronRight, CircleHelp, ClipboardList,
+  createIcons, Activity, BedDouble, BookOpenText, ChevronDown, FileText, Folder, FolderOpen, FolderTree, ListTree, Plus, Building2, CalendarDays, Check, ChevronRight, CircleHelp, ClipboardList,
   FlaskConical, Footprints, HeartPulse, Info, LayoutDashboard, Link, ListOrdered, LogOut, Menu, Pill,
   Printer, Receipt, ReceiptText, Search, ShieldCheck, ShoppingCart, Stethoscope, UserCheck, UserPlus, Warehouse, Zap,
 } from 'lucide';
 
 const icons = {
-  Activity, BedDouble, Building2, CalendarDays, Check, ChevronRight, CircleHelp, ClipboardList,
+  Activity, BedDouble, BookOpenText, ChevronDown, FileText, Folder, FolderOpen, FolderTree, ListTree, Plus, Building2, CalendarDays, Check, ChevronRight, CircleHelp, ClipboardList,
   FlaskConical, Footprints, HeartPulse, Info, LayoutDashboard, Link, ListOrdered, LogOut, Menu, Pill,
   Printer, Receipt, ReceiptText, Search, ShieldCheck, ShoppingCart, Stethoscope, UserCheck, UserPlus, Warehouse, Zap,
 };
@@ -14,7 +14,7 @@ export const nav = [
   ['dashboard','Dashboard','layout-dashboard'], ['op','OP Management','user-plus'], ['ip','IP Management','bed-double'],
   ['workbench','Doctor Workbench','stethoscope'], ['nursing','Nursing','heart-pulse'], ['op-billing','OP Billing','receipt'],
   ['ip-billing','IP Billing','receipt-text'], ['pharmacy','Pharmacy','pill'], ['lab','Laboratory (LIS)','flask-conical'],
-  ['purchase','Purchase','shopping-cart'], ['inventory','Inventory / Stores','warehouse'], ['admin','Administration','shield-check'],
+  ['purchase','Purchase','shopping-cart'], ['inventory','Inventory / Stores','warehouse'], ['accounts','Accounts','book-open-text'], ['admin','Administration','shield-check'],
   ['superadmin','Super Admin','key-square'],
 ];
 

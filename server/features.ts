@@ -1,5 +1,10 @@
 // One registration point for stable permission keys and their display labels.
 export const patientChartPermission='ip.patient-chart.view';
+export const accountPermissions={
+  groupsView:'finance.account-groups.view',groupsCreate:'finance.account-groups.create',groupsEdit:'finance.account-groups.edit',
+  ledgersView:'finance.ledgers.view',ledgersCreate:'finance.ledgers.create',ledgersEdit:'finance.ledgers.edit',
+  typesCreate:'finance.account-types.create',
+};
 const action = (key: string, label: string, delegable = true) => ({key,label,delegable});
 const feature = (id: string, label: string, actions: ReturnType<typeof action>[]) => ({id,label,actions});
 
@@ -14,6 +19,15 @@ export const features = [
   ]},
   {id:'ip',label:'IP Management',features:[
     feature('ip.patient-chart','Patient Chart',[action(patientChartPermission,'View')]),
+  ]},
+  {id:'finance',label:'Finance',features:[
+    feature('finance.account-groups','Account Group Master',[
+      action(accountPermissions.groupsView,'View'),action(accountPermissions.groupsCreate,'Create'),action(accountPermissions.groupsEdit,'Edit'),
+    ]),
+    feature('finance.ledgers','Ledger Master',[
+      action(accountPermissions.ledgersView,'View'),action(accountPermissions.ledgersCreate,'Create'),action(accountPermissions.ledgersEdit,'Edit'),
+    ]),
+    feature('finance.account-types','Account Types',[action(accountPermissions.typesCreate,'Create')]),
   ]},
   {id:'admin',label:'Administration',features:[
     feature('admin.service-centers','Service Center Master',[action('admin.service-centers.view','View'),action('admin.service-centers.write','Manage')]),

@@ -27,6 +27,8 @@ import { ServiceCenterService } from './services/service-centers.js';
 import { HospitalAccess } from './services/hospital-access.js';
 import { AdministrationConfiguration } from './services/admin-configuration.js';
 import { registerConfiguration } from './admin-configuration-routes.js';
+import { registerAccounts } from './accounts-routes.js';
+import { AccountsService } from './services/accounts.js';
 import { patientChartPermission } from './features.js';
 import { Type } from '@sinclair/typebox';
 import type { Static } from '@sinclair/typebox';
@@ -370,6 +372,7 @@ export async function makeApp(options: AppOptions) {
 
   const configuration=new AdministrationConfiguration(db);
   registerConfiguration(app,configuration,scopedStaff);
+  registerAccounts(app,new AccountsService(db),scopedStaff);
 
   if (options.staticPath) await app.register(staticFiles, { root: options.staticPath });
   return app;

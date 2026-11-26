@@ -4,6 +4,7 @@ import '@fontsource/inter/latin-600.css';
 import '@fontsource/inter/latin-700.css';
 import '@fontsource/jetbrains-mono/latin-500.css';
 import './style.css';
+import { createAccounts } from './accounts.js';
 import { createCenterManager } from './service-centers.js';
 import { api, newRetryKey, RequestError, setApiStaff } from './http.js';
 import { btn, esc, ic, nav, opTabs, pageHead, drawIcons } from './ui.js';
@@ -20,6 +21,7 @@ const openTab = label => label === 'OP Registration' || label === 'Token Queue' 
 const retryStorage = staff => 'lifehis.registration-command.' + (staff.tenantId?staff.tenantId+'.':'') + staff.facilityId + '.' + staff.id;
 const modal = document.querySelector('#dialog');
 const centerManager=createCenterManager({render,scope:()=>state.staff,can,dialog,modal,safeMessage});
+const accounts=createAccounts({render,scope:()=>state.staff,can,safeMessage,dialog,modal});
 const staffChannel = new BroadcastChannel('lifehis.staff-session');
 const state = {
   staff:null, route:routeFromUrl(), tab:'OP Registration', options:null, queue:null, masters:null,
@@ -64,6 +66,7 @@ function contents() {
   if (state.route === 'op') return opView();
   if (state.route === 'dashboard') return dashboard(state,can);
   if (state.route === 'op-billing') return handoffView(state);
+  if (state.route === 'accounts') return accounts.view();
   if (state.route === 'admin') return can('admin.service-centers.view') ? centerManager.view() : mastersView(state,can);
   return futureModule(state.route);
 }
@@ -199,6 +202,7 @@ async function loadMasters() {
 }
 
 function hydrate() {
+  if (state.route==='accounts') void accounts.load();
   if ((state.route === 'op' || state.route === 'dashboard') && can('op.queue.view')) void loadQueue();
   if (state.route==='op' && can(view) && !state.options) void loadOptions();
   if (state.route==='op' && state.result && can('op.queue.view')) void loadQueue(state.result.consultant.id);
@@ -266,6 +270,7 @@ function clearStaff(message) {
   clearSearch();
   scheduling.reset();
   centerManager.reset();
+  accounts.reset();
   laneRequest++;
   mobileSearchSequence++;
   clearTimeout(mobileTimer);
@@ -462,6 +467,7 @@ async function patientDetail(index) {
 root.addEventListener('submit',async event=>{
   event.preventDefault();
   const form=event.target;
+  if (form.id==='accounts-editor') { await accounts.save(form); return; }
   if (form.id==='center-search-form') { await centerManager.submit(form); return; }
   if (form.id==='register-form') { await submitRegistration(form); return; }
   if (form.id!=='sign-in-form' || state.signingIn) return;
@@ -483,11 +489,15 @@ root.addEventListener('submit',async event=>{
 
 root.addEventListener('input',event=>{
   const field=event.target;
+  if (state.route==='accounts') accounts.fieldChanged(field);
   if (field.id==='appointment-patient-lookup') scheduling.input(field);
   if (field.id==='gsearch') updateSearch(field.value);
   if (!field.closest('#register-form') || !field.name) return;
   state.form[field.name]=field.value;
   if (field.name==='mobile') updateMobileHint(field.value);
+});
+root.addEventListener('focusin',event=>{
+  if (event.target.id==='accounts-parent' && event.target.getAttribute('aria-expanded')==='false') event.target.select();
 });
 root.addEventListener('change',event=>{
   const field=event.target;
@@ -566,6 +576,7 @@ const actions = {
 };
 
 modal.addEventListener('submit',event=>{
+  if (event.target.id==='accounts-type-editor') { event.preventDefault(); void accounts.saveType(event.target); return; }
   if (event.target.id!=='center-editor') return;
   event.preventDefault();
   void centerManager.submit(event.target);
@@ -576,15 +587,18 @@ document.addEventListener('click',event=>{
   if (target) {
     const action=target.dataset.action;
     if (action==='schedule-refresh' || action.startsWith('appt-')) void scheduling.handle(action,target);
+    else if (action.startsWith('accounts-')) accounts.handle(action.slice('accounts-'.length),target);
     else if (action.startsWith('center-')) centerManager.handle(action,target);
     else actions[action]?.(target);
     return;
   }
   const link = event.target.closest('nav a[href^="#"]');
   if (link) { event.preventDefault(); clearSearch(); navigate(link.hash.slice(1)); return; }
+  if (state.route==='accounts' && !event.target.closest('#accounts-picker')) accounts.closePicker();
   if (!event.target.closest('#global-search') && state.searchOutcome) clearSearch();
 });
 document.addEventListener('keydown',event=>{
+  if (state.route==='accounts' && event.target.id==='accounts-parent') accounts.keydown(event);
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase()==='k' && can('patient.search')) {
     event.preventDefault();
     document.querySelector('#gsearch')?.focus();
@@ -592,6 +606,9 @@ document.addEventListener('keydown',event=>{
   if (event.key==='Escape' && state.searchOutcome) clearSearch();
 });
 window.addEventListener('hashchange',()=>{ if (state.staff && state.route !== routeFromUrl()) navigate(routeFromUrl()); });
+modal.addEventListener('cancel',event=>{
+  if(modal.querySelector('#accounts-type-editor[data-busy="true"]')) event.preventDefault();
+});
 modal.addEventListener('close',()=>{ if (!modal.open) modal.replaceChildren(); });
 window.addEventListener('his-session-invalid',()=>clearStaff('The staff session changed. Sign in again.'));
 staffChannel.onmessage=event=>{

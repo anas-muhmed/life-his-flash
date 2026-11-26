@@ -1,5 +1,9 @@
 # Restart checkpoint
 
+## Finance Accounts review
+
+The isolated `milestone/finance-accounts` worktree connects Group Master and Ledger Master to hospital-scoped PostgreSQL databases. Migrations 012–013 install the four system roots and the audited account masters. The synthetic review runs on loopback port 4183. The separate 4182 environment remains at the unified-demo baseline. Independent acceptance is pending. [Finance workflow and verification](evidence/finance-accounts/README.md).
+
 ## Unified synthetic demo · 25 November 2026
 
 Use `lifehis demo` to open the dashboard on port 4182. Hospital staff and Company Super Admin reach their respective workspaces on the same port. Older local previews are stopped and their databases remain available as historical checkpoints. The owner DB tool reads Hospital A from the unified preview. [Demo commands and access](evidence/unified-demo/README.md)

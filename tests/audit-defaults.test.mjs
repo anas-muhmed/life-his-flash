@@ -19,7 +19,7 @@ test('migrations audit new business tables before the first write and honor revi
   const add=(name,sql)=>writeFile(join(dir,name),sql);
   const apply=()=>migrate(db,undefined,{directory});
   const events=async()=> (await db.query('SELECT operation,prior,after FROM his.z_auto_demo ORDER BY event_id')).rows;
-  const first='012_examples.sql';
+  const first='z_test_audit_defaults.sql';
   await add(first,`-- audit-exempt: his.import_example | HIS-100 | Synthetic staging rows are rebuilt.
     -- UTF-8 and semicolon in comments: മലയാളം;
     CREATE TABLE his.auto_demo (id integer PRIMARY KEY, title text);
@@ -55,7 +55,7 @@ test('migrations audit new business tables before the first write and honor revi
     await assert.rejects(db.query('DELETE FROM his.z_auto_demo'),{code:'42501'});
   } finally {await db.query('RESET ROLE');}
 
-  const rejected='013_rejected.sql';
+  const rejected='zz_test_audit_rejected.sql';
   const expectRollback=async(sql,error)=>{
     await add(rejected,sql);
     await assert.rejects(apply(),error);

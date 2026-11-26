@@ -18,6 +18,8 @@ export function signInView(error, pending) {
   </main>`;
 }
 
+const navLabels={dashboard:'Modules',purchase:'Supply chain',accounts:'Finance',admin:'System & admin'};
+
 export function shell(state, body, can) {
   const section = nav.find(row => row[0] === state.route)?.[1] ?? 'Dashboard';
   const collapsed=state.collapsed;
@@ -31,9 +33,9 @@ export function shell(state, body, can) {
       <div class="flex-1 overflow-y-auto px-2.5 pt-3">
         ${registration ? `<button class="btn btn-primary w-full" type="button" data-action="new-registration" title="New registration">${ic('user-plus')}${collapsed ? '<span class="sr-only">New registration</span>' : 'New registration'}</button>` : ''}
         <nav class="mt-4 space-y-0.5" aria-label="Hospital modules">
-          ${nav.map(([route,name,icon], i) => `${!collapsed && (i === 0 || i === 9) ? `<p class="mt-3 px-2.5 pb-1 text-[9.5px] font-bold tracking-[.14em] text-slate-500 uppercase">${i===0 ? 'Modules' : 'Supply chain & admin'}</p>` : ''}
+          ${nav.map(([route,name,icon]) => `${!collapsed && navLabels[route] ? `<p class="mt-3 px-2.5 pb-1 text-[9.5px] font-bold tracking-[.14em] text-slate-500 uppercase">${navLabels[route]}</p>` : ''}
             <a class="flex min-h-9 items-center rounded-lg px-2.5 font-medium ${collapsed ? 'justify-center' : 'gap-2.5'} ${state.route === route ? 'bg-teal-50 text-brand' : 'text-slate-600 hover:bg-slate-50'}" href="#${route}" title="${esc(name)}" ${state.route===route ? 'aria-current="page"' : ''}>
-              ${ic(icon)}<span class="${collapsed ? 'sr-only' : 'truncate'}">${esc(name)}</span>${!collapsed && !['dashboard','op','op-billing','admin'].includes(route) ? '<span aria-hidden="true" class="badge ml-auto">'+(route==='superadmin'?'Company':'Later')+'</span>' : ''}
+              ${ic(icon)}<span class="${collapsed ? 'sr-only' : 'truncate'}">${esc(name)}</span>${!collapsed && !['dashboard','op','op-billing','accounts','admin'].includes(route) ? '<span aria-hidden="true" class="badge ml-auto">'+(route==='superadmin'?'Company':'Later')+'</span>' : ''}
             </a>`).join('')}
         </nav>
       </div>

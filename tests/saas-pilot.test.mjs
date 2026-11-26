@@ -75,11 +75,11 @@ test('synthetic two-hospital integration uses the existing LIFE HIS workflows', 
   await t.test('versioned provisioning, separate ownership, no foreign CONNECT and partial state',async()=>{
     for(const result of [pa,pb]){
       assert.equal(result.action,'created');
-      assert.deepEqual(result.versions,{migrationCount:11,latest:'011_admin_master_audit_details.sql',auditedTables:24});
+      assert.deepEqual(result.versions,{migrationCount:13,latest:'013_account_ledgers.sql',auditedTables:27});
     }
     for(const database of [ca,cb]) {
       const {rows}=await database.query('SELECT filename FROM public.his_migrations ORDER BY applied_at, filename');
-      assert.deepEqual(rows.map(row=>row.filename.slice(0,3)),Array.from({length:11},(_,i)=>String(i+1).padStart(3,'0')));
+      assert.deepEqual(rows.map(row=>row.filename.slice(0,3)),Array.from({length:13},(_,i)=>String(i+1).padStart(3,'0')));
     }
     assert.equal((await lab.provision(a)).action,'verified-existing');
     await lab.admin.query('GRANT CONNECT ON DATABASE '+b.database+' TO '+a.principal);
@@ -449,7 +449,7 @@ test('synthetic two-hospital integration uses the existing LIFE HIS workflows', 
         history[tablename]=await row(db,`SELECT count(*)::int AS count,
           md5(coalesce(string_agg(to_jsonb(h)::text,E'\\n' ORDER BY event_id),'')) AS hash FROM his.${tablename} h`);
       }
-      for(const name of ['departments','patients','appointments','op_visits','op_tokens','encounters','hospital_settings']) {
+      for(const name of ['departments','patients','appointments','op_visits','op_tokens','encounters','hospital_settings','account_groups','account_types','ledgers']) {
         business[name]=await row(db,`SELECT count(*)::int AS count,
           md5(coalesce(string_agg(to_jsonb(r)::text,E'\\n' ORDER BY to_jsonb(r)::text),'')) AS hash FROM his.${name} r`);
       }
@@ -484,7 +484,7 @@ test('synthetic two-hospital integration uses the existing LIFE HIS workflows', 
     const folder=await mkdtemp(join(lab.directory,'managed-'));
     const directory=pathToFileURL(folder+'/');
     await cp(new URL('../db/migrations/',import.meta.url),directory,{recursive:true});
-    await writeFile(join(folder,'012_synthetic_handoff.sql'),`
+    await writeFile(join(folder,'z_test_synthetic_handoff.sql'),`
       CREATE TABLE his.synthetic_handoff(id integer PRIMARY KEY, label text NOT NULL);
       INSERT INTO his.synthetic_handoff VALUES(1,'Ready');
       UPDATE his.synthetic_handoff SET label='Complete' WHERE id=1;`);
@@ -498,7 +498,7 @@ test('synthetic two-hospital integration uses the existing LIFE HIS workflows', 
       assert.deepEqual(rows,[{operation:'INSERT',prior:null,after:'Ready'},{operation:'UPDATE',prior:'Ready',after:'Complete'}]);
       assert.equal((await row(owner,'SELECT created_at IS NOT NULL AND updated_at IS NOT NULL AS stamped FROM his.synthetic_handoff')).stamped,true);
       assert.equal((await row(cb,"SELECT to_regclass('his.synthetic_handoff') AS name")).name,null);
-      assert.equal((await row(cb,'SELECT count(*)::int AS migrations FROM public.his_migrations')).migrations,11);
+      assert.equal((await row(cb,'SELECT count(*)::int AS migrations FROM public.his_migrations')).migrations,13);
     } finally {await owner.end();}
   });
 });
