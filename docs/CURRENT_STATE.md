@@ -1,5 +1,9 @@
 # Restart checkpoint
 
+## Accounts launcher
+
+Accounts opens on two icon shortcuts for authorized staff. Group Master and Ledger Master have direct links at `#accounts/groups` and `#accounts/ledgers`. Each master retains its V18 controls and has a Back to Accounts link. Verified both shortcuts, browser Back, reload, narrow layout, and direct-link authorization in Chrome. The focused Accounts rerun passed all 8 tests, and the OP and Workbench browser regression passed.
+
 ## Doctor Workbench preview
 
 The 4183 hospital preview opens Doctor Workbench from its sidebar. Its landing page shows compact icons for Vital Signs Capture, OP Consultation, and IP Consultation. Each icon opens a keyboard-accessible pending dialog. Clinical workflows and data connections remain pending. The V18 source stays intact.

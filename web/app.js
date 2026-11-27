@@ -4,7 +4,7 @@ import '@fontsource/inter/latin-600.css';
 import '@fontsource/inter/latin-700.css';
 import '@fontsource/jetbrains-mono/latin-500.css';
 import './style.css';
-import { createAccounts } from './accounts.js';
+import { createAccounts, isAccountsMasterRoute } from './accounts.js';
 import { createCenterManager } from './service-centers.js';
 import { api, newRetryKey, RequestError, setApiStaff } from './http.js';
 import { btn, esc, ic, nav, opTabs, pageHead, drawIcons } from './ui.js';
@@ -17,15 +17,18 @@ const root = document.querySelector('#app');
 const view = 'op.registration.view';
 const create = 'op.registration.create';
 const can = permission => state.staff?.permissions.includes(permission) ?? false;
-const routeFromUrl = () => nav.some(item => item[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'dashboard';
+const routeFromUrl = () => {
+  const hash=location.hash.slice(1);
+  return isAccountsMasterRoute(hash)||nav.some(item=>item[0]===hash) ? hash : 'dashboard';
+};
 const openTab = label => label === 'OP Registration' || label === 'Token Queue' || appointmentTabs.includes(label);
 const retryStorage = staff => 'lifehis.registration-command.' + (staff.tenantId?staff.tenantId+'.':'') + staff.facilityId + '.' + staff.id;
 const modal = document.querySelector('#dialog');
 const centerManager=createCenterManager({render,scope:()=>state.staff,can,dialog,modal,safeMessage});
-const accounts=createAccounts({render,scope:()=>state.staff,can,safeMessage});
+const accounts=createAccounts({render,scope:()=>state.staff,can,safeMessage,navigate});
 const staffChannel = new BroadcastChannel('lifehis.staff-session');
 const state = {
-  staff:null, route:routeFromUrl(), tab:'OP Registration', options:null, queue:null, masters:null,
+  staff:null, route:routeFromUrl().split('/')[0], tab:'OP Registration', options:null, queue:null, masters:null,
   form:blankForm(), searchTerm:'', searchOutcome:null, collapsed:false, signingIn:false, submitting:false,
   pendingKey:null, consultantQueue:null, consultantQueueError:null, queueDoctor:'',
 };
@@ -237,15 +240,17 @@ function hydrate() {
   }
 }
 
-function navigate(route) {
+function navigate(destination) {
+  const [route,subpage]=destination.split('/');
   if (route==='admin' && ['admin.service-centers.view','admin.departments.view','admin.roles.manage','admin.audit.view','admin.configuration.manage'].some(can)) {
     location.replace('/reference-admin.html#admin');
     return;
   }
   modal.close();
   state.route=route;
+  accounts.setPage(route==='accounts'?subpage:null);
   if (route==='op' && state.tab==='OP Registration' && !can(view)) state.tab=can('op.queue.view') ? 'Token Queue' : 'OP Appointments';
-  if (location.hash !== '#'+route) history.pushState(null,'','#'+route);
+  if (location.hash !== '#'+destination) history.pushState(null,'','#'+destination);
   render();
   document.querySelector('#main')?.scrollTo(0,0);
   hydrate();
@@ -633,7 +638,7 @@ document.addEventListener('keydown',event=>{
   }
   if (event.key==='Escape' && state.searchOutcome) clearSearch();
 });
-window.addEventListener('hashchange',()=>{ if (state.staff && state.route !== routeFromUrl()) navigate(routeFromUrl()); });
+window.addEventListener('hashchange',()=>{ if (state.staff) navigate(routeFromUrl()); });
 modal.addEventListener('close',()=>{ if (!modal.open) modal.replaceChildren(); });
 window.addEventListener('his-session-invalid',()=>clearStaff('The staff session changed. Sign in again.'));
 staffChannel.onmessage=event=>{

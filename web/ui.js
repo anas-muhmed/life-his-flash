@@ -1,12 +1,12 @@
 import {
-  createIcons, Activity, BedDouble, BookOpenText, ChevronDown, FileText, Folder, FolderOpen, FolderTree, ListTree, Plus, Building2, CalendarDays, Check, ChevronRight, CircleHelp, ClipboardList,
+  createIcons, Activity, BedDouble, BookOpenText, ChevronDown, FileText, Folder, FolderOpen, FolderTree, ListTree, Plus, Building2, CalendarDays, Check, ChevronLeft, ChevronRight, CircleHelp, ClipboardList,
   FolderPlus, FolderPen, NotebookTabs, NotebookPen, Eraser, CircleAlert, FileDown, FileSpreadsheet, FilePenLine, FilePlus2, RotateCcw, Lock, GitBranch, Layers, Save, MapPin, Lightbulb, Landmark, ChevronsUpDown, ChevronsDownUp, SearchX, X, KeySquare,
   FlaskConical, Footprints, HeartPulse, Info, LayoutDashboard, Link, ListOrdered, LogOut, Menu, Pill,
   Printer, Receipt, ReceiptText, Search, ShieldCheck, ShoppingCart, Stethoscope, UserCheck, UserPlus, Warehouse, Zap,
 } from 'lucide';
 
 const icons = {
-  Activity, BedDouble, BookOpenText, ChevronDown, FileText, Folder, FolderOpen, FolderTree, ListTree, Plus, Building2, CalendarDays, Check, ChevronRight, CircleHelp, ClipboardList,
+  Activity, BedDouble, BookOpenText, ChevronDown, FileText, Folder, FolderOpen, FolderTree, ListTree, Plus, Building2, CalendarDays, Check, ChevronLeft, ChevronRight, CircleHelp, ClipboardList,
   FolderPlus, FolderPen, NotebookTabs, NotebookPen, Eraser, CircleAlert, FileDown, FileSpreadsheet, FilePenLine, FilePlus2, RotateCcw, Lock, GitBranch, Layers, Save, MapPin, Lightbulb, Landmark, ChevronsUpDown, ChevronsDownUp, SearchX, X, KeySquare,
   FlaskConical, Footprints, HeartPulse, Info, LayoutDashboard, Link, ListOrdered, LogOut, Menu, Pill,
   Printer, Receipt, ReceiptText, Search, ShieldCheck, ShoppingCart, Stethoscope, UserCheck, UserPlus, Warehouse, Zap,
@@ -28,6 +28,21 @@ export const opTabs = [
 const ent = { '<':'&lt;', '>':'&gt;', '&':'&amp;', '"':'&quot;', "'":'&#39;' };
 export const esc = value => String(value ?? '').replace(/[<>&"']/g, c => ent[c]);
 export const ic = name => `<i data-lucide="${name}" class="size-4 shrink-0" aria-hidden="true"></i>`;
+
+export function shortcutList(name, shortcuts) {
+  return `<ul class="flex flex-wrap gap-x-4 gap-y-3" aria-label="${esc(name)}">
+    ${shortcuts.map(({id,label,icon,href,action})=>{
+      const tag=href?'a':'button';
+      const attrs=href?`href="${esc(href)}"`:`type="button" data-action="${esc(action)}" data-shortcut="${esc(id)}"`;
+      return `<li class="max-w-full">
+        <${tag} ${attrs} class="flex h-full w-28 max-w-full flex-col items-center gap-2 rounded-lg px-1 py-2 text-center font-medium leading-tight text-slate-800 hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
+          <span class="grid size-10 place-items-center text-brand [&_svg]:size-7">${ic(icon)}</span>
+          <span>${esc(label)}</span>
+        </${tag}>
+      </li>`;
+    }).join('')}
+  </ul>`;
+}
 export const logo = () => `<span class="logo-mark">${ic('activity')}</span><span class="min-w-0"><strong class="block truncate text-[13px]">LIFE HIS Flash</strong><span class="block text-[9px] font-semibold tracking-[.18em] text-slate-500">HOSPITAL OS</span></span>`;
 export const inr = minor => minor == null ? '—' : new Intl.NumberFormat('en-IN',{ style:'currency', currency:'INR', maximumFractionDigits:minor % 100 ? 2 : 0, minimumFractionDigits:0 }).format(minor / 100);
 export const drawIcons = () => createIcons({icons,attrs:{'stroke-width':1.9}});
