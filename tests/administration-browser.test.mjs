@@ -42,10 +42,12 @@ test('Chrome verifies the V18 Group Master preview and connected Service Center 
   await groupEditor.getByRole('radio',{name:'Billing Group',exact:true}).click();
   await groupEditor.getByText('Billing groups are top-level bill sections.',{exact:true}).waitFor();
   assert.equal(await groupEditor.getByRole('combobox',{name:'Parent Group'}).count(),0);
-  assert.equal(await groupEditor.locator('select').count(),2);
+  assert.equal(await groupEditor.locator('select').count(),4);
   assert.equal(await groupEditor.getByLabel('OP Income Account',{exact:true}).count(),1);
   assert.equal(await groupEditor.getByLabel('IP Income Account',{exact:true}).count(),1);
-  const incomePaths=await groupEditor.locator('select optgroup').evaluateAll(items=>items.map(item=>item.label));
+  assert.equal(await groupEditor.getByLabel('OP Discount Account',{exact:true}).count(),1);
+  assert.equal(await groupEditor.getByLabel('IP Discount Account',{exact:true}).count(),1);
+  const incomePaths=await groupEditor.getByRole('combobox',{name:/Income Account/}).locator('optgroup').evaluateAll(items=>items.map(item=>item.label));
   assert.ok(incomePaths.length>0);
   assert.ok(incomePaths.every(label=>label.startsWith('Income › ')));
   await btn(groupEditor,'Cancel').click();
@@ -63,7 +65,7 @@ test('Chrome verifies the V18 Group Master preview and connected Service Center 
   assert.equal(await groupEditor.getByRole('combobox',{name:'Parent Group'}).inputValue(),'');
   await groupEditor.getByLabel('Group Code').fill('QA-GROUP');
   await groupEditor.getByLabel('Group Name').fill('QA preview group');
-  assert.equal(await groupEditor.getByRole('combobox').count(),3);
+  assert.equal(await groupEditor.getByRole('combobox').count(),5);
   const writes=[];
   first.on('request',r=>{if(r.method()==='POST') writes.push(r.url());});
   await btn(groupEditor,'Save Group').click();
