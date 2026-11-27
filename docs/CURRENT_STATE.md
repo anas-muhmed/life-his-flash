@@ -1,12 +1,8 @@
 # Restart checkpoint
 
-## Billing and Service Group refinement
+## Administration Group Master
 
-The Administration Group Master preview presents Billing Groups as top-level patient-bill sections. Its Billing Group filter shows the five top-level V18 examples. Service Groups retain their optional parent and subgroups. The Accounts mapping form offers OP and IP Income accounts from the sample Income branch and retains both V18 discount fields and their sample discount ledger options. Confirm whether PR intended top-level-only Billing Groups in the master or top-level bill subtotals with subgroups allowed. Service Master mappings, bill rendering, and real ledger integration remain pending.
-
-## Administration Group Master V18 preview
-
-Administration → Financial & Tariffs → Group Master renders the V18 table at full width, all 10 columns, filters, and New/Edit forms using the 37 prototype groups and sample ledger choices. The preview is available to staff with Administration configuration access. Save validates the draft and reports that persistence is unavailable. The Ledger Master link opens the existing connected Accounts screen. No API or database changes were made. Chrome compared rows, tooltips, form controls, and dropdown choices against the pinned V18 source. The focused Administration browser test passed with the Service Center workflow.
+Billing, Service, and Drug Groups now save to PostgreSQL through the connected V18 screen. Migration 016 creates facility-scoped groups with protected audit history and explicit staff permissions. Billing Groups are top-level pending PR's decision. Service and Drug Groups can nest within their type. All four ledger dropdowns use the signed-in hospital's chart of accounts. The 4183 upgrade did not import V18 sample groups. Service Master, billing behavior, and Administration exports remain pending. [Scope, verification and owner exercise](evidence/administration-group-master/README.md).
 
 ## Accounts launcher
 
@@ -18,7 +14,7 @@ The 4183 hospital preview opens Doctor Workbench from its sidebar. Its landing p
 
 ## V18 Accounts parity correction
 
-Accounts renders the V18 Group and Ledger masters against the existing hospital API. Migration 015 adds persisted report order, the Main Ledger flag, Additional Info, chart cycle protection and export-request history. The isolated 4183 preview has migration 015 in both synthetic hospital databases. [Source comparison, tests and owner check](evidence/v18-accounts-parity/README.md).
+Accounts renders the V18 Group and Ledger masters against the existing hospital API. Migration 015 adds persisted report order, the Main Ledger flag, Additional Info, chart cycle protection and export-request history. Migration 015 was applied to both 4183 synthetic hospital databases during the parity correction. [Source comparison, tests and owner check](evidence/v18-accounts-parity/README.md).
 
 ## IT Admin access and operational Dashboard
 

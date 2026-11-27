@@ -11,7 +11,7 @@ const modules=[
   'Dashboard','OP Management','IP Management','Doctor Workbench','Nursing','OP Billing','IP Billing',
   'Pharmacy','Laboratory (LIS)','Purchase','Inventory / Stores','Administration',
 ];
-const future=new Set(modules.filter(name=>!['Dashboard','OP Management','OP Billing','Administration'].includes(name)));
+const future=new Set(modules.filter(name=>!['Dashboard','OP Management','Doctor Workbench','OP Billing','Administration'].includes(name)));
 
 test('Chrome acceptance exercises navigation, form controls, safe slips and staff switching', {timeout:120000}, async t=>{
   const run=await startLocal();
@@ -71,7 +71,10 @@ test('Chrome acceptance exercises navigation, form controls, safe slips and staf
     await nav(module).click();
     await page.getByRole('heading',{name:module,exact:true,level:1}).waitFor();
     assert.equal(await nav(module).getAttribute('aria-current'),'page');
-    if(future.has(module)){
+    if(module==='Doctor Workbench'){
+      assert.match(await nav(module).innerText(),/Preview/);
+      assert.equal(await page.getByRole('list',{name:'Clinical workspaces'}).getByRole('button').count(),3);
+    } else if(future.has(module)){
       assert.match(await nav(module).innerText(),/Later/);
       await page.getByText(/This module is pending/).waitFor();
     }

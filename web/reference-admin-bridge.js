@@ -12,6 +12,7 @@ import {installAdministrationViews} from '../administration-views.js';
 
 const centerMaster='Service Center Master', departmentMaster='Department Master';
 const groupMaster='Group Master';
+const groupPath='/admin/groups';
 const masters={
   [centerMaster]:{path:'/admin/service-centers',permission:'admin.service-centers',slug:'service-centers'},
   [departmentMaster]:{path:'/admin/departments',permission:'admin.departments',slug:'departments'},
@@ -19,7 +20,8 @@ const masters={
 const delegated=new Set(['Store Master','Services & Tariff Master','Consultation Charge Tariff','Employee Master']);
 const configuration=new Set(['Visit Type Master','Follow-up Duration Config','SOAP Master','OPD Scheduling Master','Hospital Settings']);
 const canView=tab=>masters[tab]?staff.permissions.includes(masters[tab].permission+'.view'):
-  configuration.has(tab)||tab===groupMaster?staff.permissions.includes('admin.configuration.manage'):
+  tab===groupMaster?staff.permissions.includes('admin.groups.view'):
+  configuration.has(tab)?staff.permissions.includes('admin.configuration.manage'):
   tab==='Audit Log'?staff.permissions.includes('admin.audit.view'):
   tab==='Role Master & Employee Role Map' && staff.permissions.includes('admin.roles.manage');
 const config=()=>MASTER[S.adm.tab];
@@ -31,8 +33,15 @@ const blocked=()=>toast('Not connected in this release','','warn');
 const batchAccessDenied=()=>toast('Permission denied','Your staff role cannot access this feature.','warn');
 const originalRender=render,originalFeatureBody=admFeatureBody;
 const originalAdd=ACT.mAdd,originalEdit=ACT.mEdit;
-const groupMasterPreview=installGroupMasterPreview();
-const groupPreviewOpen=()=>staff&&S.adm.tab===groupMaster&&canView(groupMaster);
+const groupMasterView=installGroupMaster({
+  canWrite:()=>staff?.permissions.includes('admin.groups.write'),
+  save:(form,entry)=>mutate(form.id?groupPath+'/'+form.id+'/edit':groupPath,
+    form.id?{...entry,revision:form.revision}:entry,async()=>{
+      await loadGroups();
+      groupMasterView.afterSave(entry.gtype);
+    },form.id?'Group updated':'Group created'),
+});
+const groupOpen=()=>staff&&S.adm.tab===groupMaster&&canView(groupMaster);
 window.lucide={createIcons:options=>createIcons({icons,...options})};
 
 function availableCenterAreas(value) {
@@ -54,7 +63,7 @@ go=route=>{
   else location.assign('/#'+route);
 };
 const center=MASTER[centerMaster],department=MASTER[departmentMaster];
-MASTER[groupMaster].desc='Billing, service and drug groups with a hierarchy and OP / IP ledger mappings.';
+MASTER[groupMaster].desc='Billing, service and drug groups in this facility, with OP / IP ledger mappings.';
 const centerRow=center.row,departmentRow=department.row;
 center.row=row=>{
   const cells=centerRow({...row,storeIds:[]});
@@ -79,7 +88,7 @@ department.fields=()=>legacyDeptTypes().map((field)=>{
 });
 for(const item of [...ADM_ITEMS,...ADM_CATS.flatMap(category=>category.items)]) {
   if(delegated.has(item.l)) item.meta=()=>item.l==='Store Master'?'Catalog pending':'Delegated';
-  if(item.l===groupMaster) item.meta=()=>`${groupMasterPreview.rows.length} sample groups · Preview`;
+  if(item.l===groupMaster) item.meta=()=>'Billing, service and drug groups';
   if(item.l==='Audit Log') item.meta=()=>'Recorded changes';
   if(item.l==='Follow-up Duration Config') item.meta=()=>'Facility setting';
   if(['SOAP Master','Visit Type Master','OPD Scheduling Master','Role Master','Employee Role Mapping'].includes(item.l)) item.meta=()=>'Facility configuration';
@@ -98,11 +107,11 @@ const supported=new Set(['quickReg','toggleSidebar','openSwitchUser','mAdd','mEd
   'mCodeUse','mRadio','noop','vtAdd','vtEdit','vtToggle','vtSave','fuSave','b1RoleNew','b1RolePick','b1RolePermission',
   'b1RoleSave','b1RoleAssign','b1SettingsSave','b1AuditNext','b1SoapAdd','b1SoapEdit','b1SoapSave',
   'b1ScheduleLoad','b1ScheduleSave','b1ScheduleDay']);
-const groupPreviewActions=new Set(['gmType','gmNew','gmEdit','gmSave','gmGoLedgers',
+const groupActions=new Set(['gmType','gmNew','gmEdit','gmSave','gmGoLedgers',
   'gmFType','gmPickOpen','gmPickClose','gmPickSel']);
 const bindAllowed=path=>typeof path==='string' && (
   path.startsWith('S.form.') || path.startsWith('S.b1.') || path.startsWith('S.adm.mf.') ||
-  (groupPreviewOpen() && ['S.adm.gm.q','S.gmPick.q'].includes(path)) ||
+  (groupOpen() && ['S.adm.gm.q','S.gmPick.q'].includes(path)) ||
   ['S.adm.q','S.adm.findQ','S.adm.fu','S.adm.rbacTab'].includes(path)
 );
 
@@ -127,7 +136,7 @@ function decorate() {
   }
   root.querySelector('#gsearch')?.setAttribute('readonly','');
   root.querySelector('[data-bind="S.b1.auditSearch"]')?.setAttribute('aria-label','Search user, module or event');
-  if(groupPreviewOpen()) {
+  if(groupOpen()) {
     for(const [id,label] of [['gm-q','Search code, name, path or ledger'],['gm-code','Group Code'],
       ['gm-name','Group Name'],['gm-parent','Parent Group']]) root.querySelector('#'+id)?.setAttribute('aria-label',label);
   }
@@ -159,7 +168,7 @@ render=()=>{
   originalRender();
   decorate();
 };
-admFeatureBody=tab=>tab===groupMaster?groupMasterPreview.view():views.render(tab)??originalFeatureBody(tab);
+admFeatureBody=tab=>tab===groupMaster?groupMasterView.view():views.render(tab)??originalFeatureBody(tab);
 
 function stop(event) {event.preventDefault();event.stopImmediatePropagation();}
 document.addEventListener('click',event=>{
@@ -173,7 +182,13 @@ document.addEventListener('click',event=>{
     return;
   }
   if(act==='go') {stop(event);go(to);return;}
-  if(groupPreviewActions.has(act)&&groupPreviewOpen()) return;
+  if(groupActions.has(act)&&groupOpen()) {
+    if(['gmNew','gmEdit','gmSave'].includes(act) && !staff.permissions.includes('admin.groups.write')) {
+      stop(event);
+      batchAccessDenied();
+    }
+    return;
+  }
   if(!staff || !supported.has(act) || (act==='set' && !bindAllowed(path))){
     stop(event);
     if(staff) blocked();
@@ -230,6 +245,9 @@ async function loadMasters() {
   DB.serviceCenters=a?.items??b?.centers??[];
   DB.departments=b?.items??[];
 }
+async function loadGroups() {
+  groupMasterView.load(await api(groupPath));
+}
 
 async function openFeature(tab) {
   if(tab && !canView(tab)) {
@@ -242,7 +260,8 @@ async function openFeature(tab) {
   pending=true;
   try {
     if(!adminLoaded || masters[tab]) await loadMasters();
-    if(tab && !masters[tab]) await views.load(tab);
+    if(tab===groupMaster) await loadGroups();
+    else if(tab && !masters[tab]) await views.load(tab);
     if(token!==refreshToken) return;
     adminLoaded=true;
     S.adm.tab=tab;
@@ -328,7 +347,7 @@ const views=installAdministrationViews({ACT,MODALS,DB,S,api,mutate,esc,card,card
   modalWrap,modalHead,modalFoot,openModal,setPath,render:()=>render(),toast});
 try {
   staff=await api('/me');
-  const eligible=Object.keys(masters).some(canView)||[...configuration,'Audit Log','Role Master & Employee Role Map'].some(canView);
+  const eligible=Object.keys(masters).some(canView)||[groupMaster,...configuration,'Audit Log','Role Master & Employee Role Map'].some(canView);
   if(!eligible) location.replace('/?overview=1#admin');
   else {
     setApiStaff(staff);
