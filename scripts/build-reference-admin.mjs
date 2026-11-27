@@ -48,6 +48,10 @@ const groupFixtures=runInNewContext(`(()=>{
 const groupHelpers=['grpPathTxt','accG','accL','accPath','accRootOf','accPathTxt']
   .map(name=>segment(v18,'const '+name+' =','\n')).join('\n');
 const groupUi=segment(v18,'const GM_TYPES =','  const rec = { gtype: F.gtype')
+  .replace(segment(v18,'function gmTree()','/* ---------- list table (right) ---------- */'),'')
+  .replace('grid-template-columns:174px minmax(0,1fr);height:calc(100vh - 318px);min-height:420px">${gmTree()}',
+    'grid-template-columns:minmax(0,1fr);height:calc(100vh - 318px);min-height:420px">')
+  .replace(/^.*data-act="gmNode".*\n/m,'')
   .replace('ACT.gmGoLedgers = () => { S.modal = null; accInit(); S.acc.tab = ACC_L; go("accounts"); };',
     'ACT.gmGoLedgers = () => location.assign("/#accounts/ledgers");')
   .replace('Ledgers live from ', 'Sample mappings · Open ')

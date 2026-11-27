@@ -27,6 +27,9 @@ test('Chrome verifies the V18 Group Master preview and connected Service Center 
   await tile(first,'Group Master').click();
   await first.getByRole('note').getByText(/Sample groups and ledger choices/).waitFor();
   const groupTable=first.locator('[data-scroll="gm-table"]');
+  await groupTable.waitFor();
+  assert.equal(await first.getByRole('tree',{name:'Group hierarchy'}).count(),0);
+  assert.equal(await groupTable.evaluate(el=>getComputedStyle(el.parentElement.parentElement).gridTemplateColumns.split(' ').length),1);
   assert.deepEqual(await groupTable.locator('thead th').allTextContents(),['Code','Group Name','Group Type','Parent Path',
     'OP Incomeaccount','IP Incomeaccount','OP Discountaccount','IP Discountaccount','Status','']);
   assert.equal(await groupTable.locator('[data-gmrow]').count(),37);
