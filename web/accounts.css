@@ -1,4 +1,19 @@
 [data-accounts-root] { container-type: inline-size; }
+
+/* Let the workspace scroll as the Ledger form grows with fields and errors. */
+#acc-split:has([data-scroll="acc-lform"]) {
+  height: auto !important;
+}
+
+#acc-split [data-scroll="acc-lform"] {
+  overflow: visible;
+}
+
+@container (width > 46rem) {
+  /* A large chart can scroll in its tree without stretching the form. */
+  #acc-split:has([data-scroll="acc-lform"]) [role="tree"] { contain: size; }
+}
+
 @container (max-width: 46rem) {
   #acc-split {
     grid-template-columns: minmax(0,1fr) !important;

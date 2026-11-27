@@ -245,6 +245,13 @@ test('Finance Accounts through tenant routing, PostgreSQL and Chrome', {timeout:
     await page.locator('[data-code=QA-CHROME][data-depth="77"]').waitFor();
     assert.ok(await page.locator('[data-code=DEPTH-75]').isVisible());
     await menu.getByRole('button',{name:'Ledger Master',exact:true}).click();
+    await page.setViewportSize({width:1536,height:757});
+    const ledgerForm=page.locator('[data-scroll="acc-lform"]');
+    const formScroll=()=>ledgerForm.evaluate(el=>({
+      overflow:getComputedStyle(el).overflowY,
+      extraHeight:el.scrollHeight-el.clientHeight,
+    }));
+    assert.deepEqual(await formScroll(),{overflow:'visible',extraHeight:0});
     await page.getByLabel('Ledger Code').fill('QA-CHROME-L');
     await page.getByLabel('Ledger Name').fill('Browser Petty Cash');
     await page.getByRole('button',{name:'Add new account type',exact:true}).click();
@@ -262,6 +269,7 @@ test('Finance Accounts through tenant routing, PostgreSQL and Chrome', {timeout:
     await page.getByLabel('Bank Account Number').fill('000000000123');
     await page.getByRole('button',{name:'Save Ledger',exact:true}).click();
     await page.getByText('Required with a bank account',{exact:true}).waitFor();
+    assert.deepEqual(await formScroll(),{overflow:'visible',extraHeight:0});
     await page.getByLabel('IFSC Code').fill('TEST0000001');
     await page.getByLabel('Address',{exact:true}).fill('Synthetic reception, floor 1');
     await page.getByRole('button',{name:'Save Ledger',exact:true}).click();
@@ -285,6 +293,7 @@ test('Finance Accounts through tenant routing, PostgreSQL and Chrome', {timeout:
     }
     assert.deepEqual((await query(dbA,'SELECT format FROM his.account_exports ORDER BY created_at')).map(row=>row.format),['pdf','xlsx']);
     await page.setViewportSize({width:1024,height:768});
+    assert.deepEqual(await formScroll(),{overflow:'visible',extraHeight:0});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),1024);
     await page.getByRole('link',{name:'Administration',exact:true}).click();
     await page.locator('aside [data-to="accounts"]').click();
