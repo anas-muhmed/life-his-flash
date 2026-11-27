@@ -98,7 +98,7 @@ const supported=new Set(['quickReg','toggleSidebar','openSwitchUser','mAdd','mEd
   'mCodeUse','mRadio','noop','vtAdd','vtEdit','vtToggle','vtSave','fuSave','b1RoleNew','b1RolePick','b1RolePermission',
   'b1RoleSave','b1RoleAssign','b1SettingsSave','b1AuditNext','b1SoapAdd','b1SoapEdit','b1SoapSave',
   'b1ScheduleLoad','b1ScheduleSave','b1ScheduleDay']);
-const groupPreviewActions=new Set(['gmType','gmTog','gmNode','gmExpand','gmCollapse','gmNew','gmEdit','gmSave','gmGoLedgers',
+const groupPreviewActions=new Set(['gmType','gmNew','gmEdit','gmSave','gmGoLedgers',
   'gmFType','gmPickOpen','gmPickClose','gmPickSel']);
 const bindAllowed=path=>typeof path==='string' && (
   path.startsWith('S.form.') || path.startsWith('S.b1.') || path.startsWith('S.adm.mf.') ||

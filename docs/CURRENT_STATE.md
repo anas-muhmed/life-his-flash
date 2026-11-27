@@ -2,7 +2,7 @@
 
 ## Administration Group Master V18 preview
 
-Administration → Financial & Tariffs → Group Master renders the V18 hierarchy, all 10 columns, filters, and New/Edit forms using the 37 prototype groups and sample ledger choices. The preview is available to staff with Administration configuration access. Save validates the draft and reports that persistence is unavailable. The Ledger Master link opens the existing connected Accounts screen. No API or database changes were made. Chrome compared rows, tooltips, form controls, and dropdown choices against the pinned V18 source. The focused Administration browser test passed with the Service Center workflow.
+Administration → Financial & Tariffs → Group Master renders the V18 table at full width, all 10 columns, filters, and New/Edit forms using the 37 prototype groups and sample ledger choices. The preview is available to staff with Administration configuration access. Save validates the draft and reports that persistence is unavailable. The Ledger Master link opens the existing connected Accounts screen. No API or database changes were made. Chrome compared rows, tooltips, form controls, and dropdown choices against the pinned V18 source. The focused Administration browser test passed with the Service Center workflow.
 
 ## Accounts launcher
 
