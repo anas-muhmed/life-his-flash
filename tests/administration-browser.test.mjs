@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { startLocal } from '../scripts/local-runtime.mjs';
 
-test('Chrome verifies the V18 Group Master preview and connected Service Center workflows', {timeout:100_000}, async t=>{
+test('Chrome verifies the V18 Group Master persistence and connected Service Center workflows', {timeout:110_000}, async t=>{
   const run=await startLocal();
   let browser;
   t.after(async()=>{try { await browser?.close(); } finally { await run.stop(); }});
@@ -25,54 +25,73 @@ test('Chrome verifies the V18 Group Master preview and connected Service Center 
   const tile=(page,name)=>page.locator('[data-adm-tile="'+name+'"]');
   assert.equal(await first.locator('[data-adm-tile]').count(),16);
   await tile(first,'Group Master').click();
-  await first.getByRole('note').getByText(/Sample groups and ledger choices/).waitFor();
   const groupTable=first.locator('[data-scroll="gm-table"]');
   await groupTable.waitFor();
   assert.equal(await first.getByRole('tree',{name:'Group hierarchy'}).count(),0);
-  assert.equal(await groupTable.evaluate(el=>getComputedStyle(el.parentElement.parentElement).gridTemplateColumns.split(' ').length),1);
   assert.deepEqual(await groupTable.locator('thead th').allTextContents(),['Code','Group Name','Group Type','Parent Path',
     'OP Incomeaccount','IP Incomeaccount','OP Discountaccount','IP Discountaccount','Status','']);
-  assert.equal(await groupTable.locator('[data-gmrow]').count(),31);
-  const filter=first.getByRole('radiogroup',{name:'Filter by group type'});
-  await filter.getByRole('radio',{name:/^Billing Group/}).click();
-  assert.equal(await groupTable.locator('[data-gmrow]').count(),5);
-  assert.deepEqual(await groupTable.locator('tbody tr td:nth-child(4)').allTextContents(),Array(5).fill('— Top level'));
-  await btn(first,'New Group').click();
+  assert.equal(await groupTable.locator('[data-gmrow]').count(),0);
+  const {rows:fixtures}=await run.admin.query(`
+    INSERT INTO his.ledgers(group_id,account_type_id,code,name)
+    SELECT g.id,t.id,x.code,x.name FROM (VALUES
+      ('income','GM-INCOME','Lab Fee Income'),('expense','GM-DISC','Patient Discount'),('asset','GM-ASSET','Petty Cash')
+    ) x(root_kind,code,name) JOIN his.account_groups g USING(root_kind)
+    CROSS JOIN his.account_types t WHERE t.name='Cash' RETURNING id,code`);
+  const ledgerIds=Object.fromEntries(fixtures.map(row=>[row.code,row.id]));
+  await first.reload();
   const groupEditor=first.getByRole('dialog',{name:'New Group'});
-  await groupEditor.getByRole('radio',{name:'Billing Group',exact:true}).click();
-  await groupEditor.getByText('Billing groups are top-level bill sections.',{exact:true}).waitFor();
+  async function beginGroup(type,code,name) {
+    await btn(first,'New Group').click();
+    await groupEditor.getByRole('radio',{name:type,exact:true}).click();
+    await groupEditor.getByLabel('Group Code').fill(code);
+    await groupEditor.getByLabel('Group Name').fill(name);
+  }
+  async function createGroup() {
+    const written=first.waitForResponse(res=>res.url().endsWith('/api/v1/admin/groups')&&res.request().method()==='POST');
+    await btn(groupEditor,'Save Group').click();
+    const reply=await written;
+    assert.equal(reply.status(),201,await reply.text());
+    await first.getByRole('status').getByText('Group created',{exact:true}).waitFor();
+    return reply.json();
+  }
+  await beginGroup('Billing Group','BG-RAD','Radiology Charges');
   assert.equal(await groupEditor.getByRole('combobox',{name:'Parent Group'}).count(),0);
-  assert.equal(await groupEditor.locator('select').count(),4);
-  assert.equal(await groupEditor.getByLabel('OP Income Account',{exact:true}).count(),1);
-  assert.equal(await groupEditor.getByLabel('IP Income Account',{exact:true}).count(),1);
-  assert.equal(await groupEditor.getByLabel('OP Discount Account',{exact:true}).count(),1);
-  assert.equal(await groupEditor.getByLabel('IP Discount Account',{exact:true}).count(),1);
-  const incomePaths=await groupEditor.getByRole('combobox',{name:/Income Account/}).locator('optgroup').evaluateAll(items=>items.map(item=>item.label));
-  assert.ok(incomePaths.length>0);
-  assert.ok(incomePaths.every(label=>label.startsWith('Income › ')));
-  await btn(groupEditor,'Cancel').click();
-  await filter.getByRole('radio',{name:/^Drug Group/}).click();
-  assert.equal(await groupTable.locator('[data-gmrow]').count(),10);
-  await filter.getByRole('radio',{name:/^All/}).click();
-  await btn(first,'New Group').click();
-  await groupEditor.getByRole('radio',{name:'Service Group',exact:true}).click();
+  await createGroup();
+  await beginGroup('Service Group','SG-LAB','Laboratory');
+  for(const [field,code] of [['OP Income Account','GM-INCOME'],['IP Income Account','GM-INCOME'],
+    ['OP Discount Account','GM-DISC'],['IP Discount Account','GM-DISC']]) {
+    const select=groupEditor.getByLabel(field,{exact:true});
+    assert.deepEqual(await select.locator('optgroup option').evaluateAll(options=>options.map(o=>o.value)),[ledgerIds[code]]);
+    await select.selectOption(ledgerIds[code]);
+  }
+  await createGroup();
+  await beginGroup('Service Group','SG-HAEM','Haematology');
   await groupEditor.getByRole('button',{name:'Open parent group tree'}).click();
   await groupEditor.getByRole('combobox',{name:'Parent Group'}).fill('Laboratory');
-  await groupEditor.getByRole('option',{name:/Laboratory/}).first().click();
-  assert.equal(await groupEditor.getByRole('combobox',{name:'Parent Group'}).inputValue(),'Laboratory');
-  await groupEditor.getByRole('radio',{name:'Billing Group',exact:true}).click();
-  await groupEditor.getByRole('radio',{name:'Service Group',exact:true}).click();
-  assert.equal(await groupEditor.getByRole('combobox',{name:'Parent Group'}).inputValue(),'');
-  await groupEditor.getByLabel('Group Code').fill('QA-GROUP');
-  await groupEditor.getByLabel('Group Name').fill('QA preview group');
-  assert.equal(await groupEditor.getByRole('combobox').count(),5);
-  const writes=[];
-  first.on('request',r=>{if(r.method()==='POST') writes.push(r.url());});
-  await btn(groupEditor,'Save Group').click();
-  await first.getByRole('status').getByText('Saving requires the Group Master backend.').waitFor();
-  assert.deepEqual(writes,[]);
-  await btn(groupEditor,'Cancel').click();
-  assert.equal(await groupTable.locator('[data-gmrow]').count(),31);
+  await groupEditor.getByRole('option',{name:/Laboratory/}).click();
+  assert.match(await groupEditor.getByLabel('OP Income Account',{exact:true}).locator('option').first().textContent(),/Inherit.*Lab Fee Income/);
+  const child=await createGroup();
+  await beginGroup('Drug Group','DG-ABX','Antibiotics');
+  await createGroup();
+  const filter=first.getByRole('radiogroup',{name:'Filter by group type'});
+  await filter.getByRole('radio',{name:/^Drug Group/}).click();
+  assert.equal(await groupTable.locator('[data-gmrow]').count(),1);
+  await filter.getByRole('radio',{name:/^All/}).click();
+  await first.getByRole('button',{name:'Edit Haematology',exact:true}).click();
+  const groupEdit=first.getByRole('dialog',{name:'Modify Group'});
+  await groupEdit.getByLabel('Group Name').fill('Haematology Lab');
+  await groupEdit.getByRole('switch').click();
+  await btn(groupEdit,'Save Group').click();
+  await first.getByRole('status').getByText('Group updated',{exact:true}).waitFor();
+  await tile(second,'Group Master').click();
+  await second.getByLabel('Search code, name, path or ledger').fill('SG-HAEM');
+  const independentRow=second.locator('[data-gmrow="'+child.id+'"]');
+  await independentRow.getByText('Haematology Lab',{exact:true}).waitFor();
+  await independentRow.getByText('Inactive',{exact:true}).waitFor();
+  await first.reload();
+  await groupTable.getByText('Haematology Lab',{exact:true}).waitFor();
+  assert.equal(await groupTable.locator('[data-gmrow]').count(),4);
+  await btn(second,'Back to Administration').click();
   await btn(first,'Back to Administration').click();
   await Promise.all([tile(first,'Service Center Master').click(),tile(second,'Service Center Master').click()]);
   await first.getByRole('button',{name:'Add service center'}).waitFor();

@@ -1,6 +1,5 @@
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {runInNewContext} from 'node:vm';
 
 const segment=(text,start,end)=>{
   const begin=text.indexOf(start);
@@ -17,7 +16,7 @@ if(!block) throw new Error('Cannot locate v16 Administration source');
 const script=block[1]
   .replace('const canRoute =','let canRoute =')
   .replace('const admOk =','let admOk =')
-  .replace('const all = M ? DB[M.coll] : null;', 'const all = t === groupMaster ? groupMasterPreview.rows : M ? DB[M.coll] : null;')
+  .replace('const all = M ? DB[M.coll] : null;', 'const all = t === groupMaster ? groupMasterView.rows : M ? DB[M.coll] : null;')
   .replace('>LIFE Multispeciality Hospital</span>','>${staff.tenantId?esc(staff.hospitalName):"LIFE Multispeciality Hospital"}</span>')
   .replace('Ernakulam · Main Campus</div>','${esc(staff.facilityName)}</div>')
   .replace(/Enterprise-wide: applies to [^.]+\./g,'This facility only.')
@@ -34,19 +33,6 @@ const v18=await readFile('reference/LIFE-HIS-Flash (18).html','utf8');
 if(createHash('sha256').update(v18).digest('hex')!=='281e70aed991e52c4e318e858ac83a4dfec92e22750ef3a22b4691252dd7c082') {
   throw new Error('Unexpected V18 Group Master reference checksum');
 }
-const groupFixtures=runInNewContext(`(()=>{
-  ${segment(v18,'const ACCT_TYPES =','function seedDB()')}
-  ${segment(v18,'const GM = (id','  // ---------- Employees')}
-  ${segment(v18,'  const ACC = seedAccounts();','  return { v: 20')}
-  return {
-    groups:groups.filter(group=>group.gtype!==T_BG||!group.parentId),
-    services:services.map(({groupId})=>({groupId})),
-    acctGroups:ACC.acctGroups.map(({id,parentId,name})=>({id,parentId,name})),
-    ledgers:ACC.ledgers.map(({id,groupId,code,name,active})=>({id,groupId,code,name,active}))
-  };
-})()`,{}, {timeout:1000});
-const groupHelpers=['grpPathTxt','accG','accL','accPath','accRootOf','accPathTxt']
-  .map(name=>segment(v18,'const '+name+' =','\n')).join('\n');
 const groupUi=segment(v18,'const GM_TYPES =','  const rec = { gtype: F.gtype')
   .replace(segment(v18,'function gmTree()','/* ---------- list table (right) ---------- */'),'')
   .replace('grid-template-columns:174px minmax(0,1fr);height:calc(100vh - 318px);min-height:420px">${gmTree()}',
@@ -54,26 +40,53 @@ const groupUi=segment(v18,'const GM_TYPES =','  const rec = { gtype: F.gtype')
   .replace(/^.*data-act="gmNode".*\n/m,'')
   .replace('ACT.gmGoLedgers = () => { S.modal = null; accInit(); S.acc.tab = ACC_L; go("accounts"); };',
     'ACT.gmGoLedgers = () => location.assign("/#accounts/ledgers");')
-  .replace('Ledgers live from ', 'Sample mappings · Open ')
+  .replace('DB.ledgers.filter((l) => accRootOf(l.groupId) === "AG03")','DB.ledgers.filter((l) => l.income)')
+  .replace('const GM_DISC_RE = /discount|concession|rebate/i;\n','')
+  .replace('DB.ledgers.filter((l) => GM_DISC_RE.test(l.name) || accPath(l.groupId).some((g) => GM_DISC_RE.test(g.name)))',
+    'DB.ledgers.filter((l) => l.discount)')
+  .replace('const p = accPathTxt(l.groupId);','const p = l.path;')
+  .replace('const pool = gmLedgerPool(kind).filter((l) => l.active || l.id === F[k]);',
+    'const pool = DB.ledgers.filter(l => l.id === F[k] || (l.active && (kind === "income" ? l.income : l.discount)));')
+  .replace('const gmLedgerPool = (kind) => (kind === "income" ? gmIncomeLedgers() : gmDiscLedgers());\n','')
+  .replace('const svcs = DB.services.filter((s) => s.groupId === F.id).length; ','')
+  .replace('; else if (svcs) E.gtype = `${svcs} service(s) use this group — it must stay a Service Group`','')
+  .replace('icon: "plus", act: "gmNew"', 'icon: "plus", act: "gmNew", disabled:!canWrite()')
+  .replace('act: "gmEdit", size: "xs"', 'act: "gmEdit", size: "xs", disabled:!canWrite()')
   .replace('if (F.parentId && gmType(gmG(F.parentId)) !== d.v) F.parentId = "";',
     'if (d.v === "Billing Group" || (F.parentId && gmType(gmG(F.parentId)) !== d.v)) F.parentId = "";')
   .replace('<div>${lab("Parent Group")}${gmParentPicker()}</div>',
     '${F.gtype === "Billing Group" ? `<p class="text-[11.5px] font-medium text-slate-600">Billing groups are top-level bill sections.</p>` : `<div>${lab("Parent Group")}${gmParentPicker()}</div>`}')
   .replace('id="gm-${k}" data-bind=', 'id="gm-${k}" aria-label="${label}" data-bind=')
-  .replace('Administration · Group Master · applies to all branches','Administration · Group Master · sample data only');
-const groupPreview=`function installGroupMasterPreview() {
-  const DB=${JSON.stringify(groupFixtures)};
-  ${groupHelpers}
+  .replace('Administration · Group Master · applies to all branches','Administration · Group Master · current facility')
+  .replace('let x = g, n = 0; while (x && n++ < 40)', 'let x = g; while (x)')
+  .replace('while (g && g.parentId && d < 40)', 'while (g && g.parentId)');
+const groupMaster=`function installGroupMaster({save,canWrite}) {
+  let DB={groups:[],ledgers:[]};
+  const accL=id=>DB.ledgers.find(ledger=>ledger.id===id);
+  const grpPathTxt=(id,sep=" › ")=>{
+    const path=[];
+    for(let group=gmG(id);group;group=gmG(group.parentId)) path.push(group.name);
+    return path.reverse().join(sep);
+  };
   ${groupUi}
-    toast("Preview only", "Saving requires the Group Master backend.", "warn");
+    if(!canWrite()) return;
+    return save(F, {
+      gtype:F.gtype,code,name,parentId:F.parentId||null,active:!!F.active,
+      opInc:F.opInc||null,ipInc:F.ipInc||null,opDisc:F.opDisc||null,ipDisc:F.ipDisc||null,
+    });
   };
   return {
-    rows:DB.groups,
-    view:()=>'<p role="note" class="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] text-amber-900">V18 preview · Sample groups and ledger choices · Saving unavailable</p>'+grpMasterView(),
+    load(data) { DB=data; },
+    afterSave(type) {
+      if(S.adm.gm.type!=="All") S.adm.gm.type=type;
+      S.adm.gm.q="";
+    },
+    get rows() { return DB.groups; },
+    view:grpMasterView,
   };
 }`;
 await mkdir('web/reference-generated',{recursive:true});
-await writeFile('web/reference-generated/admin.js',script+'\n'+groupPreview+'\nconst SA={alerts:()=>0};\n'+await readFile('web/reference-admin-bridge.js','utf8'));
+await writeFile('web/reference-generated/admin.js',script+'\n' + groupMaster + '\nconst SA={alerts:()=>0};\n'+await readFile('web/reference-admin-bridge.js','utf8'));
 await writeFile('web/reference-generated/admin.css','@import "tailwindcss" source(none);\n@source "./admin.js";\n@source "../administration-views.js";\n'+styles);
 
 const company=source.split('const SA = (() => {')[1];

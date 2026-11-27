@@ -242,7 +242,7 @@ function hydrate() {
 
 function navigate(destination) {
   const [route,subpage]=destination.split('/');
-  if (route==='admin' && ['admin.service-centers.view','admin.departments.view','admin.roles.manage','admin.audit.view','admin.configuration.manage'].some(can)) {
+  if (route==='admin' && ['admin.groups.view','admin.service-centers.view','admin.departments.view','admin.roles.manage','admin.audit.view','admin.configuration.manage'].some(can)) {
     location.replace('/reference-admin.html#admin');
     return;
   }

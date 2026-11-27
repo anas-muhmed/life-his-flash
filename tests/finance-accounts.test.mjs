@@ -58,8 +58,8 @@ test('Finance Accounts through tenant routing, PostgreSQL and Chrome', {timeout:
 
   let sa,sa2,sb,reader,asset,assetB,parent,nested,type,ledger;
   await t.test('managed migrations provision four protected histories and exactly four permanent roots',async()=>{
-    assert.equal(pa.versions.migrationCount,15);
-    assert.equal(pa.versions.auditedTables,28);
+    assert.equal(pa.versions.migrationCount,16);
+    assert.equal(pa.versions.auditedTables,29);
     const tables=['account_groups','account_types','ledgers','account_exports'];
     const coverage=await query(dbA,`SELECT table_name,count(*)::int AS n FROM information_schema.columns
       WHERE table_schema='his' AND table_name=ANY($1) AND column_name=ANY($2) GROUP BY table_name ORDER BY table_name`,
@@ -123,6 +123,24 @@ test('Finance Accounts through tenant routing, PostgreSQL and Chrome', {timeout:
     const forged=await send(app,sa,'/groups?tenantId='+b.id,undefined,{'x-tenant-id':b.id});
     assert.equal(expected(forged,200).groups.find(group=>group.rootKind==='asset').id,asset);
     assert.equal((await send(app,sa,'/groups',{...groupInput('QA-X','Forged',asset),tenantId:b.id})).statusCode,400);
+  });
+
+  await t.test('Administration groups and related audit entries stay in their own hospital database',async()=>{
+    const path='/admin/groups';
+    const sendAdmin=(cookie,route,body)=>app.inject({
+      url:'/api/v1'+route,method:body?'POST':'GET',headers:{cookie},payload:body,
+    });
+    const input={code:'BG-ISOLATED',name:'Synthetic Radiology',gtype:'Billing Group',parentId:null,
+      active:true,opInc:null,ipInc:null,opDisc:null,ipDisc:null};
+    const savedA=expected(await sendAdmin(sa,path,input),201);
+    assert.deepEqual(expected(await sendAdmin(sb,path),200).groups,[]);
+    assert.equal((await sendAdmin(sb,path+'/'+savedA.id+'/edit',{...input,revision:0})).statusCode,404);
+    const savedB=expected(await sendAdmin(sb,path,{...input,name:'Synthetic Radiology B'}),201);
+    assert.notEqual(savedA.id,savedB.id);
+    assert.deepEqual(expected(await sendAdmin(sa,path),200).groups.map(g=>g.id),[savedA.id]);
+    const feed='/admin/audit?source=his.administration_groups';
+    assert.deepEqual(expected(await sendAdmin(sa,feed),200).items.map(row=>row.record.id),[savedA.id]);
+    assert.deepEqual(expected(await sendAdmin(sb,feed),200).items.map(row=>row.record.id),[savedB.id]);
   });
 
   await t.test('group hierarchy, stale edits and concurrent duplicates leave one audited record',async()=>{

@@ -8,6 +8,7 @@ export function installAdministrationViews(ui) {
   const roleTab='Role Master & Employee Role Map';
   const auditSubjects={
     'his.patients':'Patient registration','his.service_centers':'Service center','his.departments':'Department',
+    'his.administration_groups':'Group Master',
     'his.roles':'Role','his.role_permissions':'Role permission','his.employee_roles':'Staff role assignment',
     'his.hospital_settings':'Hospital settings','his.hospital_visit_types':'Visit type',
     'his.soap_templates':'SOAP template','his.opd_schedule_templates':'Weekly OPD schedule','his.consultant_days':'Consultant schedule',
@@ -16,6 +17,7 @@ export function installAdministrationViews(ui) {
     Created:'teal',Activated:'teal',Deactivated:'amber',Removed:'red',Assigned:'teal',Granted:'teal',Revoked:'amber',
     'Name changed':'blue','Name set':'blue','Duration changed':'blue','Location changed':'blue',
     'Type changed':'blue','Service center changed':'blue',
+    'Parent changed':'blue','Ledger mapping changed':'blue',
   };
   const sections=['Chief Complaints','History of Present Illness','Medication History','Surgical History'];
   const box=(title,subtitle,body)=>card(cardHead(esc(title),esc(subtitle))+'<div class="space-y-3 p-4">'+body+'</div>');
@@ -277,6 +279,12 @@ export function installAdministrationViews(ui) {
         }
       }
       if(after?.mapping_changed) tags.push('Service center changed');
+      if(source==='his.administration_groups') {
+        if(prior?.parent_id!==after?.parent_id) tags.push('Parent changed');
+        if(['op_income_id','ip_income_id','op_discount_id','ip_discount_id'].some(key=>prior?.[key]!==after?.[key])) {
+          tags.push('Ledger mapping changed');
+        }
+      }
     }
     if(!tags.length) {
       const tag=source==='his.role_permissions'?{INSERT:'Granted',DELETE:'Revoked'}[action]:

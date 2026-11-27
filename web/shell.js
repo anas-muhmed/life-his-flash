@@ -99,7 +99,7 @@ export function dashboard(state, can) {
   const destinations=[
     (can('op.registration.view') || can('op.appointments.view')) &&
       ['#op','OP Management','Patient search, appointments and reception','user-plus'],
-    (can('admin.masters.view') || can('admin.roles.manage') || can('admin.configuration.manage')) &&
+    (can('admin.masters.view') || can('admin.groups.view') || can('admin.roles.manage') || can('admin.configuration.manage')) &&
       ['#admin','Administration','Masters, roles and hospital setup','shield-check'],
     (can('finance.account-groups.view') || can('finance.ledgers.view')) &&
       ['#accounts','Accounts','Groups, ledgers and account types','book-open-text'],
