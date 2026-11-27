@@ -1,5 +1,9 @@
 # Restart checkpoint
 
+## Billing and Service Group refinement
+
+The Administration Group Master preview presents Billing Groups as top-level patient-bill sections. Its Billing Group filter shows the five top-level V18 examples. Service Groups retain their optional parent and subgroups. The Accounts mapping form offers OP Income Account and IP Income Account using sample ledger choices under the Income root. The existing table still shows V18 sample discount columns as reference. Confirm whether PR intended top-level-only Billing Groups in the master or top-level bill subtotals with subgroups allowed. Service Master mappings, bill rendering, and real ledger integration remain pending.
+
 ## Administration Group Master V18 preview
 
 Administration → Financial & Tariffs → Group Master renders the V18 table at full width, all 10 columns, filters, and New/Edit forms using the 37 prototype groups and sample ledger choices. The preview is available to staff with Administration configuration access. Save validates the draft and reports that persistence is unavailable. The Ledger Master link opens the existing connected Accounts screen. No API or database changes were made. Chrome compared rows, tooltips, form controls, and dropdown choices against the pinned V18 source. The focused Administration browser test passed with the Service Center workflow.
