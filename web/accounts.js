@@ -1,10 +1,15 @@
 import { api } from './http.js';
-import { esc } from './ui.js';
+import { esc, ic as uiIcon, shortcutList } from './ui.js';
 import { createV18 } from './reference-generated/accounts.js';
 import './accounts.css';
 
 const group='Account Group Master';
 const ledger='Ledger Master';
+const masters=[
+  { id:'groups', feature:group, label:'Group Master', icon:'folder-tree', href:'#accounts/groups' },
+  { id:'ledgers', feature:ledger, label:'Ledger Master', icon:'notebook-tabs', href:'#accounts/ledgers' },
+];
+export const isAccountsMasterRoute=route=>masters.some(master=>master.href==='#'+route);
 const perms={[group]:'finance.account-groups',[ledger]:'finance.ledgers'};
 const typeWrite='finance.account-types.create';
 const fields={
@@ -17,9 +22,9 @@ const savePermissions={accSaveG:group,accSaveL:ledger};
 const editorActions=new Set(['accSaveG','accSaveL','accPickOpen','accPickSel','accTypeAdd','accTypeSave','set']);
 const empty=()=>({groups:[],acctGroups:[],ledgers:[],acctTypes:[]});
 
-export function createAccounts({render,can,scope,safeMessage}) {
+export function createAccounts({render,can,scope,safeMessage,navigate}) {
   const S={},DB=empty(),ACT={},SCREENS={},ledgerCounts=new Map();
-  let loading=false,busy=false,ready=false,notice=null,sequence=0,types=new Map();
+  let page=null,loading=false,busy=false,ready=false,notice=null,sequence=0,types=new Map();
   const canScreen=(feature,action='View')=>can(perms[feature]+'.'+action.toLowerCase());
   const canEdit=feature=>canScreen(feature,(feature===group?S.acc.gf:S.acc.lf)?.id?'Edit':'Create');
   const pathKeys=path=>path.split('.').slice(1);
@@ -52,10 +57,21 @@ export function createAccounts({render,can,scope,safeMessage}) {
     ledgerCounts,permFor:undefined,attrsToData:undefined});
   const initial=structuredClone(S.acc);
 
+  function setPage(id) {
+    const next=masters.find(master=>master.id===id)??null;
+    if(page===next) return;
+    page=next;
+    sequence++;
+    loading=ready=false;
+    notice=null;
+    Object.assign(S.acc.pick,{open:null,q:'',hi:0});
+    S.acc.newType=null;
+  }
+
   async function load() {
-    if(!scope()||busy||(!canScreen(group)&&!canScreen(ledger))) return;
-    if(!canScreen(S.acc.tab)) S.acc.tab=ledger;
-    const staff=scope(),request=++sequence,tab=S.acc.tab;
+    if(!page||!scope()||busy||loading||!canScreen(page.feature)) return;
+    const staff=scope(),request=++sequence,tab=page.feature;
+    S.acc.tab=tab;
     loading=true;
     paint();
     try {
@@ -80,7 +96,7 @@ export function createAccounts({render,can,scope,safeMessage}) {
 
   async function execute(operation) {
     if(busy||loading) return;
-    const staff=scope();
+    const staff=scope(),request=sequence;
     busy=true;
     notice=null;
     paint();
@@ -90,7 +106,14 @@ export function createAccounts({render,can,scope,safeMessage}) {
     } catch(error) {
       if(scope()===staff) notice={title:safeMessage(error),tone:'warn'};
     } finally {
-      if(scope()===staff) {busy=false;paint();}
+      if(scope()===staff) {
+        busy=false;
+        if(request===sequence) paint();
+        else {
+          notice=null;
+          void load();
+        }
+      }
     }
   }
 
@@ -159,12 +182,8 @@ export function createAccounts({render,can,scope,safeMessage}) {
     if(d.act==='reload') { void load(); return true; }
     if(busy||loading) return true;
     if(d.act==='accTab') {
-      if(canScreen(d.val)&&d.val!==S.acc.tab) {
-        ACT.accTab(d);
-        ready=false;
-        notice=null;
-        void load();
-      }
+      const master=masters.find(item=>item.feature===d.val);
+      if(master&&master!==page&&canScreen(master.feature)) navigate(master.href.slice(1));
       return true;
     }
     if(d.act==='denied') {toast('Your staff role does not have this permission.','','warn');return true;}
@@ -223,14 +242,19 @@ export function createAccounts({render,can,scope,safeMessage}) {
   }
 
   function view() {
-    if(!canScreen(group)&&!canScreen(ledger)) return '<h1>Accounts</h1><p role="alert">Your staff role cannot access Accounts.</p>';
+    const allowed=masters.filter(master=>canScreen(master.feature));
+    if(!page) return '<h1 class="mb-5 text-xl font-semibold">Accounts</h1>'+
+      (allowed.length?shortcutList('Account masters',allowed):'<p class="alert" role="alert">Your staff role cannot access Accounts.</p>');
+    const back=`<a href="#accounts" class="mb-3 inline-flex items-center gap-1.5 rounded-md px-1 py-1 font-medium text-brand hover:underline focus-visible:outline-2 focus-visible:outline-teal-700">${uiIcon('chevron-left')}Back to Accounts</a>`;
+    if(!allowed.includes(page)) return back+'<p class="alert" role="alert">Your staff role cannot access this master.</p>';
     const feedback=notice?`<div class="${notice.tone==='warn'?'alert':'listen'} mb-3" role="${notice.tone==='warn'?'alert':'status'}"><strong>${esc(notice.title)}</strong> ${esc(notice.detail)}</div>`:'';
-    return `<section data-accounts-root>${feedback}${ready?SCREENS.accounts():
+    return back+`<section data-accounts-root>${feedback}${ready?SCREENS.accounts():
       (loading||!notice)?'<p role="status">Loading Accounts…</p>':'<button type="button" class="btn" data-act="reload">Retry</button>'}</section>`;
   }
 
   function reset() {
     sequence++;
+    page=null;
     loading=busy=ready=false;
     notice=null;
     Object.assign(DB,empty());
@@ -238,5 +262,5 @@ export function createAccounts({render,can,scope,safeMessage}) {
     types.clear();
     S.acc=structuredClone(initial);
   }
-  return {view,load,reset,click,fieldChanged,keydown,decorate};
+  return {view,setPage,load,reset,click,fieldChanged,keydown,decorate};
 }

@@ -224,11 +224,21 @@ test('Finance Accounts through tenant routing, PostgreSQL and Chrome', {timeout:
     const url=await app.listen({host:'127.0.0.1',port:0});
     browser=await chromium.launch({executablePath:process.env.HIS_CHROME||'/usr/bin/google-chrome'});
     const context=await browser.newContext({viewport:{width:1649,height:929}});
+    const reads=[];
+    context.on('request',req=>{if(req.method()==='GET'&&new URL(req.url()).pathname.startsWith(endpoint+'/')) reads.push(req.url());});
     const page=await browserSignIn(context,url,a);
     page.setDefaultTimeout(8000);
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
+    const launcher=page.getByRole('list',{name:'Account masters'});
+    const groupIcon=launcher.getByRole('link',{name:'Group Master',exact:true});
+    const ledgerIcon=launcher.getByRole('link',{name:'Ledger Master',exact:true});
+    await launcher.waitFor();
+    assert.equal(await launcher.getByRole('link').count(),2);
+    assert.deepEqual(reads,[]);
+    await groupIcon.press('Enter');
     await page.getByRole('heading',{name:'Account Group Master',exact:true}).waitFor();
+    assert.equal(new URL(page.url()).hash,'#accounts/groups');
     const menu=page.getByRole('navigation',{name:'Accounts',exact:true});
     assert.equal(await menu.getByRole('button',{name:'Group Master',exact:true}).getAttribute('aria-current'),'page');
     await page.getByLabel('Group Code').fill('QA-CHROME');
@@ -245,6 +255,13 @@ test('Finance Accounts through tenant routing, PostgreSQL and Chrome', {timeout:
     await page.locator('[data-code=QA-CHROME][data-depth="77"]').waitFor();
     assert.ok(await page.locator('[data-code=DEPTH-75]').isVisible());
     await menu.getByRole('button',{name:'Ledger Master',exact:true}).click();
+    await page.getByLabel('Ledger Name').waitFor();
+    assert.equal(new URL(page.url()).hash,'#accounts/ledgers');
+    await page.goBack();
+    await page.getByLabel('Group Name').waitFor();
+    await page.getByRole('link',{name:'Back to Accounts',exact:true}).click();
+    await ledgerIcon.click();
+    await page.getByLabel('Ledger Name').waitFor();
     await page.setViewportSize({width:1536,height:757});
     const ledgerForm=page.locator('[data-scroll="acc-lform"]');
     const formScroll=()=>ledgerForm.evaluate(el=>({
@@ -297,10 +314,13 @@ test('Finance Accounts through tenant routing, PostgreSQL and Chrome', {timeout:
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),1024);
     await page.getByRole('link',{name:'Administration',exact:true}).click();
     await page.locator('aside [data-to="accounts"]').click();
-    await page.getByRole('heading',{name:'Account Group Master',exact:true}).waitFor();
+    await launcher.waitFor();
     const independent=await browser.newContext();
     const review=await browserSignIn(independent,url,a,'master.viewer');
-    await review.getByRole('button',{name:'Ledger Master',exact:true}).click();
+    await review.getByRole('list',{name:'Account masters'}).getByRole('link',{name:'Ledger Master',exact:true}).click();
+    await review.getByRole('searchbox',{name:'Search Ledger Tree'}).waitFor();
+    await review.reload();
+    assert.equal(new URL(review.url()).hash,'#accounts/ledgers');
     await review.getByRole('searchbox',{name:'Search Ledger Tree'}).fill('QA-CHROME-L');
     await review.locator('[data-code=QA-CHROME-L]').waitFor();
     await review.locator('[data-code=QA-CHROME-L] button').click();
@@ -308,6 +328,7 @@ test('Finance Accounts through tenant routing, PostgreSQL and Chrome', {timeout:
     assert.equal(await review.getByLabel('PAN Number').inputValue(),'ZZZZZ1234Z');
     assert.equal(await review.getByRole('button',{name:'New Ledger',exact:true}).count(),0);
     const other=await browserSignIn(await browser.newContext(),url,b);
+    await other.getByRole('list',{name:'Account masters'}).getByRole('link',{name:'Group Master',exact:true}).click();
     await other.getByRole('searchbox',{name:'Search Groups Tree'}).fill('QA-CHROME');
     await other.getByText(/Nothing matches/).waitFor();
     const dbRows=await query(dbA,"SELECT created_user,name,address,report_order,main_ledger,pan,gstin,bank_account,ifsc FROM his.ledgers WHERE code='QA-CHROME-L'");
@@ -324,6 +345,12 @@ test('Finance Accounts through tenant routing, PostgreSQL and Chrome', {timeout:
     await dbA.query('DELETE FROM his.role_permissions WHERE role_id=(SELECT id FROM his.roles WHERE name=$1) AND permission=$2',
       ['Finance Review',permissions.groupsView]);
     assert.equal((await send(app,reader,'/groups')).statusCode,403);
+    const url='http://127.0.0.1:'+app.server.address().port;
+    const reviewer=await browserSignIn(await browser.newContext(),url,a,'master.viewer');
+    const choices=reviewer.getByRole('list',{name:'Account masters'}).getByRole('link');
+    assert.deepEqual(await choices.allTextContents().then(items=>items.map(item=>item.trim())),['Ledger Master']);
+    await reviewer.goto(url+'/#accounts/groups');
+    await reviewer.getByRole('alert').getByText('Your staff role cannot access this master.',{exact:true}).waitFor();
     const single=await makeApp({databaseUrl:pa.route.connectionString,logger:false});
     apps.push(single);
     const session=await signIn(single,a);
