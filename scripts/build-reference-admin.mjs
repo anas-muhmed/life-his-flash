@@ -1,5 +1,13 @@
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
+import {runInNewContext} from 'node:vm';
+
+const segment=(text,start,end)=>{
+  const begin=text.indexOf(start);
+  const finish=text.indexOf(end,begin+start.length);
+  if(begin<0 || finish<0) throw new Error('Cannot locate prototype section: '+start);
+  return text.slice(begin,finish);
+};
 
 const source=await readFile('reference/LIFE-HIS-Flash (12).html','utf8');
 const expected='6454e592e11398366f5b0db5d46834cd8745974042727542e2db4b2f8c9da4a2';
@@ -9,6 +17,7 @@ if(!block) throw new Error('Cannot locate v16 Administration source');
 const script=block[1]
   .replace('const canRoute =','let canRoute =')
   .replace('const admOk =','let admOk =')
+  .replace('const all = M ? DB[M.coll] : null;', 'const all = t === groupMaster ? groupMasterPreview.rows : M ? DB[M.coll] : null;')
   .replace('>LIFE Multispeciality Hospital</span>','>${staff.tenantId?esc(staff.hospitalName):"LIFE Multispeciality Hospital"}</span>')
   .replace('Ernakulam · Main Campus</div>','${esc(staff.facilityName)}</div>')
   .replace(/Enterprise-wide: applies to [^.]+\./g,'This facility only.')
@@ -20,17 +29,45 @@ const script=block[1]
   .replaceAll('one service center can draw from several stores','store catalog approval pending')
   .replaceAll('a department can draw from several stores','store catalog approval pending');
 const styles=[...source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(match=>match[1]).join('\n');
+
+const v18=await readFile('reference/LIFE-HIS-Flash (18).html','utf8');
+if(createHash('sha256').update(v18).digest('hex')!=='281e70aed991e52c4e318e858ac83a4dfec92e22750ef3a22b4691252dd7c082') {
+  throw new Error('Unexpected V18 Group Master reference checksum');
+}
+const groupFixtures=runInNewContext(`(()=>{
+  ${segment(v18,'const ACCT_TYPES =','function seedDB()')}
+  ${segment(v18,'const GM = (id','  // ---------- Employees')}
+  ${segment(v18,'  const ACC = seedAccounts();','  return { v: 20')}
+  return {
+    groups,
+    services:services.map(({groupId})=>({groupId})),
+    acctGroups:ACC.acctGroups.map(({id,parentId,name})=>({id,parentId,name})),
+    ledgers:ACC.ledgers.map(({id,groupId,code,name,active})=>({id,groupId,code,name,active}))
+  };
+})()`,{}, {timeout:1000});
+const groupHelpers=['grpPathTxt','accG','accL','accPath','accRootOf','accPathTxt']
+  .map(name=>segment(v18,'const '+name+' =','\n')).join('\n');
+const groupUi=segment(v18,'const GM_TYPES =','  const rec = { gtype: F.gtype')
+  .replace('ACT.gmGoLedgers = () => { S.modal = null; accInit(); S.acc.tab = ACC_L; go("accounts"); };',
+    'ACT.gmGoLedgers = () => location.assign("/#accounts/ledgers");')
+  .replace('Ledgers live from ', 'Sample mappings · Open ')
+  .replace('Administration · Group Master · applies to all branches','Administration · Group Master · sample data only');
+const groupPreview=`function installGroupMasterPreview() {
+  const DB=${JSON.stringify(groupFixtures)};
+  ${groupHelpers}
+  ${groupUi}
+    toast("Preview only", "Saving requires the Group Master backend.", "warn");
+  };
+  return {
+    rows:DB.groups,
+    view:()=>'<p role="note" class="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] text-amber-900">V18 preview · Sample groups and ledger choices · Saving unavailable</p>'+grpMasterView(),
+  };
+}`;
 await mkdir('web/reference-generated',{recursive:true});
-await writeFile('web/reference-generated/admin.js',script+'\nconst SA={alerts:()=>0};\n'+await readFile('web/reference-admin-bridge.js','utf8'));
+await writeFile('web/reference-generated/admin.js',script+'\n'+groupPreview+'\nconst SA={alerts:()=>0};\n'+await readFile('web/reference-admin-bridge.js','utf8'));
 await writeFile('web/reference-generated/admin.css','@import "tailwindcss" source(none);\n@source "./admin.js";\n@source "../administration-views.js";\n'+styles);
 
 const company=source.split('const SA = (() => {')[1];
-const segment=(text,start,end)=>{
-  const begin=text.indexOf(start);
-  const finish=text.indexOf(end,begin+start.length);
-  if(begin<0 || finish<0) throw new Error('Cannot locate the v16 company console: '+start);
-  return text.slice(begin,finish);
-};
 const brand=segment(source,'const LOGO_MARK =','\nconst NAV =');
 const sidebar=segment(source,'function sidebar() {','\nfunction header()')
   .replace('data-act="go" data-to="dashboard"','data-act="go" data-to="superadmin"')
