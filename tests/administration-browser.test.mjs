@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { startLocal } from '../scripts/local-runtime.mjs';
 
-test('Chrome verifies Service Center create, search, edit, duplicate handling and status', {timeout:70_000}, async t=>{
+test('Chrome verifies the V18 Group Master preview and connected Service Center workflows', {timeout:100_000}, async t=>{
   const run=await startLocal();
   let browser;
   t.after(async()=>{try { await browser?.close(); } finally { await run.stop(); }});
@@ -24,8 +24,30 @@ test('Chrome verifies Service Center create, search, edit, duplicate handling an
   await first.getByRole('heading',{name:'Administration'}).waitFor();
   const tile=(page,name)=>page.locator('[data-adm-tile="'+name+'"]');
   assert.equal(await first.locator('[data-adm-tile]').count(),16);
-  await tile(first,'Group Master').click({force:true});
-  await first.getByRole('status').getByText('Not connected in this release').waitFor();
+  await tile(first,'Group Master').click();
+  await first.getByRole('note').getByText(/Sample groups and ledger choices/).waitFor();
+  const groupTable=first.locator('[data-scroll="gm-table"]');
+  assert.deepEqual(await groupTable.locator('thead th').allTextContents(),['Code','Group Name','Group Type','Parent Path',
+    'OP Incomeaccount','IP Incomeaccount','OP Discountaccount','IP Discountaccount','Status','']);
+  assert.equal(await groupTable.locator('[data-gmrow]').count(),37);
+  const filter=first.getByRole('radiogroup',{name:'Filter by group type'});
+  await filter.getByRole('radio',{name:/^Drug Group/}).click();
+  assert.equal(await groupTable.locator('[data-gmrow]').count(),10);
+  await filter.getByRole('radio',{name:/^All/}).click();
+  await btn(first,'New Group').click();
+  const groupEditor=first.getByRole('dialog',{name:'New Group'});
+  await groupEditor.getByRole('radio',{name:'Service Group',exact:true}).click();
+  await groupEditor.getByLabel('Group Code').fill('QA-GROUP');
+  await groupEditor.getByLabel('Group Name').fill('QA preview group');
+  assert.equal(await groupEditor.getByRole('combobox').count(),5);
+  const writes=[];
+  first.on('request',r=>{if(r.method()==='POST') writes.push(r.url());});
+  await btn(groupEditor,'Save Group').click();
+  await first.getByRole('status').getByText('Saving requires the Group Master backend.').waitFor();
+  assert.deepEqual(writes,[]);
+  await btn(groupEditor,'Cancel').click();
+  assert.equal(await groupTable.locator('[data-gmrow]').count(),37);
+  await btn(first,'Back to Administration').click();
   await Promise.all([tile(first,'Service Center Master').click(),tile(second,'Service Center Master').click()]);
   await first.getByRole('button',{name:'Add service center'}).waitFor();
   const edit=first.getByRole('dialog');
