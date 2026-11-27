@@ -59,14 +59,7 @@ const groupUi=segment(v18,'const GM_TYPES =','  const rec = { gtype: F.gtype')
     'if (d.v === "Billing Group" || (F.parentId && gmType(gmG(F.parentId)) !== d.v)) F.parentId = "";')
   .replace('<div>${lab("Parent Group")}${gmParentPicker()}</div>',
     '${F.gtype === "Billing Group" ? `<p class="text-[11.5px] font-medium text-slate-600">Billing groups are top-level bill sections.</p>` : `<div>${lab("Parent Group")}${gmParentPicker()}</div>`}')
-  .replace('const nInc = gmIncomeLedgers().filter((l) => l.active).length, nDisc = gmDiscLedgers().filter((l) => l.active).length;',
-    'const nInc = gmIncomeLedgers().filter((l) => l.active).length;')
-  .replace('${nInc} income · ${nDisc} discount ledgers','${nInc} income ledgers')
   .replace('id="gm-${k}" data-bind=', 'id="gm-${k}" aria-label="${label}" data-bind=')
-  .replace('GM_ACC.map(([k, l, kind]) => gmLedSelect(k, l, kind))',
-    'GM_ACC.filter(([, ,kind]) => kind === "income").map(([k, l, kind]) => gmLedSelect(k, l, kind))')
-  .replace('; discount lists discount / concession ledgers. Left blank, a sub-group inherits its parent\'s account.',
-    '. A subgroup can inherit an income account from its parent.')
   .replace('Administration · Group Master · applies to all branches','Administration · Group Master · sample data only');
 const groupPreview=`function installGroupMasterPreview() {
   const DB=${JSON.stringify(groupFixtures)};

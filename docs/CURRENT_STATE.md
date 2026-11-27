@@ -2,7 +2,7 @@
 
 ## Billing and Service Group refinement
 
-The Administration Group Master preview presents Billing Groups as top-level patient-bill sections. Its Billing Group filter shows the five top-level V18 examples. Service Groups retain their optional parent and subgroups. The Accounts mapping form offers OP Income Account and IP Income Account using sample ledger choices under the Income root. The existing table still shows V18 sample discount columns as reference. Confirm whether PR intended top-level-only Billing Groups in the master or top-level bill subtotals with subgroups allowed. Service Master mappings, bill rendering, and real ledger integration remain pending.
+The Administration Group Master preview presents Billing Groups as top-level patient-bill sections. Its Billing Group filter shows the five top-level V18 examples. Service Groups retain their optional parent and subgroups. The Accounts mapping form offers OP and IP Income accounts from the sample Income branch and retains both V18 discount fields and their sample discount ledger options. Confirm whether PR intended top-level-only Billing Groups in the master or top-level bill subtotals with subgroups allowed. Service Master mappings, bill rendering, and real ledger integration remain pending.
 
 ## Administration Group Master V18 preview
 
