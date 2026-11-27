@@ -42,3 +42,9 @@ flowchart LR
 ~~~
 
 Check your understanding: Where does the sort order survive reload? What happens if you move a parent under its own child? Why does the audit row have no bank number?
+
+## Ledger form scrolling
+
+The V18 prototype gives the Accounts grid a height based on the browser viewport and allows the Ledger form to scroll inside its card. At 1536×757, Chrome 156 measured a 448 px form area for 552 px of content in both the prototype and the previous connected build. The connected Ledger card now grows with its fields and validation messages. The workspace handles page scrolling, and a long ledger tree can still scroll within its own panel.
+
+The connected form measured 552 px for 552 px of content at 1920×947, 1649×929, 1536×757, and 1024×768. Tested the Save button with incomplete fields and toggled Additional Info at all four sizes. The focused `node --test tests/finance-accounts.test.mjs` run passed 8 tests with zero failures or skips after `npm run build:web`.
