@@ -11,6 +11,7 @@ import { btn, esc, ic, nav, opTabs, pageHead, drawIcons } from './ui.js';
 import { appointmentTabs, createScheduling } from './scheduling.js';
 import { blankForm, registrationView, queueView, queueSide } from './registration.js';
 import { dashboard, futureModule, handoffView, mastersView, shell, signInView } from './shell.js';
+import { workbenchPreview, workbenchView } from './workbench.js';
 
 const root = document.querySelector('#app');
 const view = 'op.registration.view';
@@ -67,6 +68,7 @@ function contents() {
   if (state.route === 'dashboard') return dashboard(state,can);
   if (state.route === 'op-billing') return handoffView(state);
   if (state.route === 'accounts') return accounts.view();
+  if (state.route === 'workbench') return workbenchView();
   if (state.route === 'admin') return can('admin.service-centers.view') ? centerManager.view() : mastersView(state,can);
   return futureModule(state.route);
 }
@@ -537,6 +539,11 @@ root.addEventListener('change',event=>{
 
 const actions = {
   'collapse':()=>{ state.collapsed=!state.collapsed; render(); },
+  'workbench-preview':button=>{
+    if (state.route!=='workbench' || !state.staff) return;
+    const markup=workbenchPreview(button.dataset.shortcut);
+    if (markup) dialog(markup);
+  },
   'new-registration':newRegistration,
   'open-queue':()=>openTokenQueue(),
   'registration-queue':()=>openTokenQueue(state.result?.consultant.id),

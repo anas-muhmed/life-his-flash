@@ -40,6 +40,26 @@ test('staff browser registration, handoffs and search persist across isolated se
   }
 
   const first=await staffPage('reception.one');
+  await first.getByRole('link',{name:'Doctor Workbench',exact:true}).click();
+  const workspaces=first.getByRole('list',{name:'Clinical workspaces'});
+  const labels=['Vital Signs Capture','OP Consultation','IP Consultation'];
+  assert.deepEqual(await workspaces.getByRole('button').allTextContents().then(items=>items.map(item=>item.trim())),labels);
+  for(const label of labels) {
+    const shortcut=workspaces.getByRole('button',{name:label,exact:true});
+    await shortcut.focus();
+    await shortcut.press('Enter');
+    const preview=first.getByRole('dialog',{name:label});
+    await preview.getByText('This clinical workspace is pending.',{exact:true}).waitFor();
+    await first.keyboard.press('Escape');
+    await preview.waitFor({state:'hidden'});
+    assert.ok(await shortcut.evaluate(el=>el===document.activeElement));
+  }
+  await first.setViewportSize({width:600,height:768});
+  const rows=await workspaces.getByRole('button').evaluateAll(buttons=>buttons.map(button=>button.getBoundingClientRect().top));
+  assert.ok(rows[2]>rows[0]);
+  assert.equal(await first.evaluate(()=>document.documentElement.scrollWidth),600);
+  await first.setViewportSize({width:1440,height:1000});
+  await first.getByRole('link',{name:'OP Management',exact:true}).click();
   assert.equal(await first.evaluate(()=>window.isSecureContext),false);
   assert.equal(await first.evaluate(()=>typeof crypto.randomUUID),'undefined');
   await first.getByRole('heading',{name:'Patient details',exact:true}).waitFor();

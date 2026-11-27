@@ -35,7 +35,7 @@ export function shell(state, body, can) {
         <nav class="mt-4 space-y-0.5" aria-label="Hospital modules">
           ${nav.map(([route,name,icon]) => `${!collapsed && navLabels[route] ? `<p class="mt-3 px-2.5 pb-1 text-[9.5px] font-bold tracking-[.14em] text-slate-500 uppercase">${navLabels[route]}</p>` : ''}
             <a class="flex min-h-9 items-center rounded-lg px-2.5 font-medium ${collapsed ? 'justify-center' : 'gap-2.5'} ${state.route === route ? 'bg-teal-50 text-brand' : 'text-slate-600 hover:bg-slate-50'}" href="#${route}" title="${esc(name)}" ${state.route===route ? 'aria-current="page"' : ''}>
-              ${ic(icon)}<span class="${collapsed ? 'sr-only' : 'truncate'}">${esc(name)}</span>${!collapsed && !['dashboard','op','op-billing','accounts','admin'].includes(route) ? '<span aria-hidden="true" class="badge ml-auto">'+(route==='superadmin'?'Company':'Later')+'</span>' : ''}
+              ${ic(icon)}<span class="${collapsed ? 'sr-only' : 'truncate'}">${esc(name)}</span>${!collapsed && !['dashboard','op','op-billing','accounts','admin'].includes(route) ? '<span aria-hidden="true" class="badge ml-auto">'+(route==='superadmin'?'Company':route==='workbench'?'Preview':'Later')+'</span>' : ''}
             </a>`).join('')}
         </nav>
       </div>
@@ -50,7 +50,7 @@ export function shell(state, body, can) {
     <div class="flex min-w-0 flex-1 flex-col">
       <header class="flex h-14 shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-5">
         <div class="hidden min-w-0 items-center gap-1.5 text-slate-500 lg:flex"><span class="truncate">${esc(state.staff.hospitalName)}</span>${ic('chevron-right')}<strong class="truncate text-slate-900">${esc(section)}</strong></div>
-        ${can('patient.search') ? `<div id="global-search" class="relative ml-auto w-[min(350px,46vw)]">
+        ${can('patient.search') ? `<div id="global-search" class="relative ml-auto w-[min(350px,46vw)] min-w-0">
           <label class="flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-slate-500">${ic('search')}
           <span class="sr-only">Search patient, UHID or mobile</span>
           <input id="gsearch" class="min-w-0 flex-1 bg-transparent text-slate-900 outline-none placeholder:text-slate-500" type="search" value="${esc(state.searchTerm)}" placeholder="Search patient, UHID or mobile" autocomplete="off">
