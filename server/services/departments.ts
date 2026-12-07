@@ -17,23 +17,23 @@ export class DepartmentService {
     return {items,totals,centers,next:rows.length>25?items[24].code:null};
   }
 
-  async create(facility: string, input: DepartmentFields, active: boolean) {
-    const fields=this.fields(input);
+  async create(facility: string, input: Omit<DepartmentFields,'type'> & {type?:DepartmentFields['type']}, active: boolean) {
+    const fields=this.fields({...input,type:input.type??null});
     return this.write(async repo=>{
       if(!await repo.eligibleCenter(facility,fields.scId)) throw centerUnavailable();
       return repo.create(facility,fields,active);
     });
   }
 
-  async change(facility: string, id: string, revision: number, input: (DepartmentFields & {active?:boolean})|boolean) {
+  async change(facility: string, id: string, revision: number, input: (Omit<DepartmentFields,'type'> & {type?:DepartmentFields['type'];active?:boolean})|boolean) {
     return this.write(async repo=>{
       const record=await repo.lock(facility,id);
       if(!record) throw new DomainError(404,'DEPARTMENT_NOT_FOUND','Department not found.');
-      const fields=typeof input==='boolean'?input:this.fields(input,record.code);
+      const fields=typeof input==='boolean'?input:this.fields({...input,type:input.type===undefined?record.type as DepartmentFields['type']:input.type},record.code);
       if(typeof fields==='boolean' && record.active===fields) return {id,revision:record.revision};
       if(record.revision!==revision) throw new DomainError(409,'DEPARTMENT_CHANGED','This record changed. Reload the list and try again.');
       if(typeof fields==='boolean') {
-        if(fields && (!record.type || !record.scId || !await repo.eligibleCenter(facility,record.scId))) throw centerUnavailable();
+        if(fields && (!record.scId || !await repo.eligibleCenter(facility,record.scId))) throw centerUnavailable();
         return repo.setActive(facility,id,fields);
       }
       if(!await repo.eligibleCenter(facility,fields.scId)) throw centerUnavailable();

@@ -20,9 +20,6 @@ export class AdministrationGroupService {
       !name || /[\x00-\x1f\x7f]/.test(input.name)) {
       throw new DomainError(400,'INVALID_GROUP_FIELDS','Enter a name and a code using letters, numbers and single hyphens.');
     }
-    if(gtype==='Billing Group' && parentId) {
-      throw new DomainError(409,'BILLING_GROUP_TOP_LEVEL','Billing Groups must be top-level.');
-    }
     const entry={gtype,code,name,parentId,active,opInc,ipInc,opDisc,ipDisc};
     try {
       return await this.db.transaction(async tx=>{
@@ -52,11 +49,11 @@ export class AdministrationGroupService {
           throw new DomainError(409,'GROUP_CODE_EXISTS','This group code already exists in your facility.');
         case 'administration_group_sibling_name':
           throw new DomainError(409,'GROUP_NAME_EXISTS','This name already exists at the same level and group type.');
-        case 'administration_group_billing_root':
-          throw new DomainError(409,'BILLING_GROUP_TOP_LEVEL','Billing Groups must be top-level.');
         case 'administration_group_cycle':
         case 'administration_group_parent_not_self':
           throw new DomainError(409,'GROUP_CYCLE','A group cannot be placed under itself or one of its subgroups.');
+        case 'services_facility_id_linked_group_type_service_group_id_fkey':
+          throw new DomainError(409,'GROUP_USED_BY_SERVICES','This Service Group is linked to catalogue services. Unlink them before changing its type.');
         case 'administration_group_parent':
           throw new DomainError(409,'GROUP_PARENT_UNAVAILABLE','Choose a parent of the same type in this facility. A group with subgroups cannot change type until they are moved.');
         case 'administration_group_active_parent':

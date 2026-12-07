@@ -1,0 +1,99 @@
+✔ Chrome verifies the V18 Group Master persistence and connected Service Center workflows (19138.144368ms)
+✔ Administration Group Master permissions, ledger references, concurrency and protected history (7317.288577ms)
+✔ Service Center API, append-only history and authenticated metadata (8700.269641ms)
+✔ migrations audit new business tables before the first write and honor reviewed history exemptions (5451.628234ms)
+✔ audit-table detects gaps, repairs supported tables, preserves history and fails closed (7488.792116ms)
+✔ registered features stay denied until a scoped role grant; revocation and guarded administration are audited (7371.32313ms)
+✔ approved configuration and stricter master edits persist without changing established rules (4751.240814ms)
+✔ v16 Administration workflow saves configuration, delegates a registered feature and shows protected history in Chrome (12269.034628ms)
+﹣ capture v16 source and connected master layout at matching viewports (0.750484ms) # SKIP
+✖ staff browser registration, handoffs and search persist across isolated sessions (51577.039716ms)
+▶ Company operator onboards a third hospital through v16 and the private worker
+  ✔ readiness depends on the company directory and exposes only status (141.603689ms)
+  ✔ separate company session, no clinical access, and restricted control SQL (210.280239ms)
+  ✔ Chrome onboarding, failed validation and retry, explicit activation, and real C workflows (19723.041068ms)
+  ✔ customer details and paged activity enforce company authorization and stable customer scope (65.434164ms)
+  ✔ existing A/B patient, master and audit data stay separate (941.68359ms)
+  ✔ company directory, activation, accounts and hospital data survive a PostgreSQL and app restart (1156.310988ms)
+✔ Company operator onboards a third hospital through v16 and the private worker (27694.977208ms)
+﹣ the untouched v16 prototype contains the connected company screens (0.539036ms) # SKIP
+✔ Chrome acceptance exercises navigation, form controls, safe slips and staff switching (28994.389704ms)
+ℹ Checking navigation.
+ℹ Checking search.
+ℹ Checking fields.
+ℹ Checking registration.
+ℹ Checking queue.
+ℹ Chrome print PDF contained only the chosen synthetic slip.
+ℹ Checking switching.
+ℹ Checking retry-conflict.
+ℹ Checking observer.
+ℹ All 12 route labels, OP feature tabs, field options, guarded handoffs, row slip print, same-tab account switch, second-tab invalidation and stale-cookie rejection exercised.
+✔ Chrome Department Master preserves the prototype controls and shares saved rows (22644.131872ms)
+✔ Department writes are scoped, dependency-safe and audited atomically (9354.834844ms)
+ℹ {"list":{"ms":15.86,"timing":"db;dur=16.659, dbmax;dur=9.623, queries;desc=\"4\", acquire;dur=0.000"},"create":{"ms":34.79,"timing":"db;dur=27.743, dbmax;dur=11.992, queries;desc=\"6\", acquire;dur=0.054"},"edit":{"ms":29.46,"timing":"db;dur=22.693, dbmax;dur=6.316, queries;desc=\"7\", acquire;dur=0.082"},"deactivate":{"ms":23.16,"timing":"db;dur=13.866, dbmax;dur=5.552, queries;desc=\"6\", acquire;dur=0.067"}}
+▶ Finance Accounts through tenant routing, PostgreSQL and Chrome
+  ✔ managed migrations provision four protected histories and exactly four permanent roots (559.843838ms)
+  ✔ new features default to denied, can be delegated, and use the signed hospital context (1647.625927ms)
+  ✔ Administration groups and related audit entries stay in their own hospital database (179.188299ms)
+  ✔ group hierarchy, stale edits and concurrent duplicates leave one audited record (452.991981ms)
+  ✔ ledger type reuse, root and nested mapping, and lifecycle dependencies (384.635235ms)
+  ✔ creation and deactivation race, deep tree and audit failure have safe outcomes (933.787879ms)
+  ✔ Chrome creates both masters, renders the correct row labels and reloads in another session (22755.614512ms)
+  ✔ revocation is immediate and the single-database configuration still serves Accounts (2458.451141ms)
+✔ Finance Accounts through tenant routing, PostgreSQL and Chrome (41138.991183ms)
+▶ Slice 1 against a provisioned PostgreSQL cluster
+  ✔ health, readiness, repeatable migration and generated OpenAPI (96.472111ms)
+  ✔ issued staff cookie, denied anonymous or disallowed role and origin (230.298451ms)
+  ✔ scoped options, core masters, normalized shared mobile and bounded reads (62.238491ms)
+  ✔ validation and cross-department/inactive consultant rejections have no side effects (60.651172ms)
+  ✔ one atomic registration for 12 simultaneous retries; independent staff and facility scopes (219.812153ms)
+  ✔ independent registration commands can share a mobile without ID collisions (316.097784ms)
+  ✔ injected audit failure rolls back all writes and permits a later retry (56.322034ms)
+  ✔ database enforces facility link and runtime cannot change audit (18.857339ms)
+  ✔ live grants and sign-out revocation are enforced (26.862087ms)
+✔ Slice 1 against a provisioned PostgreSQL cluster (7989.153455ms)
+▶ synthetic two-hospital integration uses the existing LIFE HIS workflows
+  ✔ versioned provisioning, separate ownership, no foreign CONNECT and partial state (329.824598ms)
+  ✔ lazy pools and trusted sign-in, stale tab and forged customer selectors (250.000761ms)
+  ✔ equal patient IDs, concurrent application routes and facility-scoped Administration (523.205221ms)
+  ✔ wrong valid pool, disabled customer, removed membership and unreachable database fail closed (489.526527ms)
+  ✔ pool cap, budget accounting, idle eviction and shutdown drain (197.106331ms)
+  ✔ Chrome completes real Administration and OP workflows for both hospitals (14705.005203ms)
+  ﹣ logical backup and separate Hospital A restore leave Hospital B unchanged (0.240692ms) # SKIP
+  ✔ a managed migration as Hospital A owner audits the first write in A only (122.884281ms)
+✔ synthetic two-hospital integration uses the existing LIFE HIS workflows (21975.265788ms)
+ℹ Observed 4 runtime backends across 2 databases during 40 interleaved requests.
+ℹ Two concurrent Chrome staff contexts booked the same slot time in separate hospitals, verified 011 audit details, and printed the actual OP token slip for each.
+✔ Chrome checks appointment contention, retry, queue, slips and staff boundaries (16989.768185ms)
+✔ upgrades preserve OP data and audit history, and migration 006 rolls back on an unexpected dependency (7249.64107ms)
+✔ the 58d6684 migration ledger can add 010 without rewriting installed 011 or history (5650.465973ms)
+▶ Slice 2 scheduling constraints, transactions, and scoped queue actions
+  ✔ dated roster, leave, inactive consultant and role/team isolation (177.805855ms)
+  ✔ two staff race for one slot, direct DB constraint, same-key retry, and duplicate-day restriction (100.637992ms)
+  ✔ cancel is scoped and repeatable; committed history remains and frees the slot (58.731853ms)
+  ✔ closed after selection, future check-in, and rollback on an event write failure (98.505069ms)
+  ✔ concurrent independent receptionists return the same check-in chain (50.393125ms)
+  ✔ cancellation and check-in serialize against the same appointment (51.435967ms)
+  ✔ queue revisions, ordering, permissions and explicit Done (164.449771ms)
+✔ Slice 2 scheduling constraints, transactions, and scoped queue actions (5771.846763ms)
+ℹ tests 60
+ℹ suites 0
+ℹ pass 56
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 341425.43583
+
+✖ failing tests:
+
+test at tests/browser.test.mjs:10:1
+✖ staff browser registration, handoffs and search persist across isolated sessions (51577.039716ms)
+  locator.waitFor: Timeout 30000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('heading', { name: 'Department-wise OP visits', exact: true }) to be visible[22m
+  
+      at TestContext.<anonymous> (/home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/browser.test.mjs:129:82) {
+    name: 'TimeoutError',
+    log: [ "  - waiting for getByRole('heading', { name: 'Department-wise OP visits', exact: true }) to be visible" ]
+  }

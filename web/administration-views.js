@@ -9,6 +9,7 @@ export function installAdministrationViews(ui) {
   const auditSubjects={
     'his.patients':'Patient registration','his.service_centers':'Service center','his.departments':'Department',
     'his.administration_groups':'Group Master',
+    'his.services':'Services & Tariff Master',
     'his.roles':'Role','his.role_permissions':'Role permission','his.employee_roles':'Staff role assignment',
     'his.hospital_settings':'Hospital settings','his.hospital_visit_types':'Visit type',
     'his.soap_templates':'SOAP template','his.opd_schedule_templates':'Weekly OPD schedule','his.consultant_days':'Consultant schedule',
@@ -279,6 +280,11 @@ export function installAdministrationViews(ui) {
         }
       }
       if(after?.mapping_changed) tags.push('Service center changed');
+      if(source==='his.services') {
+        if(prior?.classification!==after?.classification) tags.push('Classification changed');
+        if(['standard_minor','insurance_minor','gst_percent'].some(key=>prior?.[key]!==after?.[key])) tags.push('Tariff changed');
+        if(['department_id','service_center_id','service_group_id'].some(key=>prior?.[key]!==after?.[key])) tags.push('Mapping changed');
+      }
       if(source==='his.administration_groups') {
         if(prior?.parent_id!==after?.parent_id) tags.push('Parent changed');
         if(['op_income_id','ip_income_id','op_discount_id','ip_discount_id'].some(key=>prior?.[key]!==after?.[key])) {

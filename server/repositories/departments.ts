@@ -3,7 +3,7 @@ import type { Queryable } from '../db.js';
 export interface DepartmentFields {
   code: string;
   name: string;
-  type: 'Clinical'|'Diagnostic'|'Non-clinical'|'Non-Clinical';
+  type: 'Clinical'|'Diagnostic'|'Non-clinical'|'Non-Clinical'|null;
   scId: string;
   hod: string;
 }

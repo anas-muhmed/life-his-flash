@@ -13,16 +13,20 @@ const expected='6454e592e11398366f5b0db5d46834cd8745974042727542e2db4b2f8c9da4a2
 if(createHash('sha256').update(source).digest('hex')!==expected) throw new Error('Unexpected v16 reference checksum');
 const block=source.match(/<script>\s*"use strict";([\s\S]+?)\/\* ======+\s+Super Admin & Client Licensing/);
 if(!block) throw new Error('Cannot locate v16 Administration source');
+const featureHeading=segment(block[1],
+  '  <div class="mb-3 flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3"><span class="flex h-10',
+  '  ${admFeatureBody(t)}');
 const script=block[1]
+  .replace(featureHeading,'  ${t === serviceMaster ? serviceCatalogue.heading() : `'+featureHeading.trimEnd()+'`}\n')
   .replace('const canRoute =','let canRoute =')
   .replace('const admOk =','let admOk =')
-  .replace('const all = M ? DB[M.coll] : null;', 'const all = t === groupMaster ? groupMasterView.rows : M ? DB[M.coll] : null;')
+  .replace('const all = M ? DB[M.coll] : null;', 'const all = t === serviceMaster ? null : t === groupMaster ? groupMasterView.rows : M ? DB[M.coll] : null;')
+  .replace('${M ? `<div class="shrink-0 text-right', '${all ? `<div class="shrink-0 text-right')
   .replace('>LIFE Multispeciality Hospital</span>','>${staff.tenantId?esc(staff.hospitalName):"LIFE Multispeciality Hospital"}</span>')
   .replace('Ernakulam · Main Campus</div>','${esc(staff.facilityName)}</div>')
   .replace(/Enterprise-wide: applies to [^.]+\./g,'This facility only.')
   .replace('Enterprise-wide · all branches','Facility scoped')
   .replace('DB.employees.filter((e) => e.status === "Active").length, "id-card"','"HR owned", "id-card"')
-  .replace('DB.services.filter((x) => x.active).length, "badge-indian-rupee"','"Finance owned", "badge-indian-rupee"')
   .replace('Enterprise-wide master</b> · applies to all departments and branches of LIFE Multispeciality Hospital','Facility master</b> · applies within the signed-in facility')
   .replace('SC_AREAS.map(([g, a])','availableCenterAreas(v).map(([g, a])')
   .replaceAll('one service center can draw from several stores','store catalog approval pending')
@@ -34,9 +38,29 @@ if(createHash('sha256').update(v18).digest('hex')!=='281e70aed991e52c4e318e858ac
   throw new Error('Unexpected V18 Group Master reference checksum');
 }
 const groupUi=segment(v18,'const GM_TYPES =','  const rec = { gtype: F.gtype')
+  .replace(segment(v18,'function gmRadioBar()','ACT.gmType ='), `function gmRadioBar() {
+  const options = ["All", ...GM_TYPES].map(type => ({
+    value: type,
+    label: type,
+    count: type === "All" ? DB.groups.length : DB.groups.filter(group => gmType(group) === type).length,
+  }));
+  return categoryFilter({
+    label: "Filter by group type", name: "group-type", action: "gmType",
+    selected: S.adm.gm.type, options, esc,
+  });
+}
+`)
+  .replace('flex flex-wrap items-center gap-3 border-b border-slate-100 px-4 py-2.5">${gmRadioBar()}',
+    'border-b border-slate-100 px-4 py-2.5">${gmRadioBar()}')
+  .replace('<div class="ml-auto flex items-center gap-2">${searchBox("S.adm.gm.q"',
+    '<div class="category-filter-toolbar">${searchBox("S.adm.gm.q"')
+  .replace('"Search code, name, path or ledger", "w-64", "gm-q")}${btn(',
+    '"Search code, name, path or ledger", "w-64 max-w-full", "gm-q")}<div class="category-filter-actions">${btn(')
+  .replace('act: "gmNew" })}</div></div>',
+    'act: "gmNew" })}</div></div></div>')
   .replace(segment(v18,'function gmTree()','/* ---------- list table (right) ---------- */'),'')
   .replace('grid-template-columns:174px minmax(0,1fr);height:calc(100vh - 318px);min-height:420px">${gmTree()}',
-    'grid-template-columns:minmax(0,1fr);height:calc(100vh - 318px);min-height:420px">')
+    'grid-template-columns:minmax(0,1fr);height:calc(100vh - 360px);min-height:420px">')
   .replace(/^.*data-act="gmNode".*\n/m,'')
   .replace('ACT.gmGoLedgers = () => { S.modal = null; accInit(); S.acc.tab = ACC_L; go("accounts"); };',
     'ACT.gmGoLedgers = () => location.assign("/#accounts/ledgers");')
@@ -52,10 +76,6 @@ const groupUi=segment(v18,'const GM_TYPES =','  const rec = { gtype: F.gtype')
   .replace('; else if (svcs) E.gtype = `${svcs} service(s) use this group — it must stay a Service Group`','')
   .replace('icon: "plus", act: "gmNew"', 'icon: "plus", act: "gmNew", disabled:!canWrite()')
   .replace('act: "gmEdit", size: "xs"', 'act: "gmEdit", size: "xs", disabled:!canWrite()')
-  .replace('if (F.parentId && gmType(gmG(F.parentId)) !== d.v) F.parentId = "";',
-    'if (d.v === "Billing Group" || (F.parentId && gmType(gmG(F.parentId)) !== d.v)) F.parentId = "";')
-  .replace('<div>${lab("Parent Group")}${gmParentPicker()}</div>',
-    '${F.gtype === "Billing Group" ? `<p class="text-[11.5px] font-medium text-slate-600">Billing groups are top-level bill sections.</p>` : `<div>${lab("Parent Group")}${gmParentPicker()}</div>`}')
   .replace('id="gm-${k}" data-bind=', 'id="gm-${k}" aria-label="${label}" data-bind=')
   .replace('Administration · Group Master · applies to all branches','Administration · Group Master · current facility')
   .replace('let x = g, n = 0; while (x && n++ < 40)', 'let x = g; while (x)')

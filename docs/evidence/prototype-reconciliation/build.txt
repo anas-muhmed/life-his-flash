@@ -1,0 +1,47 @@
+
+> lifehis-flash@0.1.0 build
+> npm run build:api && npm run build:web
+
+
+> lifehis-flash@0.1.0 build:api
+> tsc -p tsconfig.json
+
+
+> lifehis-flash@0.1.0 build:web
+> node scripts/build-reference-admin.mjs && node scripts/build-reference-accounts.mjs && vite build --config vite.config.mjs
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 2091 modules transformed.
+rendering chunks...
+computing gzip size...
+web/dist/company.html                                             0.70 kB │ gzip:   0.38 kB
+web/dist/reference-admin.html                                     0.79 kB │ gzip:   0.40 kB
+web/dist/index.html                                               0.82 kB │ gzip:   0.43 kB
+web/dist/assets/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2   21.83 kB
+web/dist/assets/inter-latin-400-normal-C38fXH4l.woff2            23.66 kB
+web/dist/assets/inter-latin-500-normal-Cerq10X2.woff2            24.27 kB
+web/dist/assets/inter-latin-700-normal-Yt3aPRUw.woff2            24.35 kB
+web/dist/assets/inter-latin-600-normal-LgqL8muc.woff2            24.45 kB
+web/dist/assets/jetbrains-mono-latin-500-normal-CJOVTJB7.woff    28.20 kB
+web/dist/assets/inter-latin-400-normal-CyCys3Eg.woff             30.69 kB
+web/dist/assets/inter-latin-600-normal-CiBQ2DWP.woff             31.26 kB
+web/dist/assets/inter-latin-500-normal-BL9OpVg8.woff             31.28 kB
+web/dist/assets/inter-latin-700-normal-BLAVimhd.woff             31.32 kB
+web/dist/assets/latin-500-CXrxKPBL.css                            0.24 kB │ gzip:   0.17 kB
+web/dist/assets/lucide-CkJ1RWOE.css                               0.86 kB │ gzip:   0.24 kB
+web/dist/assets/company-C_-93A70.css                             27.46 kB │ gzip:   6.45 kB
+web/dist/assets/reference-admin-Cmp2KDUN.css                     69.66 kB │ gzip:  12.73 kB
+web/dist/assets/index-CCCtumnh.css                               81.61 kB │ gzip:  14.30 kB
+web/dist/assets/lucide-BoJFupzK.js                               16.16 kB │ gzip:   5.70 kB
+web/dist/assets/company-DCXB-4EG.js                              35.11 kB │ gzip:  11.14 kB
+web/dist/assets/index-DMggvQc6.js                               124.96 kB │ gzip:  39.71 kB
+web/dist/assets/iconsAndAliases-BcPrwnUq.js                     443.44 kB │ gzip: 101.23 kB
+web/dist/assets/reference-admin-CZKnbFsC.js                     639.33 kB │ gzip: 183.81 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 4.99s

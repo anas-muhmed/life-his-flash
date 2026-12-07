@@ -1,0 +1,11 @@
+✔ staff browser registration, handoffs and search persist across isolated sessions (22204.204279ms)
+ℹ Chrome 156.0.8078.47 · 1440×1000 · six synthetic staff profiles · HTTP without a secure context · Fastify restart against the same disposable PostgreSQL · zero page errors/external requests.
+✔ Dashboard renders a genuine empty facility then reconciles a persisted OP visit (5753.987792ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31153.712144

@@ -1,0 +1,88 @@
+[
+  {
+    "database": "pilot_hospital_a",
+    "day": "2026-12-02",
+    "before": {
+      "service_centers": 11,
+      "departments": 5,
+      "account_groups": 8,
+      "ledgers": 5,
+      "administration_groups": 8,
+      "patients": 17,
+      "op_visits": 13,
+      "appointments": 4,
+      "op_tokens": 13
+    },
+    "after": {
+      "service_centers": 11,
+      "departments": 5,
+      "account_groups": 8,
+      "ledgers": 5,
+      "administration_groups": 8,
+      "patients": 17,
+      "op_visits": 13,
+      "appointments": 4,
+      "op_tokens": 13
+    },
+    "summary": {
+      "day": "2026-12-02",
+      "visits": 11,
+      "waiting": 10,
+      "appointments": 1,
+      "completed": 1,
+      "departments": [
+        {
+          "name": "Cardiology",
+          "visits": 8
+        },
+        {
+          "name": "General Medicine",
+          "visits": 3
+        }
+      ]
+    }
+  },
+  {
+    "database": "pilot_hospital_b",
+    "day": "2026-12-02",
+    "before": {
+      "service_centers": 11,
+      "departments": 5,
+      "account_groups": 4,
+      "ledgers": 2,
+      "administration_groups": 5,
+      "patients": 13,
+      "op_visits": 9,
+      "appointments": 4,
+      "op_tokens": 9
+    },
+    "after": {
+      "service_centers": 11,
+      "departments": 5,
+      "account_groups": 4,
+      "ledgers": 2,
+      "administration_groups": 5,
+      "patients": 13,
+      "op_visits": 9,
+      "appointments": 4,
+      "op_tokens": 9
+    },
+    "summary": {
+      "day": "2026-12-02",
+      "visits": 7,
+      "waiting": 6,
+      "appointments": 1,
+      "completed": 1,
+      "departments": [
+        {
+          "name": "Cardiology",
+          "visits": 5
+        },
+        {
+          "name": "General Medicine",
+          "visits": 2
+        }
+      ]
+    }
+  }
+]

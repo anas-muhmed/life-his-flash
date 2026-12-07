@@ -3,6 +3,7 @@ import { permissions } from './domain.js';
 // One registration point for stable permission keys and their display labels.
 export const patientChartPermission='ip.patient-chart.view';
 export const administrationGroupPermissions={view:'admin.groups.view',write:'admin.groups.write'};
+export const serviceCataloguePermissions={view:'admin.services.view',write:'admin.services.write'};
 export const accountPermissions={
   groupsView:'finance.account-groups.view',groupsCreate:'finance.account-groups.create',groupsEdit:'finance.account-groups.edit',
   ledgersView:'finance.ledgers.view',ledgersCreate:'finance.ledgers.create',ledgersEdit:'finance.ledgers.edit',
@@ -36,6 +37,7 @@ export const features = [
     feature('finance.account-types','Account Types',[action(accountPermissions.typesCreate,'Create')]),
   ]},
   {id:'admin',label:'Administration',features:[
+    feature('admin.services','Services & Tariff Master',[action(serviceCataloguePermissions.view,'View'),action(serviceCataloguePermissions.write,'Manage')]),
     feature('admin.groups','Group Master',[action(administrationGroupPermissions.view,'View'),action(administrationGroupPermissions.write,'Manage')]),
     feature('admin.service-centers','Service Center Master',[action('admin.service-centers.view','View'),action('admin.service-centers.write','Manage')]),
     feature('admin.departments','Department Master',[action('admin.departments.view','View'),action('admin.departments.write','Manage')]),

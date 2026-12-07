@@ -30,7 +30,15 @@ test('Chrome Department Master preserves the prototype controls and shares saved
   if(evidence) await first.screenshot({path:evidence+'/connected-department-modal.png'});
   await dialog.getByLabel('Department code *').fill('IMG-OP');
   await dialog.getByLabel('Department name *').fill('Imaging Annex');
-  await dialog.getByRole('radio',{name:/Non-Clinical/}).click();
+  assert.equal(await dialog.getByRole('radio',{name:/Clinical/}).count(),0);
+  await dialog.getByLabel('Preview store').selectOption({index:1});
+  await dialog.getByLabel('Preview From Time').fill('09:00');
+  await dialog.getByLabel('Preview To Time').fill('17:00');
+  await button(dialog,'Add').click();
+  await dialog.getByText('09:00',{exact:true}).waitFor();
+  await button(dialog,'Create department').click();
+  await first.getByText('Preview mappings cannot be saved',{exact:true}).waitFor();
+  await button(dialog,'Remove').click();
   const centers=await dialog.getByLabel('Service center *',{exact:true}).locator('option').allTextContents();
   assert.ok(centers.some(text=>text.includes('Central Laboratory')));
   assert.ok(!centers.some(text=>text.includes('Executive Health')));

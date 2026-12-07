@@ -1,0 +1,350 @@
+✖ Chrome verifies the V18 Group Master persistence and connected Service Center workflows (12047.077499ms)
+✔ Administration Group Master permissions, ledger references, concurrency and protected history (7802.169898ms)
+✔ Service Center API, append-only history and authenticated metadata (5326.209605ms)
+✔ migrations audit new business tables before the first write and honor reviewed history exemptions (5155.651292ms)
+✔ audit-table detects gaps, repairs supported tables, preserves history and fails closed (5200.12126ms)
+✔ registered features stay denied until a scoped role grant; revocation and guarded administration are audited (4887.937527ms)
+✔ approved configuration and stricter master edits persist without changing established rules (4846.452673ms)
+✔ v16 Administration workflow saves configuration, delegates a registered feature and shows protected history in Chrome (13221.017791ms)
+﹣ capture v16 source and connected master layout at matching viewports (0.953805ms) # SKIP
+✔ staff browser registration, handoffs and search persist across isolated sessions (19669.676936ms)
+ℹ Chrome 156.0.8078.47 · 1440×1000 · six synthetic staff profiles · HTTP without a secure context · Fastify restart against the same disposable PostgreSQL · zero page errors/external requests.
+▶ Company operator onboards a third hospital through v16 and the private worker
+  ✔ readiness depends on the company directory and exposes only status (327.441068ms)
+  ✔ separate company session, no clinical access, and restricted control SQL (200.851877ms)
+  ✔ Chrome onboarding, failed validation and retry, explicit activation, and real C workflows (21470.677297ms)
+  ✔ customer details and paged activity enforce company authorization and stable customer scope (37.90589ms)
+  ✔ existing A/B patient, master and audit data stay separate (610.412372ms)
+  ✔ company directory, activation, accounts and hospital data survive a PostgreSQL and app restart (1493.033035ms)
+✔ Company operator onboards a third hospital through v16 and the private worker (32051.774386ms)
+﹣ the untouched v16 prototype contains the connected company screens (0.392496ms) # SKIP
+✔ Chrome acceptance exercises navigation, form controls, safe slips and staff switching (21899.974685ms)
+ℹ Checking navigation.
+ℹ Checking search.
+ℹ Checking fields.
+ℹ Checking registration.
+ℹ Checking queue.
+ℹ Chrome print PDF contained only the chosen synthetic slip.
+ℹ Checking switching.
+ℹ Checking retry-conflict.
+ℹ Checking observer.
+ℹ All 12 route labels, OP feature tabs, field options, guarded handoffs, row slip print, same-tab account switch, second-tab invalidation and stale-cookie rejection exercised.
+✔ Chrome Department Master preserves the prototype controls and shares saved rows (16445.948094ms)
+✔ Department writes are scoped, dependency-safe and audited atomically (5697.317073ms)
+ℹ {"list":{"ms":6.26,"timing":"db;dur=6.114, dbmax;dur=2.419, queries;desc=\"4\", acquire;dur=0.000"},"create":{"ms":14.5,"timing":"db;dur=12.042, dbmax;dur=6.081, queries;desc=\"6\", acquire;dur=0.045"},"edit":{"ms":12.01,"timing":"db;dur=9.315, dbmax;dur=2.729, queries;desc=\"7\", acquire;dur=0.041"},"deactivate":{"ms":10.05,"timing":"db;dur=7.477, dbmax;dur=2.844, queries;desc=\"6\", acquire;dur=0.039"}}
+▶ Finance Accounts through tenant routing, PostgreSQL and Chrome
+  ✖ managed migrations provision four protected histories and exactly four permanent roots (2.281532ms)
+  ✖ new features default to denied, can be delegated, and use the signed hospital context (452.985078ms)
+  ✔ Administration groups and related audit entries stay in their own hospital database (79.677411ms)
+  ✖ group hierarchy, stale edits and concurrent duplicates leave one audited record (2.190588ms)
+  ✖ ledger type reuse, root and nested mapping, and lifecycle dependencies (2.318139ms)
+  ✖ creation and deactivation race, deep tree and audit failure have safe outcomes (2.207818ms)
+  ✖ Chrome creates both masters, renders the correct row labels and reloads in another session (10361.890272ms)
+  ✖ revocation is immediate and the single-database configuration still serves Accounts (1659.843817ms)
+✖ Finance Accounts through tenant routing, PostgreSQL and Chrome (20059.502944ms)
+▶ Slice 1 against a provisioned PostgreSQL cluster
+  ✔ health, readiness, repeatable migration and generated OpenAPI (74.662698ms)
+  ✔ issued staff cookie, denied anonymous or disallowed role and origin (192.756724ms)
+  ✔ scoped options, core masters, normalized shared mobile and bounded reads (98.46705ms)
+  ✔ validation and cross-department/inactive consultant rejections have no side effects (75.437104ms)
+  ✔ one atomic registration for 12 simultaneous retries; independent staff and facility scopes (257.030166ms)
+  ✔ independent registration commands can share a mobile without ID collisions (197.262096ms)
+  ✔ injected audit failure rolls back all writes and permits a later retry (64.382408ms)
+  ✔ database enforces facility link and runtime cannot change audit (21.008249ms)
+  ✔ live grants and sign-out revocation are enforced (34.632836ms)
+✔ Slice 1 against a provisioned PostgreSQL cluster (6883.219632ms)
+▶ synthetic two-hospital integration uses the existing LIFE HIS workflows
+  ✖ versioned provisioning, separate ownership, no foreign CONNECT and partial state (5.949124ms)
+  ✔ lazy pools and trusted sign-in, stale tab and forged customer selectors (607.263233ms)
+  ✔ equal patient IDs, concurrent application routes and facility-scoped Administration (1786.550355ms)
+  ✔ wrong valid pool, disabled customer, removed membership and unreachable database fail closed (1260.852295ms)
+  ✔ pool cap, budget accounting, idle eviction and shutdown drain (173.097635ms)
+  ✔ Chrome completes real Administration and OP workflows for both hospitals (14619.514591ms)
+  ﹣ logical backup and separate Hospital A restore leave Hospital B unchanged (0.253136ms) # SKIP
+  ✖ a managed migration as Hospital A owner audits the first write in A only (228.382229ms)
+✖ synthetic two-hospital integration uses the existing LIFE HIS workflows (28408.533011ms)
+ℹ Observed 4 runtime backends across 2 databases during 40 interleaved requests.
+ℹ Two concurrent Chrome staff contexts booked the same slot time in separate hospitals, verified 011 audit details, and printed the actual OP token slip for each.
+✔ Chrome checks appointment contention, retry, queue, slips and staff boundaries (28613.729578ms)
+✖ upgrades preserve OP data and audit history, and migration 006 rolls back on an unexpected dependency (9066.206752ms)
+✖ the 58d6684 migration ledger can add 010 without rewriting installed 011 or history (7602.001558ms)
+▶ Slice 2 scheduling constraints, transactions, and scoped queue actions
+  ✔ dated roster, leave, inactive consultant and role/team isolation (85.53784ms)
+  ✔ two staff race for one slot, direct DB constraint, same-key retry, and duplicate-day restriction (77.191097ms)
+  ✔ cancel is scoped and repeatable; committed history remains and frees the slot (69.600574ms)
+  ✔ closed after selection, future check-in, and rollback on an event write failure (106.316357ms)
+  ✔ concurrent independent receptionists return the same check-in chain (51.963997ms)
+  ✔ cancellation and check-in serialize against the same appointment (67.222665ms)
+  ✔ queue revisions, ordering, permissions and explicit Done (147.377627ms)
+✔ Slice 2 scheduling constraints, transactions, and scoped queue actions (5264.588177ms)
+ℹ tests 60
+ℹ suites 0
+ℹ pass 43
+ℹ fail 14
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 276921.505774
+
+✖ failing tests:
+
+test at tests/administration-browser.test.mjs:6:1
+✖ Chrome verifies the V18 Group Master persistence and connected Service Center workflows (12047.077499ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/administration-browser.test.mjs:58:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/finance-accounts.test.mjs:60:11
+✖ managed migrations provision four protected histories and exactly four permanent roots (2.281532ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  17 !== 16
+  
+      at TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:61:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at TestContext.test (node:internal/test_runner/test:400:20)
+      at TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:60:11)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 17,
+    expected: 16,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/finance-accounts.test.mjs:91:11
+✖ new features default to denied, can be delegated, and use the signed hospital context (452.985078ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  400 !== 403
+  
+      at TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:118:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:91:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 400,
+    expected: 403,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/finance-accounts.test.mjs:146:11
+✖ group hierarchy, stale edits and concurrent duplicates leave one audited record (2.190588ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  400 !== 409
+  
+      at TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:147:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:146:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 400,
+    expected: 409,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/finance-accounts.test.mjs:182:11
+✖ ledger type reuse, root and nested mapping, and lifecycle dependencies (2.318139ms)
+  AssertionError [ERR_ASSERTION]: {"code":"INVALID_INPUT","message":"Check the supplied fields.","requestId":"491ab790-f489-4537-8fc1-597bef2a2e15"}
+  
+  400 !== 201
+  
+      at expected (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:20:10)
+      at TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:183:23)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:182:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 400,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/finance-accounts.test.mjs:216:11
+✖ creation and deactivation race, deep tree and audit failure have safe outcomes (2.207818ms)
+  AssertionError [ERR_ASSERTION]: {"code":"INVALID_INPUT","message":"Check the supplied fields.","requestId":"614524e3-fda5-466b-a523-8fb9d51e1265"}
+  
+  400 !== 201
+  
+      at expected (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:20:10)
+      at TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:217:21)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:216:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 400,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/finance-accounts.test.mjs:241:11
+✖ Chrome creates both masters, renders the correct row labels and reloads in another session (10361.890272ms)
+  locator.waitFor: Timeout 8000ms exceeded.
+  Call log:
+  [2m  - waiting for getByText('Group created.', { exact: true }) to be visible[22m
+  
+      at TestContext.<anonymous> (/home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:271:57)
+      at async TestContext.<anonymous> (/home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:241:3) {
+    name: 'TimeoutError',
+    log: [ "  - waiting for getByText('Group created.', { exact: true }) to be visible" ]
+  }
+
+test at tests/finance-accounts.test.mjs:362:11
+✖ revocation is immediate and the single-database configuration still serves Accounts (1659.843817ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:375:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:362:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/saas-pilot.test.mjs:75:11
+✖ versioned provisioning, separate ownership, no foreign CONNECT and partial state (5.949124ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      auditedTables: 29,
+  +   latest: '017_billing_group_v18_hierarchy.sql',
+  +   migrationCount: 17
+  -   latest: '016_administration_groups.sql',
+  -   migrationCount: 16
+    }
+  
+      at TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/saas-pilot.test.mjs:78:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at TestContext.test (node:internal/test_runner/test:400:20)
+      at TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/saas-pilot.test.mjs:75:11)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { migrationCount: 17, latest: '017_billing_group_v18_hierarchy.sql', auditedTables: 29 },
+    expected: { migrationCount: 16, latest: '016_administration_groups.sql', auditedTables: 29 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/saas-pilot.test.mjs:483:11
+✖ a managed migration as Hospital A owner audits the first write in A only (228.382229ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  17 !== 16
+  
+      at TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/saas-pilot.test.mjs:501:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/saas-pilot.test.mjs:483:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 17,
+    expected: 16,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/scheduling-migration.test.mjs:12:1
+✖ upgrades preserve OP data and audit history, and migration 006 rolls back on an unexpected dependency (9066.206752ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      '001_foundation.sql',
+      '002_mobile_lookup.sql',
+      '003_op_scheduling.sql',
+      '004_administration_audit.sql',
+  ...
+      '016_administration_groups.sql',
+  +   '017_billing_group_v18_hierarchy.sql'
+    ]
+  
+      at TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/scheduling-migration.test.mjs:64:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '001_foundation.sql', '002_mobile_lookup.sql', '003_op_scheduling.sql', '004_administration_audit.sql', '005_department_master.sql', '006_single_his_audit_schema.sql', '007_audit_provisioning.sql', '008_admin_roles_and_audit_feed.sql', '009_admin_configuration.sql', '010_audit_defaults.sql', '011_admin_master_audit_details.sql', '012_account_groups.sql', '013_account_ledgers.sql', '014_it_admin_workflows.sql', '015_accounts_v18_parity.sql', '016_administration_groups.sql', '017_billing_group_v18_hierarchy.sql' ],
+    expected: [ '001_foundation.sql', '002_mobile_lookup.sql', '003_op_scheduling.sql', '004_administration_audit.sql', '005_department_master.sql', '006_single_his_audit_schema.sql', '007_audit_provisioning.sql', '008_admin_roles_and_audit_feed.sql', '009_admin_configuration.sql', '010_audit_defaults.sql', '011_admin_master_audit_details.sql', '012_account_groups.sql', '013_account_ledgers.sql', '014_it_admin_workflows.sql', '015_accounts_v18_parity.sql', '016_administration_groups.sql' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/scheduling-migration.test.mjs:78:1
+✖ the 58d6684 migration ledger can add 010 without rewriting installed 011 or history (7602.001558ms)
+  error: relation "his.administration_groups" does not exist
+      at /home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/node_modules/pg/lib/client.js:694:17
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async applyAuditedMigration (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/scripts/audited-migration.mjs:37:5)
+      at async migrate (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/scripts/prepare-db.mjs:55:48)
+      at async TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/scheduling-migration.test.mjs:93:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    length: 123,
+    severity: 'ERROR',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'namespace.c',
+    line: '634',
+    routine: 'RangeVarGetRelidExtended'
+  }

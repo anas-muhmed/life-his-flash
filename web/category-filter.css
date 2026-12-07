@@ -1,0 +1,68 @@
+.category-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.category-filter > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.category-filter > button:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.category-filter > button[aria-pressed="true"] {
+  border-color: #bce5dd;
+  background: #e8f7f3;
+  color: #115e59;
+}
+
+.category-filter > button:focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: 2px;
+}
+
+.category-filter-count {
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 11px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.category-filter > button[aria-pressed="true"] .category-filter-count {
+  background: #d4eee8;
+  color: inherit;
+}
+
+.category-filter + .category-filter-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #e8edf2;
+}
+
+.category-filter-actions {
+  margin-inline-start: auto;
+}
