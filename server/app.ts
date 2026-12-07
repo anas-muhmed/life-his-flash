@@ -27,6 +27,7 @@ import { ServiceCenterService } from './services/service-centers.js';
 import { HospitalAccess } from './services/hospital-access.js';
 import { AdministrationConfiguration } from './services/admin-configuration.js';
 import { registerConfiguration } from './admin-configuration-routes.js';
+import { registerServiceCatalogue } from './service-catalogue-routes.js';
 import { registerAccounts } from './accounts-routes.js';
 import { registerAdministrationGroups } from './administration-group-routes.js';
 import { AdministrationGroupService } from './services/administration-groups.js';
@@ -367,7 +368,7 @@ export async function makeApp(options: AppOptions) {
       SELECT to_char(occurred_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS time,
         source_table AS source,event_id::text AS "eventId",operation AS action,actor_name AS "actorName",
         actor_id AS "actorId",record_id AS record,prior,after
-      FROM (SELECT * FROM his.admin_audit_feed UNION ALL SELECT * FROM his.administration_group_audit) activity
+      FROM (SELECT * FROM his.admin_audit_feed UNION ALL SELECT * FROM his.administration_group_audit UNION ALL SELECT * FROM his.service_catalogue_audit) activity
       WHERE facility_id=$1 AND ($2::text IS NULL OR source_table=$2) AND ($3::text IS NULL OR operation=$3)
         AND ($4::timestamptz IS NULL OR (occurred_at,source_table,event_id)<($4::timestamptz,$5::text,$6::bigint))
       AND ($7::text IS NULL OR strpos(lower(concat_ws(' ',actor_name,source_table,operation,record_id::text)),lower($7))>0)
@@ -379,6 +380,7 @@ export async function makeApp(options: AppOptions) {
 
   const configuration=new AdministrationConfiguration(db);
   registerConfiguration(app,configuration,scopedStaff);
+  registerServiceCatalogue(app,db,scopedStaff);
   registerAccounts(app,new AccountsService(db),scopedStaff);
   registerAdministrationGroups(app,new AdministrationGroupService(db),scopedStaff);
 

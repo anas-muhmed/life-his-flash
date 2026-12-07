@@ -55,7 +55,7 @@ test('Chrome verifies the V18 Group Master persistence and connected Service Cen
     return reply.json();
   }
   await beginGroup('Billing Group','BG-RAD','Radiology Charges');
-  assert.equal(await groupEditor.getByRole('combobox',{name:'Parent Group'}).count(),0);
+  assert.equal(await groupEditor.getByRole('combobox',{name:'Parent Group'}).count(),1);
   await createGroup();
   await beginGroup('Service Group','SG-LAB','Laboratory');
   for(const [field,code] of [['OP Income Account','GM-INCOME'],['IP Income Account','GM-INCOME'],
@@ -73,10 +73,10 @@ test('Chrome verifies the V18 Group Master persistence and connected Service Cen
   const child=await createGroup();
   await beginGroup('Drug Group','DG-ABX','Antibiotics');
   await createGroup();
-  const filter=first.getByRole('radiogroup',{name:'Filter by group type'});
-  await filter.getByRole('radio',{name:/^Drug Group/}).click();
+  const filter=first.getByRole('group',{name:'Filter by group type'});
+  await filter.getByRole('button',{name:/^Drug Group/}).click();
   assert.equal(await groupTable.locator('[data-gmrow]').count(),1);
-  await filter.getByRole('radio',{name:/^All/}).click();
+  await filter.getByRole('button',{name:/^All/}).click();
   await first.getByRole('button',{name:'Edit Haematology',exact:true}).click();
   const groupEdit=first.getByRole('dialog',{name:'Modify Group'});
   await groupEdit.getByLabel('Group Name').fill('Haematology Lab');

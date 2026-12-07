@@ -1,8 +1,28 @@
 # LIFE HIS Flash
 
-For the integrated synthetic review, use the [final stabilization handoff](docs/evidence/final-stabilization/README.md). It includes the 4181 preview, reviewer walkthrough, scope matrix and test evidence. The earlier slice and preview instructions below document their respective baselines.
+LIFE HIS Flash is a hospital information system. The development preview connects OP registration, appointments, check-in and queues, administration masters, finance accounts, and company onboarding to synthetic PostgreSQL data. See [current status](docs/CURRENT_STATE.md) for the supported workflows and the [prototype decisions](docs/PROTOTYPE_DECISIONS.md) before changing a screen.
 
-The OP registration, appointment, check-in and consultant queue workflows run on Fastify, TypeScript and PostgreSQL with generated synthetic staff. The original [v14 HTML](reference/LIFE-HIS-Flash%20%289%29.html) and [v2 contract](reference/LIFE_HIS_Codex_Master_v2.md) are preserved.
+## Run the integrated review locally
+
+Use Node.js 24 and npm on Linux. The review launcher starts a local PostgreSQL instance using the bundled binaries and listens on loopback.
+
+~~~sh
+npm ci
+npm run finance:preview
+~~~
+
+Open [the review app](http://127.0.0.1:4183/) and use the synthetic IT Admin or Reception account listed in the local `finance-test-credentials` file. The launcher creates this file and the preview databases locally. Stop the preview with Ctrl+C. Subsequent runs reuse its local state.
+
+| Directory | Purpose |
+|---|---|
+| `web/` | Browser entry points and connected administration UI |
+| `server/` | Fastify routes, authorization, services, and database access |
+| `db/migrations/` | Versioned PostgreSQL schema and audit changes |
+| `scripts/` | Build, database setup, and synthetic preview tools |
+| `tests/` | Browser and integration tests using disposable data |
+| `reference/` | Prototype snapshots and project contract |
+
+Read [AGENTS.md](AGENTS.md) for AI-assisted changes. Use [the v18 prototype](reference/LIFE-HIS-Flash%20%2818%29.html) together with the decision record. To run the suite, install Google Chrome and run `HIS_CHROME=/usr/bin/google-chrome npm test`. The historical [final stabilization handoff](docs/evidence/final-stabilization/README.md) describes the earlier 4181 baseline.
 
 ## Start the synthetic app
 

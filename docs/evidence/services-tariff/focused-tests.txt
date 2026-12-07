@@ -1,0 +1,10 @@
+✔ Chrome creates, edits, reloads and deactivates a PostgreSQL-backed service (12563.117204ms)
+✔ Service catalogue preserves legacy rows and enforces facility, revision, classification and audit constraints (8745.372423ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24322.006127

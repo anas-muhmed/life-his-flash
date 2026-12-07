@@ -58,7 +58,7 @@ test('Finance Accounts through tenant routing, PostgreSQL and Chrome', {timeout:
 
   let sa,sa2,sb,reader,asset,assetB,parent,nested,type,ledger;
   await t.test('managed migrations provision four protected histories and exactly four permanent roots',async()=>{
-    assert.equal(pa.versions.migrationCount,16);
+    assert.equal(pa.versions.migrationCount,18);
     assert.equal(pa.versions.auditedTables,29);
     const tables=['account_groups','account_types','ledgers','account_exports'];
     const coverage=await query(dbA,`SELECT table_name,count(*)::int AS n FROM information_schema.columns

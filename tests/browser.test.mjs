@@ -126,7 +126,7 @@ test('staff browser registration, handoffs and search persist across isolated se
 
   const admin=await staffPage('it.admin','dashboard');
   const metric=label=>admin.locator(`[data-dashboard-metric="${label}"]`);
-  await admin.getByRole('heading',{name:'Department-wise OP visits',exact:true}).waitFor();
+  await admin.getByRole('heading',{name:'Department-wise patient flow',exact:true}).waitFor();
   const before=await (await admin.request.get(run.url+'/api/v1/dashboard/summary')).json();
   assert.ok(before.visits>=1);
   assert.equal(await metric('OP visits').textContent(),String(before.visits));
@@ -171,7 +171,7 @@ test('staff browser registration, handoffs and search persist across isolated se
   });
   assert.equal(done.status(),200);
   await admin.getByRole('link',{name:'Dashboard',exact:true}).click();
-  await admin.getByRole('heading',{name:'Department-wise OP visits',exact:true}).waitFor();
+  await admin.getByRole('heading',{name:'Department-wise patient flow',exact:true}).waitFor();
   const after=await (await admin.request.get(run.url+'/api/v1/dashboard/summary')).json();
   assert.equal(after.visits,before.visits+2);
   assert.equal(after.appointments,before.appointments+1);

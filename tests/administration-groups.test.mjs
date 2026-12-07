@@ -39,7 +39,10 @@ test('Administration Group Master permissions, ledger references, concurrency an
     name:'Laboratory',opInc:ids['INC-X'],ipInc:ids['INC-X'],opDisc:ids['DISC-X'],ipDisc:ids['DISC-X'],
   })),201);
   const child=expect(await call(other,path,entry('HAEM','Service Group',{parentId:lab.id})),201);
-  expect(await call(admin,path,entry('RAD','Billing Group')),201);
+  const billing=expect(await call(admin,path,entry('RAD','Billing Group')),201);
+  const billingChild=expect(await call(admin,path,entry('RAD-SUB','Billing Group',{parentId:billing.id})),201);
+  assert.equal(billingChild.parentId,billing.id);
+  assert.equal(expect(await edit(admin,billing,{parentId:billingChild.id}),409).code,'GROUP_CYCLE');
   const drug=expect(await call(admin,path,entry('DRUG','Drug Group')),201);
   expect(await call(admin,path,entry('ANTIBIO','Drug Group',{parentId:drug.id})),201);
   assert.deepEqual(expect(await call(admin),200).ledgers.map(x=>x.code).sort(),['DISC-X','INC-X']);
@@ -47,7 +50,7 @@ test('Administration Group Master permissions, ledger references, concurrency an
   assert.deepEqual(expect(await call(branch),200).groups.map(x=>x.code),['LAB']);
   expect(await edit(branch,lab,{name:'Other facility'}),404);
   assert.equal(expect(await call(branch,path,entry('FOREIGN','Service Group',{parentId:lab.id})),409).code,'GROUP_PARENT_UNAVAILABLE');
-  assert.equal(expect(await call(admin,path,entry('NO-NEST','Billing Group',{parentId:lab.id})),409).code,'BILLING_GROUP_TOP_LEVEL');
+  assert.equal(expect(await call(admin,path,entry('NO-NEST','Billing Group',{parentId:lab.id})),409).code,'GROUP_PARENT_UNAVAILABLE');
   assert.equal(expect(await call(admin,path,entry('WRONG-TYPE','Drug Group',{parentId:lab.id})),409).code,'GROUP_PARENT_UNAVAILABLE');
   assert.equal(expect(await call(admin,path,entry('SAME-NAME','Service Group',{name:'laboratory'})),409).code,'GROUP_NAME_EXISTS');
   assert.equal(expect(await call(admin,path,entry('INVALID','Service Group',{opInc:ids['ASSET-X']})),409).code,'GROUP_LEDGER_UNAVAILABLE');

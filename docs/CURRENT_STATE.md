@@ -1,8 +1,14 @@
 # Restart checkpoint
 
+Group Master and Services & Tariff Master share the category filter on the 4183 review. Group Master displays counts and Services & Tariff keeps its search and server-side filtering. The web build and both focused Chrome tests passed.
+
+## Services & Tariff Master · 2 December 2026
+
+The 4183 review connects Services & Tariff Master to the existing PostgreSQL catalogue. Migration 018 adds six classifications, an optional accounting Service Group link, department and tariff fields, and a facility-scoped audit projection. The compact page supports server-side filters and pagination. Both synthetic hospitals are seeded. Employee-wise tariff mapping and bulk revision are pending. [Review and verification](evidence/services-tariff/README.md).
+
 ## Administration Group Master
 
-Billing, Service, and Drug Groups now save to PostgreSQL through the connected V18 screen. Migration 016 creates facility-scoped groups with protected audit history and explicit staff permissions. Billing Groups are top-level pending PR's decision. Service and Drug Groups can nest within their type. All four ledger dropdowns use the signed-in hospital's chart of accounts. The 4183 upgrade did not import V18 sample groups. Service Master, billing behavior, and Administration exports remain pending. [Scope, verification and owner exercise](evidence/administration-group-master/README.md).
+Billing, Service, and Drug Groups now save to PostgreSQL through the connected V18 screen. Migration 016 creates facility-scoped groups with protected audit history and explicit staff permissions. Billing Groups are top-level pending PR's decision. Service and Drug Groups can nest within their type. All four ledger dropdowns use the signed-in hospital's chart of accounts. The 4183 upgrade did not import V18 sample groups. Billing behavior and Administration exports remain pending. [Scope, verification and owner exercise](evidence/administration-group-master/README.md).
 
 ## Accounts launcher
 

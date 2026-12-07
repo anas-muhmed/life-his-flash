@@ -1,0 +1,38 @@
+✔ Chrome verifies the V18 Group Master persistence and connected Service Center workflows (30081.887706ms)
+✔ Administration Group Master permissions, ledger references, concurrency and protected history (11899.246416ms)
+✔ Chrome Department Master preserves the prototype controls and shares saved rows (30163.35899ms)
+✔ Department writes are scoped, dependency-safe and audited atomically (8357.858163ms)
+ℹ {"list":{"ms":28.14,"timing":"db;dur=20.787, dbmax;dur=8.024, queries;desc=\"4\", acquire;dur=0.000"},"create":{"ms":40.21,"timing":"db;dur=32.635, dbmax;dur=13.113, queries;desc=\"6\", acquire;dur=0.459"},"edit":{"ms":47.4,"timing":"db;dur=35.619, dbmax;dur=11.612, queries;desc=\"7\", acquire;dur=0.118"},"deactivate":{"ms":42.28,"timing":"db;dur=24.161, dbmax;dur=7.242, queries;desc=\"6\", acquire;dur=1.254"}}
+▶ Finance Accounts through tenant routing, PostgreSQL and Chrome
+  ✔ managed migrations provision four protected histories and exactly four permanent roots (201.384992ms)
+  ✔ new features default to denied, can be delegated, and use the signed hospital context (603.934263ms)
+  ✔ Administration groups and related audit entries stay in their own hospital database (81.910241ms)
+  ✔ group hierarchy, stale edits and concurrent duplicates leave one audited record (110.456036ms)
+  ✔ ledger type reuse, root and nested mapping, and lifecycle dependencies (119.671063ms)
+  ✔ creation and deactivation race, deep tree and audit failure have safe outcomes (220.072344ms)
+  ✔ Chrome creates both masters, renders the correct row labels and reloads in another session (13667.573059ms)
+  ✔ revocation is immediate and the single-database configuration still serves Accounts (2551.276145ms)
+✔ Finance Accounts through tenant routing, PostgreSQL and Chrome (30365.032102ms)
+▶ synthetic two-hospital integration uses the existing LIFE HIS workflows
+  ✔ versioned provisioning, separate ownership, no foreign CONNECT and partial state (474.252308ms)
+  ✔ lazy pools and trusted sign-in, stale tab and forged customer selectors (506.084395ms)
+  ✔ equal patient IDs, concurrent application routes and facility-scoped Administration (942.713074ms)
+  ✔ wrong valid pool, disabled customer, removed membership and unreachable database fail closed (589.442293ms)
+  ✔ pool cap, budget accounting, idle eviction and shutdown drain (192.286234ms)
+  ✔ Chrome completes real Administration and OP workflows for both hospitals (13163.365319ms)
+  ﹣ logical backup and separate Hospital A restore leave Hospital B unchanged (0.299094ms) # SKIP
+  ✔ a managed migration as Hospital A owner audits the first write in A only (128.242349ms)
+✔ synthetic two-hospital integration uses the existing LIFE HIS workflows (21616.510586ms)
+ℹ Observed 4 runtime backends across 2 databases during 40 interleaved requests.
+ℹ Two concurrent Chrome staff contexts booked the same slot time in separate hospitals, verified 011 audit details, and printed the actual OP token slip for each.
+✔ upgrades preserve OP data and audit history, and migration 006 rolls back on an unexpected dependency (8172.201102ms)
+✔ the 58d6684 migration ledger can add 010 without rewriting installed 011 or history (7988.475499ms)
+✔ Chrome creates, edits, reloads and deactivates a PostgreSQL-backed service (16748.483961ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 178976.374575

@@ -79,11 +79,22 @@ function dashboardSummary(data) {
         <p class="flex items-center gap-2 font-medium text-slate-600"><span class="grid size-8 shrink-0 place-items-center rounded-lg bg-teal-50 text-brand">${ic(icon)}</span>${label}</p>
         <p class="mt-3 text-[27px] font-semibold tabular-nums text-slate-900" data-dashboard-metric="${label}">${value}</p>
       </div>`).join('')}</section>`,
-    flow:`<section class="card mb-4">${cardHead('Department-wise OP visits','Today at your facility')}
-      <ul class="space-y-3 px-5 pb-5">${data.departments.length?data.departments.map(row=>`<li>
-        <div class="mb-1 flex justify-between gap-2"><span>${esc(row.name)}</span><strong class="tabular-nums">${row.visits}</strong></div>
-        <div class="h-2 overflow-hidden rounded bg-slate-100" aria-hidden="true"><div class="h-full rounded bg-brand" style="width:${row.visits/max*100}%"></div></div>
-      </li>`).join(''):'<li class="text-slate-600">No OP visits recorded today.</li>'}</ul></section>`,
+    flow:`<section class="mb-4 grid gap-4 xl:grid-cols-[1.6fr_1fr]" aria-label="Hospital activity">
+      <div class="card min-w-0">${cardHead('Department-wise patient flow','OP visits · today at your facility')}
+        ${data.departments.length?`<div class="overflow-x-auto px-5 pb-5"><div class="flex h-64 items-end gap-5 border-b border-dashed border-slate-200 pt-6" style="min-width:${Math.max(240,data.departments.length*100)}px">
+          ${data.departments.map(row=>`<div class="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2" title="${esc(row.name)}: ${row.visits} OP visits">
+            <strong class="text-sm tabular-nums text-slate-700">${row.visits}</strong>
+            <div class="w-9 rounded-t bg-brand" style="height:${Math.max(2,row.visits/max*180)}px" aria-hidden="true"></div>
+            <span class="flex h-10 items-start justify-center text-center text-xs text-slate-600">${esc(row.name)}</span>
+          </div>`).join('')}</div><p class="mt-3 flex items-center gap-2 text-xs text-slate-500"><span class="size-2 rounded-sm bg-brand"></span>Today's OP visits</p></div>`:
+          '<p class="px-5 pb-5 text-slate-600">No OP visits recorded today.</p>'}
+      </div>
+      <aside class="card min-w-0">${cardHead('Reception overview','Today · current facility')}
+        <dl class="space-y-4 px-5 pb-5">
+          ${[['Waiting for consultation',data.waiting,'text-amber-700'],['Completed queue tokens',data.completed,'text-teal-700'],['Appointments (excluding cancelled)',data.appointments,'text-slate-900']].map(([label,value,color])=>`<div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-3"><dt class="text-sm text-slate-600">${label}</dt><dd class="text-lg font-semibold tabular-nums ${color}">${value}</dd></div>`).join('')}
+        </dl><p class="border-t border-slate-100 px-5 py-3 text-xs text-slate-500">IP occupancy, revenue and lab reports are not available yet.</p>
+      </aside>
+    </section>`,
   };
 }
 
@@ -99,7 +110,7 @@ export function dashboard(state, can) {
   const destinations=[
     (can('op.registration.view') || can('op.appointments.view')) &&
       ['#op','OP Management','Patient search, appointments and reception','user-plus'],
-    (can('admin.masters.view') || can('admin.groups.view') || can('admin.roles.manage') || can('admin.configuration.manage')) &&
+    (can('admin.masters.view') || can('admin.services.view') || can('admin.groups.view') || can('admin.roles.manage') || can('admin.configuration.manage')) &&
       ['#admin','Administration','Masters, roles and hospital setup','shield-check'],
     (can('finance.account-groups.view') || can('finance.ledgers.view')) &&
       ['#accounts','Accounts','Groups, ledgers and account types','book-open-text'],
@@ -113,11 +124,11 @@ export function dashboard(state, can) {
     loading+(summary?.cards??'')+
     (actions?`<section aria-label="Quick actions" class="card mb-4 flex flex-wrap items-center gap-2 p-3">
       <h2 class="mx-2 text-[10px] font-semibold uppercase tracking-wide text-slate-600">Quick actions</h2>${actions}</section>`:'')+
+    (summary?.flow??'')+
     (destinations.length?`<nav aria-label="Hospital workspaces" class="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       ${destinations.map(([url,label,description,icon])=>`<a href="${url}" class="card flex items-center gap-3 p-4 hover:border-teal-600">
         <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-teal-50 text-brand">${ic(icon)}</span>
         <span><strong class="block">${label}</strong><span class="text-sm text-slate-600">${description}</span></span></a>`).join('')}</nav>`:'')+
-    (summary?.flow??'')+
     (can('op.queue.view') ? queueView(state.queue,state.staff.timeZone,state.queueError) :
       '<p class="card p-5">Use the navigation to open your hospital workspace.</p>');
 }

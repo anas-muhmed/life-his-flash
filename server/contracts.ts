@@ -118,7 +118,7 @@ export type CenterSearch = Static<typeof centerSearch>;
 
 const departmentFields = {
   code:textEntry(32,1), name:textEntry(120,1),
-  type:strings(...departmentTypes), scId:id, hod:textEntry(120),
+  type:Type.Optional(Type.Union([strings(...departmentTypes),Type.Null()])), scId:id, hod:textEntry(120),
 };
 export const departmentCreate=Type.Object({...departmentFields,active:Type.Boolean()},options);
 export const departmentEdit=Type.Object({...departmentFields,active:Type.Optional(Type.Boolean()),revision:nonnegative},options);

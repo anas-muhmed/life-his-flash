@@ -1,3 +1,4 @@
+import {categoryFilter} from '../category-filter.js';
 // Connected v16 Administration. Prototype renders the layout. All active writes
 // use verified staff APIs; prototype actions outside the approved set are blocked.
 import '@fontsource/inter/latin-400.css';
@@ -8,6 +9,8 @@ import '@fontsource/jetbrains-mono/latin-500.css';
 import './admin.css';
 import {createIcons,icons} from 'lucide';
 import {api,setApiStaff} from '../http.js';
+import {installServiceCatalogue,serviceMaster} from '../service-catalogue.js';
+import '../service-catalogue.css';
 import {installAdministrationViews} from '../administration-views.js';
 
 const centerMaster='Service Center Master', departmentMaster='Department Master';
@@ -17,9 +20,10 @@ const masters={
   [centerMaster]:{path:'/admin/service-centers',permission:'admin.service-centers',slug:'service-centers'},
   [departmentMaster]:{path:'/admin/departments',permission:'admin.departments',slug:'departments'},
 };
-const delegated=new Set(['Store Master','Services & Tariff Master','Consultation Charge Tariff','Employee Master']);
+const delegated=new Set(['Store Master','Consultation Charge Tariff','Employee Master']);
 const configuration=new Set(['Visit Type Master','Follow-up Duration Config','SOAP Master','OPD Scheduling Master','Hospital Settings']);
 const canView=tab=>masters[tab]?staff.permissions.includes(masters[tab].permission+'.view'):
+  tab===serviceMaster?staff.permissions.includes('admin.services.view'):
   tab===groupMaster?staff.permissions.includes('admin.groups.view'):
   configuration.has(tab)?staff.permissions.includes('admin.configuration.manage'):
   tab==='Audit Log'?staff.permissions.includes('admin.audit.view'):
@@ -81,13 +85,32 @@ department.row=row=>{
   cells[7]='Pending';
   return cells;
 };
-const legacyDeptTypes=department.fields;
-department.fields=()=>legacyDeptTypes().map((field)=>{
-  if(field[0]!=='type' || !S.modal?.editId || ['Clinical','Non-Clinical'].includes(S.form.type) || !S.form.type) return field;
-  return [...field.slice(0,3),[...field[3],[S.form.type,S.form.type,'Legacy classification','history']]];
-});
+const legacyDeptFields=department.fields;
+department.fields=()=>legacyDeptFields().filter(field=>field[0]!=='type');
+let previewMappings=[];
+const prototypeStores=seedDB().stores.filter(store=>store.active);
+function departmentStorePreview(picker) {
+  const box=picker.parentElement;
+  box.innerHTML=`<div class="text-sm font-medium text-slate-700">Store mapping <span class="text-xs font-normal text-amber-700">· Prototype preview — not saved</span></div>
+    <p class="mt-1 text-xs text-slate-500">Sample stores only. Store Master integration is pending; mappings here are discarded when you close the form.</p>
+    <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,2fr)_1fr_1fr_auto] sm:items-end">
+      <label class="text-xs text-slate-600">Store<select aria-label="Preview store" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2 py-2 text-sm"><option value="">Select a store…</option>${prototypeStores.map(store=>`<option value="${esc(store.id)}">${esc(store.name)} · ${esc(store.code)}</option>`).join('')}</select></label>
+      <label class="text-xs text-slate-600">From Time<input aria-label="Preview From Time" type="time" class="mt-1 w-full rounded-lg border border-slate-200 px-2 py-2 text-sm"></label>
+      <label class="text-xs text-slate-600">To Time<input aria-label="Preview To Time" type="time" class="mt-1 w-full rounded-lg border border-slate-200 px-2 py-2 text-sm"></label>
+      <button type="button" class="rounded-lg bg-teal-700 px-3 py-2 text-sm font-semibold text-white" data-preview-add>Add</button></div>
+    <p data-preview-error role="status" class="mt-1 text-xs text-rose-700"></p>
+    <div data-preview-rows class="mt-2"></div>`;
+  const select=box.querySelector('select'),from=box.querySelector('[aria-label="Preview From Time"]'),to=box.querySelector('[aria-label="Preview To Time"]'),error=box.querySelector('[data-preview-error]');
+  const draw=()=>{box.querySelector('[data-preview-rows]').innerHTML=previewMappings.length?`<div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead><tr class="border-b text-slate-500"><th class="py-2">Store</th><th>From Time</th><th>To Time</th><th>Actions</th></tr></thead><tbody>${previewMappings.map((m,i)=>`<tr class="border-b border-slate-100"><td class="py-2">${esc(m.name)}</td><td>${esc(m.from)}</td><td>${esc(m.to)}</td><td><button type="button" class="mr-2 text-teal-700" data-preview-edit="${i}">Edit</button><button type="button" class="text-rose-700" data-preview-remove="${i}">Remove</button></td></tr>`).join('')}</tbody></table></div>`:'';};
+  box.addEventListener('click',event=>{const target=event.target.closest('button');if(!target)return;
+    if(target.hasAttribute('data-preview-add')) {if(!select.value||!from.value||!to.value){error.textContent='Choose a store and enter both times.';return;}if(previewMappings.some(m=>m.id===select.value&&m.from===from.value&&m.to===to.value)){error.textContent='This mapping is already listed.';return;}const store=prototypeStores.find(item=>item.id===select.value);previewMappings.push({id:store.id,name:store.name,from:from.value,to:to.value});select.value='';from.value='';to.value='';error.textContent='';draw();}
+    if(target.hasAttribute('data-preview-edit')) {const m=previewMappings.splice(Number(target.dataset.previewEdit),1)[0];select.value=m.id;from.value=m.from;to.value=m.to;draw();}
+    if(target.hasAttribute('data-preview-remove')) {previewMappings.splice(Number(target.dataset.previewRemove),1);draw();}
+  });draw();
+}
 for(const item of [...ADM_ITEMS,...ADM_CATS.flatMap(category=>category.items)]) {
   if(delegated.has(item.l)) item.meta=()=>item.l==='Store Master'?'Catalog pending':'Delegated';
+  if(item.l===serviceMaster) item.meta=()=> 'Service catalogue';
   if(item.l===groupMaster) item.meta=()=>'Billing, service and drug groups';
   if(item.l==='Audit Log') item.meta=()=>'Recorded changes';
   if(item.l==='Follow-up Duration Config') item.meta=()=>'Facility setting';
@@ -134,6 +157,7 @@ function decorate() {
       tile.setAttribute('title',delegated.has(name)?'Delegated or pending':'Unavailable for this staff role');
     }
   }
+  if(S.adm.tab===serviceMaster) root.querySelector('main')?.classList.add('service-master-page');
   root.querySelector('#gsearch')?.setAttribute('readonly','');
   root.querySelector('[data-bind="S.b1.auditSearch"]')?.setAttribute('aria-label','Search user, module or event');
   if(groupOpen()) {
@@ -147,7 +171,8 @@ function decorate() {
       root.querySelector('[data-bind="S.form.'+field[0]+'"]')?.setAttribute('aria-label',field[1]);
     }
     const picker=root.querySelector('[data-tagbox], [aria-label="Associated stores"]');
-    if(picker) {
+    if(picker && config()===department) departmentStorePreview(picker);
+    else if(picker) {
       picker.setAttribute('aria-disabled','true');
       picker.setAttribute('title','Store catalog and mapping decisions are pending');
       for(const control of picker.querySelectorAll('input,button')) control.disabled=true;
@@ -168,7 +193,7 @@ render=()=>{
   originalRender();
   decorate();
 };
-admFeatureBody=tab=>tab===groupMaster?groupMasterView.view():views.render(tab)??originalFeatureBody(tab);
+admFeatureBody=tab=>tab===serviceMaster?serviceCatalogue.view():tab===groupMaster?groupMasterView.view():views.render(tab)??originalFeatureBody(tab);
 
 function stop(event) {event.preventDefault();event.stopImmediatePropagation();}
 document.addEventListener('click',event=>{
@@ -260,7 +285,8 @@ async function openFeature(tab) {
   pending=true;
   try {
     if(!adminLoaded || masters[tab]) await loadMasters();
-    if(tab===groupMaster) await loadGroups();
+    if(tab===serviceMaster) await serviceCatalogue.open();
+    else if(tab===groupMaster) await loadGroups();
     else if(tab && !masters[tab]) await views.load(tab);
     if(token!==refreshToken) return;
     adminLoaded=true;
@@ -299,8 +325,8 @@ async function mutate(path,body,reload,message) {
   } finally {pending=false;}
 }
 ACT.admHome=()=>void openFeature(null);
-ACT.mAdd=()=>canWrite()?originalAdd():batchAccessDenied();
-ACT.mEdit=data=>canWrite()?originalEdit(data):batchAccessDenied();
+ACT.mAdd=()=>{previewMappings=[];return canWrite()?originalAdd():batchAccessDenied();};
+ACT.mEdit=data=>{previewMappings=[];return canWrite()?originalEdit(data):batchAccessDenied();};
 ACT.mToggle=({id})=>{
   if(!canWrite()) return batchAccessDenied();
   const row=DB[config().coll].find(item=>item.id===id);
@@ -317,14 +343,15 @@ ACT.mSave=()=>{
   if(!code.trim()) errors.code='Required';
   else if(code.trim().toUpperCase()!==previous?.code && (!CODE_RE.test(code.trim().toUpperCase()) || code.trim().length<3 || code.trim().length>16)) errors.code='Use 3–16 letters, numbers or hyphens';
   if(!name.trim()) errors.name='Required';
-  if(!type) errors.type='Required';
+  if(M!==department && !type) errors.type='Required';
+  if(M===department && (previewMappings.length || document.querySelector('[aria-label="Preview store"]')?.value || document.querySelector('[aria-label="Preview From Time"]')?.value || document.querySelector('[aria-label="Preview To Time"]')?.value)) { toast('Preview mappings cannot be saved','Remove preview mappings before saving. Store Master integration is pending.','warn'); return; }
   if(M===department && !scId) errors.scId='Required';
   if(Object.keys(errors).length) {
     S.formErr=errors;
     render();
     return;
   }
-  const fields=M===department?{code,name,type,scId,hod,active}:{code,name,type,location,active};
+  const fields=M===department?{code,name,scId,hod,active}:{code,name,type,location,active};
   const path=masters[S.adm.tab].path;
   void mutate(id?path+'/'+id+'/edit':path,id?{...fields,revision}:fields,loadMasters,config().noun+' saved');
 };
@@ -343,11 +370,13 @@ staffChannel.onmessage=event=>{
 };
 
 S.b1={};
+const serviceCatalogue=installServiceCatalogue({api,esc,ic,btn,modalWrap,modalHead,openModal,rerender:()=>render(),mutate,MODALS,
+  canWrite:()=>staff?.permissions.includes('admin.services.write'),isOpen:()=>S.adm.tab===serviceMaster});
 const views=installAdministrationViews({ACT,MODALS,DB,S,api,mutate,esc,card,cardHead,field,input,btn,select,table,td,searchBox,badge,timeZone:()=>staff.timeZone,
   modalWrap,modalHead,modalFoot,openModal,setPath,render:()=>render(),toast});
 try {
   staff=await api('/me');
-  const eligible=Object.keys(masters).some(canView)||[groupMaster,...configuration,'Audit Log','Role Master & Employee Role Map'].some(canView);
+  const eligible=Object.keys(masters).some(canView)||[serviceMaster,groupMaster,...configuration,'Audit Log','Role Master & Employee Role Map'].some(canView);
   if(!eligible) location.replace('/?overview=1#admin');
   else {
     setApiStaff(staff);

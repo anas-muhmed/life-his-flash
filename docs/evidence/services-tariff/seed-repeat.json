@@ -1,0 +1,42 @@
+[
+  {
+    "database": "pilot_hospital_a",
+    "created": 0,
+    "total": 36,
+    "counts": {
+      "consultation": 6,
+      "lab": 6,
+      "surgery": 6,
+      "radiology": 6,
+      "general": 6,
+      "package": 6
+    },
+    "active": 30,
+    "audit": {
+      "inserts": 36,
+      "attributed": 36
+    },
+    "previousRowsPreserved": 40,
+    "oppositeHospitalMatches": 0
+  },
+  {
+    "database": "pilot_hospital_b",
+    "created": 0,
+    "total": 24,
+    "counts": {
+      "consultation": 4,
+      "lab": 4,
+      "surgery": 4,
+      "radiology": 4,
+      "general": 4,
+      "package": 4
+    },
+    "active": 18,
+    "audit": {
+      "inserts": 24,
+      "attributed": 24
+    },
+    "previousRowsPreserved": 28,
+    "oppositeHospitalMatches": 0
+  }
+]
