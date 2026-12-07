@@ -1,6 +1,6 @@
 # One-schema audit migration
 
-Rohan confirmed that business tables and generated history belong in `his`. Migration [006](../../../db/migrations/006_single_his_audit_schema.sql) moves the 20 `audit.z_*` tables with `ALTER TABLE … SET SCHEMA`. PostgreSQL moves the related indexes and owned identity sequences. It moves and renames seven functions under `his.audit_*` while retaining their OIDs, and updates the qualified references in function bodies. Existing triggers stay attached. The migration acquires source-table locks before moving history, caps each lock wait at five seconds, and drops the empty legacy schema with `RESTRICT`. The runner commits the migration and its ledger entry in one transaction.
+The project team confirmed that business tables and generated history belong in `his`. Migration [006](../../../db/migrations/006_single_his_audit_schema.sql) moves the 20 `audit.z_*` tables with `ALTER TABLE … SET SCHEMA`. PostgreSQL moves the related indexes and owned identity sequences. It moves and renames seven functions under `his.audit_*` while retaining their OIDs, and updates the qualified references in function bodies. Existing triggers stay attached. The migration acquires source-table locks before moving history, caps each lock wait at five seconds, and drops the empty legacy schema with `RESTRICT`. The runner commits the migration and its ledger entry in one transaction.
 
 | App port | Running profile | PostgreSQL address and database | Verified state |
 | --- | --- | --- | --- |

@@ -93,7 +93,7 @@ test at tests/browser.test.mjs:10:1
   Call log:
   [2m  - waiting for getByRole('heading', { name: 'Department-wise OP visits', exact: true }) to be visible[22m
   
-      at TestContext.<anonymous> (/home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/browser.test.mjs:129:82) {
+      at TestContext.<anonymous> (<workspace>/tests/browser.test.mjs:129:82) {
     name: 'TimeoutError',
     log: [ "  - waiting for getByRole('heading', { name: 'Department-wise OP visits', exact: true }) to be visible" ]
   }

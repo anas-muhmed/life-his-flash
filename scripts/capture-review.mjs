@@ -10,7 +10,7 @@ try {
  for(const width of [1649,1024]) {
   const context=await browser.newContext({viewport:{width,height:width===1649?929:768}});
   const page=await context.newPage();
-  if(stage==='before') {await page.goto('file:///home/anas-safia/Downloads/LIFE-HIS-Flash%20(18).html#dashboard');await page.screenshot({path:`${folder}/prototype-dashboard-${width}.png`,fullPage:true});}
+  if(stage==='before') {await page.goto(new URL('../reference/LIFE-HIS-Flash (18).html#dashboard',import.meta.url).href);await page.screenshot({path:`${folder}/prototype-dashboard-${width}.png`,fullPage:true});}
   await page.goto('http://127.0.0.1:4183/#dashboard');
   await page.getByLabel('Staff username or email').fill('it-admin');await page.getByLabel('Password',{exact:true}).fill(password);await page.getByRole('button',{name:'Sign in',exact:true}).click();
   await page.locator('[data-dashboard-metric]').first().waitFor();

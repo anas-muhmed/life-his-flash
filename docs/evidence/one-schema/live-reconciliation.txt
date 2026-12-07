@@ -1,5 +1,5 @@
-Target verified: {"database":"postgres","port":39697,"data":"/home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/work/lifehis-slice1/department-demo/data"}
-Backup created; pg_restore --list passed: /home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/work/lifehis-slice1/department-demo/pre-006-aKSLsn/postgres.dump
+Target verified: {"database":"postgres","port":39697,"data":"<workspace>/work/lifehis-slice1/department-demo/data"}
+Backup created; pg_restore --list passed: <workspace>/work/lifehis-slice1/department-demo/pre-006-aKSLsn/postgres.dump
 ┌─────────┬───────────────────────────┬────────┬───────┐
 │ (index) │ table                     │ before │ after │
 ├─────────┼───────────────────────────┼────────┼───────┤
