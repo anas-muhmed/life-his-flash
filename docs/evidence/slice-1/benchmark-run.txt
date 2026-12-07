@@ -14,4 +14,4 @@
 {"kind":"write","vus":10,"repetition":1,"n":240,"p95":57.312,"queries":[12]}
 {"kind":"write","vus":10,"repetition":2,"n":240,"p95":58.713,"queries":[12]}
 {"kind":"write","vus":10,"repetition":3,"n":240,"p95":44.224,"queries":[12]}
-Baseline complete. All writes reconcile. Artifacts at /home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/outputs/docs/evidence/slice-1
+Baseline complete. All writes reconcile. Artifacts at <workspace>/docs/evidence/slice-1

@@ -101,7 +101,7 @@ test at tests/scheduling-browser.test.mjs:8:1
   Call log:
     - waiting for getByLabel('Appointment date', { exact: true }) to be visible
 
-      at TestContext.<anonymous> (/home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/outputs/tests/scheduling-browser.test.mjs:64:55) {
+      at TestContext.<anonymous> (<workspace>/tests/scheduling-browser.test.mjs:64:55) {
     name: 'TimeoutError',
     log: [ "  - waiting for getByLabel('Appointment date', { exact: true }) to be visible" ]
   }

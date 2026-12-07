@@ -20,7 +20,7 @@
  CARD            | Cardiology           |          |         | t
  D99             | Inactive Demo Clinic |          |         | f
  GMED            | General Medicine     |          |         | t
- TEST-DEPARTMENT | test-cardio          | Clinical | Dr anas | t
+ TEST-DEPARTMENT | test-cardio          | Clinical | [redacted] | t
 (4 rows)
 
  event_id | operation |  actor_name   |           occurred_at            | previous_name |  new_name

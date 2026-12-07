@@ -94,7 +94,7 @@ test at tests/administration-browser.test.mjs:6:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/administration-browser.test.mjs:58:10)
+      at TestContext.<anonymous> (file://<workspace>/tests/administration-browser.test.mjs:58:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: true,
@@ -111,12 +111,12 @@ test at tests/finance-accounts.test.mjs:60:11
   
   17 !== 16
   
-      at TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:61:12)
+      at TestContext.<anonymous> (file://<workspace>/tests/finance-accounts.test.mjs:61:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
       at TestContext.test (node:internal/test_runner/test:400:20)
-      at TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:60:11)
+      at TestContext.<anonymous> (file://<workspace>/tests/finance-accounts.test.mjs:60:11)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -134,10 +134,10 @@ test at tests/finance-accounts.test.mjs:91:11
   
   400 !== 403
   
-      at TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:118:12)
+      at TestContext.<anonymous> (file://<workspace>/tests/finance-accounts.test.mjs:118:12)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
-      at async TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:91:3)
+      at async TestContext.<anonymous> (file://<workspace>/tests/finance-accounts.test.mjs:91:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: true,
@@ -154,10 +154,10 @@ test at tests/finance-accounts.test.mjs:146:11
   
   400 !== 409
   
-      at TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:147:12)
+      at TestContext.<anonymous> (file://<workspace>/tests/finance-accounts.test.mjs:147:12)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
-      at async TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:146:3)
+      at async TestContext.<anonymous> (file://<workspace>/tests/finance-accounts.test.mjs:146:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: true,
@@ -174,11 +174,11 @@ test at tests/finance-accounts.test.mjs:182:11
   
   400 !== 201
   
-      at expected (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:20:10)
-      at TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:183:23)
+      at expected (file://<workspace>/tests/finance-accounts.test.mjs:20:10)
+      at TestContext.<anonymous> (file://<workspace>/tests/finance-accounts.test.mjs:183:23)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
-      at async TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:182:3)
+      at async TestContext.<anonymous> (file://<workspace>/tests/finance-accounts.test.mjs:182:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: false,
@@ -195,11 +195,11 @@ test at tests/finance-accounts.test.mjs:216:11
   
   400 !== 201
   
-      at expected (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:20:10)
-      at TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:217:21)
+      at expected (file://<workspace>/tests/finance-accounts.test.mjs:20:10)
+      at TestContext.<anonymous> (file://<workspace>/tests/finance-accounts.test.mjs:217:21)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
-      at async TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:216:3)
+      at async TestContext.<anonymous> (file://<workspace>/tests/finance-accounts.test.mjs:216:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: false,
@@ -216,8 +216,8 @@ test at tests/finance-accounts.test.mjs:241:11
   Call log:
   [2m  - waiting for getByText('Group created.', { exact: true }) to be visible[22m
   
-      at TestContext.<anonymous> (/home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:271:57)
-      at async TestContext.<anonymous> (/home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:241:3) {
+      at TestContext.<anonymous> (<workspace>/tests/finance-accounts.test.mjs:271:57)
+      at async TestContext.<anonymous> (<workspace>/tests/finance-accounts.test.mjs:241:3) {
     name: 'TimeoutError',
     log: [ "  - waiting for getByText('Group created.', { exact: true }) to be visible" ]
   }
@@ -228,10 +228,10 @@ test at tests/finance-accounts.test.mjs:362:11
   
   false !== true
   
-      at TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:375:12)
+      at TestContext.<anonymous> (file://<workspace>/tests/finance-accounts.test.mjs:375:12)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
-      at async TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/finance-accounts.test.mjs:362:3)
+      at async TestContext.<anonymous> (file://<workspace>/tests/finance-accounts.test.mjs:362:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: true,
@@ -255,12 +255,12 @@ test at tests/saas-pilot.test.mjs:75:11
   -   migrationCount: 16
     }
   
-      at TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/saas-pilot.test.mjs:78:14)
+      at TestContext.<anonymous> (file://<workspace>/tests/saas-pilot.test.mjs:78:14)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
       at TestContext.test (node:internal/test_runner/test:400:20)
-      at TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/saas-pilot.test.mjs:75:11)
+      at TestContext.<anonymous> (file://<workspace>/tests/saas-pilot.test.mjs:75:11)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -278,10 +278,10 @@ test at tests/saas-pilot.test.mjs:483:11
   
   17 !== 16
   
-      at TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/saas-pilot.test.mjs:501:14)
+      at TestContext.<anonymous> (file://<workspace>/tests/saas-pilot.test.mjs:501:14)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
-      at async TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/saas-pilot.test.mjs:483:3)
+      at async TestContext.<anonymous> (file://<workspace>/tests/saas-pilot.test.mjs:483:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: true,
@@ -308,7 +308,7 @@ test at tests/scheduling-migration.test.mjs:12:1
   +   '017_billing_group_v18_hierarchy.sql'
     ]
   
-      at TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/scheduling-migration.test.mjs:64:12)
+      at TestContext.<anonymous> (file://<workspace>/tests/scheduling-migration.test.mjs:64:12)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -323,11 +323,11 @@ test at tests/scheduling-migration.test.mjs:12:1
 test at tests/scheduling-migration.test.mjs:78:1
 ✖ the 58d6684 migration ledger can add 010 without rewriting installed 011 or history (7602.001558ms)
   error: relation "his.administration_groups" does not exist
-      at /home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/node_modules/pg/lib/client.js:694:17
+      at <workspace>/node_modules/pg/lib/client.js:694:17
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
-      at async applyAuditedMigration (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/scripts/audited-migration.mjs:37:5)
-      at async migrate (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/scripts/prepare-db.mjs:55:48)
-      at async TestContext.<anonymous> (file:///home/anas-safia/Documents/Codex/2026-11-16/i-need-x20/lifehis-finance-accounts/tests/scheduling-migration.test.mjs:93:5)
+      at async applyAuditedMigration (file://<workspace>/scripts/audited-migration.mjs:37:5)
+      at async migrate (file://<workspace>/scripts/prepare-db.mjs:55:48)
+      at async TestContext.<anonymous> (file://<workspace>/tests/scheduling-migration.test.mjs:93:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     length: 123,

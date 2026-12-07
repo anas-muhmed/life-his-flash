@@ -57,7 +57,7 @@ Initial Chrome run correctly lost the edited row when the search still contained
 
 ## One-schema audit migration
 
-Rohan confirmed one application schema. Migration 006 moves the history tables and functions in place and keeps audit enforcement transactional. The 4176 profile was backed up and reconciled under lock. See [live evidence and test transcripts](evidence/one-schema/README.md) for counts, identity, rollback results and connection details.
+The project team confirmed one application schema. Migration 006 moves the history tables and functions in place and keeps audit enforcement transactional. The 4176 profile was backed up and reconciled under lock. See [live evidence and test transcripts](evidence/one-schema/README.md) for counts, identity, rollback results and connection details.
 
 ## 18 Nov 2026 · v16 Audit Log presentation
 

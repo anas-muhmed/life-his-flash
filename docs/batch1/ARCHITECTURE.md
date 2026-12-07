@@ -8,7 +8,7 @@ For shared hosting, introduce tenant and tenant-to-facility membership additivel
 
 Use a distinct company principal and session audience if Batch 2 is approved. Company entitlements and licensing are separate from hospital permission grants. Access to patient data requires a scoped hospital authorization. Platform support access, if approved, needs a separately audited and time-limited workflow. Batch 1 has no such operator grant.
 
-Rohan's `his` schema contains the business data, approved projections and infrastructure. Preserve history with the underlying data when migrating ownership. New network or regulatory retention decisions remain pending.
+The `his` schema contains the business data, approved projections and infrastructure. Preserve history with the underlying data when migrating ownership. New network or regulatory retention decisions remain pending.
 
 ## Database relationships
 

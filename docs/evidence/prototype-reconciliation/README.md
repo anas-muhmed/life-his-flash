@@ -1,6 +1,6 @@
 # Controlled v18 reconciliation — 2026-12-02
 
-Starting branch `milestone/finance-accounts`, HEAD `52d3967`. Preserved the incoming Billing Group work: generator/service/test edits, migration 017 and its evidence. No original prototype changes. Local reference `/home/anas-safia/Downloads/LIFE-HIS-Flash (18).html`, SHA-256 `281e70aed991e52c4e318e858ac83a4dfec92e22750ef3a22b4691252dd7c082`.
+Starting branch `milestone/finance-accounts`, HEAD `52d3967`. Preserved the incoming Billing Group work: generator/service/test edits, migration 017 and its evidence. No original prototype changes. Local reference `reference/LIFE-HIS-Flash (18).html`, SHA-256 `281e70aed991e52c4e318e858ac83a4dfec92e22750ef3a22b4691252dd7c082`.
 
 ## Reconciliation register
 
