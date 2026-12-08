@@ -18,6 +18,10 @@ test('Tariff revisions resolve without cross-facility leakage or historical fall
  const branchService={id:'BR-TARIFF'};
  const branchGroups=ok(await get(branch,api+'/tariff-groups'),200).items;
  ok(await post(branch,api+'/tariff-groups/availability',{groupIds:[branchGroups[0].id]}),200);
+ const options=ok(await get(admin,api+'/options'),200);
+ const department=options.departments.find(d=>d.active&&d.centerId);
+ const serviceInput={code:'BATCH-UI',name:'Synthetic batch service',classification:'lab',departmentId:department.id,
+  centerId:department.centerId,groupId:null,standardMinor:1234,insuranceMinor:null,gstPercent:0,active:true};
  const {rows:[clock]}=await run.admin.query("SELECT (statement_timestamp() AT TIME ZONE time_zone)::date::text AS today FROM his.facilities WHERE id='MAIN'");
  const today=clock.today;const next=new Date(today+'T00:00:00Z');next.setUTCDate(next.getUTCDate()+1);const tomorrow=next.toISOString().slice(0,10);
  const make=(groupId,effectiveFrom,amountMinor,active=true)=>({groupId,effectiveFrom,amountMinor,active});
@@ -30,6 +34,17 @@ test('Tariff revisions resolve without cross-facility leakage or historical fall
  ok(await post(branch,branchBase,make(branchGroups[0].id,today,21000)),201);
  assert.equal(ok(await get(branch,branchBase+'/resolve?'+new URLSearchParams({groupId:branchGroups[0].id,businessDate:today})),200).revision.amountMinor,21000);
  assert.equal(ok(await get(admin,branchBase+'/resolve?'+new URLSearchParams({groupId:branchGroups[0].id,businessDate:today})),200).reason,'unconfigured');
+ const conflictBatch={...serviceInput,tariffs:[make(general.id,today,100),make(general.id,today,200)]};
+ assert.equal((await post(admin,api,conflictBatch)).statusCode,409);
+ assert.equal(ok(await get(admin,api+'?q=BATCH-UI'),200).total,0);
+ const batch=ok(await post(admin,api,{...serviceInput,tariffs:[make(general.id,today,0),make(deluxe.id,tomorrow,25000)]}),201);
+ const batchMatrix=ok(await get(admin,api+'/'+batch.id+'/tariffs/matrix'),200);
+ assert.equal(batchMatrix.groups.find(g=>g.id===general.id).current.amountMinor,0);
+ assert.equal(batchMatrix.groups.find(g=>g.id===deluxe.id).scheduled,1);
+ const editInput={...serviceInput,revision:0,tariffs:[make(general.id,tomorrow,123),make(general.id,today,456)]};
+ assert.equal((await post(admin,api+'/'+batch.id+'/edit',editInput)).statusCode,409);
+ assert.equal(ok(await get(admin,api+'?q=BATCH-UI'),200).items[0].revision,0);
+ assert.equal(ok(await get(admin,api+'/'+batch.id+'/tariffs/resolve?'+new URLSearchParams({groupId:general.id,businessDate:tomorrow})),200).revision.amountMinor,0);
  const first=ok(await post(admin,base,make(general.id,today,0)),201);
  assert.equal(ok(await resolve(admin,general.id,today),200).revision.amountMinor,0);
  ok(await post(admin,base,make(deluxe.id,today,35000)),201);
@@ -55,6 +70,9 @@ test('Tariff revisions resolve without cross-facility leakage or historical fall
  assert.equal(ok(await resolve(admin,general.id,today),200).revision.amountMinor,0);
  ok(await post(admin,api+'/tariff-groups/availability',{groupIds:[deluxe.id]}),200);
  assert.equal(ok(await resolve(admin,general.id,today),200).revision.amountMinor,0);
+ const inactiveMatrix=ok(await get(admin,base+'/matrix'),200);
+ assert.equal(inactiveMatrix.groups.find(g=>g.id===general.id).available,false);
+ assert.equal(inactiveMatrix.groups.find(g=>g.id===general.id).current.amountMinor,0);
  assert.equal((await post(admin,base,make(general.id,stopDate,1))).statusCode,409);
  const {rows:[audit]}=await run.admin.query('SELECT created_user_id,created_at FROM his.service_tariff_revisions WHERE id=$1',[first.id]);
  assert.equal(audit.created_user_id,'IT01');assert.ok(audit.created_at);

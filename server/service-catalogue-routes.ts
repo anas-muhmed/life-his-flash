@@ -3,6 +3,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { Database, Queryable } from './db.js';
 import { DomainError, type Staff } from './domain.js';
 import { AdministrationConfiguration } from './services/admin-configuration.js';
+import { insertTariffRevisions, tariffRevisionSchema } from './tariff-routes.js';
 import { serviceCataloguePermissions as permissions } from './features.js';
 
 const exact={additionalProperties:false};
@@ -26,6 +27,7 @@ const fields={
   autoProcessable:Type.Optional(Type.Union([Type.Boolean(),Type.Null()])),
   sendToPatient:Type.Optional(Type.Union([Type.Boolean(),Type.Null()])),
   isExternal:Type.Optional(Type.Union([Type.Boolean(),Type.Null()])),
+  tariffs:Type.Optional(Type.Array(tariffRevisionSchema,{maxItems:100})),
   visitTypeIds:Type.Optional(Type.Array(recordId,{uniqueItems:true,maxItems:100})),
 };
 const create=Type.Object(fields,exact);
@@ -117,10 +119,12 @@ async function save(db:Database,facility:string,input:Fields|Static<typeof statu
             VALUES($1,$2,$3,$4,$5)`,[facility,saved.id,visitId,visit.builtin?visitId:null,visit.builtin?null:visitId]);
         }
       }
+      if(input.tariffs?.length) await insertTariffRevisions(tx,facility,saved.id,input.tariffs);
       return saved;
     });
   } catch(error) {
     const {constraint}=error as {constraint?:string};
+    if((error as {code?:string}).code==='23505' && constraint!=='services_facility_id_code_key') throw catalogueError(409,'TARIFF_DATE_CONFLICT','A revision already exists for this effective date.');
     if(constraint==='services_facility_id_code_key') throw catalogueError(409,'DUPLICATE_SERVICE_CODE','This service code is already used in the facility.');
     if(constraint==='service_center_active_dependency') throw catalogueError(409,'SERVICE_CENTER_UNAVAILABLE','Choose an active service center in this facility.');
     throw error;

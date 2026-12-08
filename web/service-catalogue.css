@@ -218,3 +218,5 @@ button.service-status:hover, button.service-edit:hover { background: #e7f3ef; co
   .service-config-grid,.service-config-three { grid-template-columns:minmax(0,1fr); }
   .service-config-wide { grid-column:auto; }
 }
+
+.service-visit-options { display:flex; flex-wrap:wrap; column-gap:20px; row-gap:8px; margin-top:8px; }

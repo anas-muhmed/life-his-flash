@@ -29,3 +29,9 @@ An authorized service administrator creates a revision through `POST /api/v1/adm
 `GET /api/v1/admin/services/:id/tariffs/history?groupId=...&businessDate=YYYY-MM-DD` returns `current`, up to 50 `scheduled`, and five `previous` revisions by default. `limit` controls previous results from 1 to 50. Pass `before` as the last displayed previous `effectiveFrom` to retrieve older entries, and `scheduledAfter` as the last displayed scheduled date to page future entries. `hasMorePrevious` and `hasMoreScheduled` signal additional rows. Business revisions are retained separately from technical audit history.
 
 Legacy standard, insurance/corporate and GST fields remain unchanged on `his.services`. They are not automatically assigned to a group or facility pricing context. Questions still requiring a business decision include retroactive corrections, how invoices choose a business date, pricing activation policy, organization-wide branches, and the integration of payer-specific pricing.
+
+## Integrated workspace save
+
+The service create and edit requests accept an optional `tariffs` array of `{groupId,effectiveFrom,amountMinor,active}`. Service fields, visit-type selections and every proposed tariff revision are written within the same tenant-local transaction. A duplicate date, unavailable group, invalid date or failed audit aborts the entire save. Existing clients may omit the array. The legacy tariff fields and billing lookup retain their established behavior.
+
+The facility matrix uses `GET /api/v1/admin/services/:id/tariffs/matrix`, which returns the authenticated facility's name, current facility date and enabled groups with their current revision and scheduled count. For a new service the client uses the reserved `new` identifier to load enabled groups without creating a service. Tariff history continues to use the revision history endpoint. Missing prices remain unconfigured; no legacy values are copied into the new pricing contexts.

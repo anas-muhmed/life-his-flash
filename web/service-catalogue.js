@@ -20,7 +20,7 @@ function minorUnits(value) {
 }
 
 export function installServiceCatalogue({api,esc,ic,btn,modalWrap,modalHead,openModal,rerender,mutate,MODALS,canWrite,isOpen}) {
-  let filters={}, catalogue, choices, selected, loading=false, error='', serial=0, timer, workspace=false, dirty=false, saving=false, groupManager=false, groups=[], editingGroup=null, groupSearch='';
+  let filters={}, catalogue, choices, selected, loading=false, error='', serial=0, timer, workspace=false, dirty=false, saving=false, groupManager=false, groups=[], editingGroup=null, groupSearch='', matrix=null, historyGroup=null, historyPrevious=[], historyScheduled=[], hasMoreHistory=false, hasMoreScheduled=false;
   const option=(value,text,current)=>`<option value="${esc(value)}" ${value===current?'selected':''}>${esc(text)}</option>`;
 
   async function refresh(next=filters) {
@@ -57,9 +57,14 @@ export function installServiceCatalogue({api,esc,ic,btn,modalWrap,modalHead,open
     await refresh({});
   }
 
-  function edit(row) {
-    selected=row;
-    workspace=true; dirty=false; rerender();
+  async function edit(row) {
+    if(loading) return;
+    loading=true;
+    try {
+      matrix=await api(servicePath+'/'+(row?.id??'new')+'/tariffs/matrix');
+      selected=row;workspace=true;dirty=false;historyGroup=null;historyPrevious=[];historyScheduled=[];rerender();
+    } catch(e) { alert('Could not load tariff configuration. '+e.message); }
+    finally { loading=false; }
   }
 
   const controls='h-8 w-full min-w-0 rounded-lg border border-slate-200 bg-white px-2 text-[12.5px] text-slate-800';
@@ -175,7 +180,7 @@ export function installServiceCatalogue({api,esc,ic,btn,modalWrap,modalHead,open
         <section class="border-t border-slate-100 py-3">
           <h2 class="mb-3 text-sm font-semibold text-slate-800">Applicability &amp; Processing</h2>
           <fieldset class="mb-3"><legend class="text-xs text-slate-600">Applicable Visit Type</legend>
-            <div class="mt-2 flex flex-wrap gap-x-5 gap-y-2">${choices.visitTypes.filter(v=>v.active || row.visitTypeIds?.includes(v.id)).map(v=>`<label class="flex items-center gap-2 text-sm"><input type="checkbox" name="visitTypeIds" value="${esc(v.id)}" ${row.visitTypeIds?.includes(v.id)?'checked':''}> ${esc(v.name)}${v.active?'':' (inactive)'}</label>`).join('')}</div>
+            <div class="service-visit-options">${choices.visitTypes.filter(v=>v.active || row.visitTypeIds?.includes(v.id)).map(v=>`<label class="flex items-center gap-2 text-sm"><input type="checkbox" name="visitTypeIds" value="${esc(v.id)}" ${row.visitTypeIds?.includes(v.id)?'checked':''}> ${esc(v.name)}${v.active?'':' (inactive)'}</label>`).join('')}</div>
             <p class="mt-1 text-xs text-slate-500">Leave unselected when applicability is unspecified.</p>
           </fieldset>
           <div class="service-config-grid service-config-four">
@@ -199,6 +204,16 @@ export function installServiceCatalogue({api,esc,ic,btn,modalWrap,modalHead,open
             ${input('Insurance / corporate tariff (₹)','insurance',rawAmount(row.insuranceMinor),amountAttrs)}
             ${select('GST % *','gstPercent',[0,5,12,18].map(n=>[String(n),n+'%']),row.gstPercent==null?undefined:String(row.gstPercent),'Select GST…',true)}
           </div>
+          <div class="mt-4"><p class="mb-2 text-sm font-semibold">Facility / Branch · ${esc(matrix?.facility??'')}</p>
+          ${matrix?.groups.length?`<label class="text-xs text-slate-600">Shared Effective From <input type="date" name="sharedEffective" min="${esc(matrix.today)}" value="${esc(matrix.today)}" class="${controls} mt-1" style="width:180px"></label>
+            <div class="service-table-wrap mt-3"><table class="service-table"><thead><tr><th>Tariff group</th><th>Current</th><th>Proposed ₹</th><th>Effective From</th><th>Change</th><th>Scheduled</th><th>History</th></tr></thead><tbody>
+            ${matrix.groups.map(g=>`<tr data-tariff-row="${esc(g.id)}"><td>${esc(g.name)}${g.available?'':' <small>· Unavailable</small>'}</td><td>${g.current?(g.current.active?money(g.current.amountMinor):'Inactive'):'Not configured'}</td>
+              <td><input aria-label="${esc(g.name)} proposed price" name="tariffAmount" ${g.available?'':'disabled'} class="${controls}" inputmode="decimal" pattern="[0-9]{1,8}([.][0-9]{1,2})?" placeholder="Unchanged"></td>
+              <td><input aria-label="${esc(g.name)} effective date" name="tariffDate" ${g.available?'':'disabled'} type="date" min="${esc(matrix.today)}" class="${controls}"></td>
+              <td><select aria-label="${esc(g.name)} change" name="tariffAction" ${g.available?'':'disabled'} class="${controls}"><option value="price">Set price</option><option value="inactive">Set inactive</option></select></td>
+              <td>${g.scheduled?g.scheduled+' scheduled':'—'}</td><td><button type="button" class="service-edit" data-tariff-history="${esc(g.id)}">History</button></td></tr>`).join('')}
+            </tbody></table></div>`:`<p class="text-sm text-slate-600">No tariff groups are enabled for this facility.</p><button type="button" data-tariff-groups class="service-edit mt-2">Manage tariff groups</button>`}
+          <div data-history-panel class="mt-3" aria-live="polite"></div></div>
         </section>
         <div class="sticky bottom-0 flex justify-end gap-2 border-t border-slate-100 bg-white px-2 py-3">
           <button type="button" data-service-cancel class="btn">Cancel</button><button class="service-add" type="submit">${row.id?'Save changes':'Create service'}</button>
@@ -231,6 +246,26 @@ export function installServiceCatalogue({api,esc,ic,btn,modalWrap,modalHead,open
     </section>`;
   }
 
+  async function showTariffHistory(groupId,page='initial') {
+    const panel=document.querySelector('[data-history-panel]');
+    if(!panel) return;
+    if(!selected) {panel.textContent='Save the service to view tariff history.';return;}
+    if(page==='initial') {historyGroup=groupId;historyPrevious=[];historyScheduled=[];}
+    const params=new URLSearchParams({groupId,businessDate:matrix.today});
+    if(page==='previous'&&historyPrevious.length) params.set('before',historyPrevious.at(-1).effectiveFrom);
+    if(page==='scheduled'&&historyScheduled.length) params.set('scheduledAfter',historyScheduled.at(-1).effectiveFrom);
+    panel.textContent='Loading tariff history…';
+    try {
+      const data=await api(servicePath+'/'+selected.id+'/tariffs/history?'+params);
+      if(historyGroup!==groupId||!workspace) return;
+      if(page!=='scheduled') {historyPrevious.push(...data.previous);hasMoreHistory=data.hasMorePrevious;}
+      if(page!=='previous') {historyScheduled.push(...data.scheduled);hasMoreScheduled=data.hasMoreScheduled;}
+      const group=matrix.groups.find(g=>g.id===groupId);
+      const item=(r,label)=>`<li>${esc(label)} · ${esc(r.effectiveFrom)} · ${r.active?money(r.amountMinor):'Inactive'}${r.createdUser?' · '+esc(r.createdUser):''}</li>`;
+      panel.innerHTML=`<h3 class="text-sm font-semibold">${esc(group.name)} · Tariff History</h3><ul class="mt-2 space-y-1 text-sm text-slate-600">${data.current?item(data.current,'Current'):'<li>Current · Not configured</li>'}${historyScheduled.map(r=>item(r,'Scheduled')).join('')}${historyPrevious.map(r=>item(r,'Previous')).join('')}</ul>${hasMoreHistory?'<button type="button" data-history-older class="service-edit mt-2">Older revisions</button>':''}${hasMoreScheduled?'<button type="button" data-history-scheduled class="service-edit mt-2">More scheduled</button>':''}`;
+    } catch(e) {panel.textContent='Could not load tariff history. '+e.message;}
+  }
+
   function applyFilters(control,key) {
     clearTimeout(timer);
     filters={...filters,[key]:control.value,page:1};
@@ -250,6 +285,7 @@ export function installServiceCatalogue({api,esc,ic,btn,modalWrap,modalHead,open
   document.addEventListener('change',event=>{
     if(!isOpen()) return;
     const control=event.target;
+    if(control.name==='tariffDate'||control.name==='sharedEffective') control.form.elements.sharedEffective?.setCustomValidity('');
     if(workspace && control.closest('[data-service-form]')) { dirty=true; control.dataset.touched='true'; }
     if(control.dataset.serviceFilter) applyFilters(control,control.dataset.serviceFilter);
     if(control.name==='departmentId'&&control.closest('[data-service-form]')) {
@@ -264,7 +300,10 @@ export function installServiceCatalogue({api,esc,ic,btn,modalWrap,modalHead,open
     if(!target) return;
     if(target.name==='service-category') applyFilters(target,'classification');
     const data=target.dataset;
-    if(data.tariffGroups!==undefined) { void loadTariffGroups().catch(e=>alert(e.message)); return; }
+    if(data.tariffGroups!==undefined) { if(workspace&&dirty&&!confirm('Discard unsaved changes?')) return;workspace=false;dirty=false; void loadTariffGroups().catch(e=>alert(e.message)); return; }
+    if(data.tariffHistory) { void showTariffHistory(data.tariffHistory);return; }
+    if(data.historyOlder!==undefined) { void showTariffHistory(historyGroup,'previous');return; }
+    if(data.historyScheduled!==undefined) { void showTariffHistory(historyGroup,'scheduled');return; }
     if(data.groupBack!==undefined) { groupManager=false;groupSearch='';rerender();return; }
     if(data.groupCancel!==undefined) { editingGroup=null;rerender();return; }
     if(data.groupEdit) { editingGroup=groups.find(g=>g.id===data.groupEdit);rerender();return; }
@@ -275,8 +314,8 @@ export function installServiceCatalogue({api,esc,ic,btn,modalWrap,modalHead,open
     if(data.serviceRetry!==undefined) void refresh();
     if(data.servicePage) void refresh({...filters,page:Number(data.servicePage)});
     if(!canWrite()||loading) return;
-    if(data.serviceAdd!==undefined) edit();
-    if(data.serviceEdit) edit(catalogue.items.find(row=>row.id===data.serviceEdit));
+    if(data.serviceAdd!==undefined) void edit();
+    if(data.serviceEdit) void edit(catalogue.items.find(row=>row.id===data.serviceEdit));
     if(data.serviceStatus) {
       const row=catalogue.items.find(row=>row.id===data.serviceStatus);
       void mutate(servicePath+'/'+row.id+'/status',{active:!row.active,revision:row.revision},refresh,'Service status saved');
@@ -312,6 +351,20 @@ export function installServiceCatalogue({api,esc,ic,btn,modalWrap,modalHead,open
       sendToPatient:selected && selected.sendToPatient==null && !form.elements.sendToPatient.dataset.touched ? null : values.sendToPatient==='on',
       isExternal:selected && selected.isExternal==null && !form.elements.isExternal.dataset.touched ? null : values.isExternal==='on',
     };
+    body.tariffs=[];
+    for(const row of form.querySelectorAll('[data-tariff-row]')) {
+      if(row.querySelector('[name=tariffAction]').disabled) continue;
+      const amount=row.querySelector('[name=tariffAmount]').value.trim();
+      const action=row.querySelector('[name=tariffAction]').value;
+      if(!amount&&action==='price') continue;
+      const effectiveFrom=row.querySelector('[name=tariffDate]').value||values.sharedEffective;
+      if(!effectiveFrom) {form.elements.sharedEffective.setCustomValidity('Choose an effective date.');form.elements.sharedEffective.reportValidity();return;}
+      form.elements.sharedEffective.setCustomValidity('');
+      const amountMinor=action==='inactive'?null:minorUnits(amount);
+      const existing=matrix.groups.find(group=>group.id===row.dataset.tariffRow);
+      if(existing.current && !existing.scheduled && existing.current.active===(action==='price') && existing.current.amountMinor===amountMinor) continue;
+      body.tariffs.push({groupId:row.dataset.tariffRow,effectiveFrom,amountMinor,active:action==='price'});
+    }
     if(selected) body.revision=selected.revision;
     if(saving) return;
     saving=true;
