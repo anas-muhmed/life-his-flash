@@ -20,7 +20,7 @@ function minorUnits(value) {
 }
 
 export function installServiceCatalogue({api,esc,ic,btn,modalWrap,modalHead,openModal,rerender,mutate,MODALS,canWrite,isOpen}) {
-  let filters={}, catalogue, choices, selected, loading=false, error='', serial=0, timer, workspace=false, dirty=false, saving=false;
+  let filters={}, catalogue, choices, selected, loading=false, error='', serial=0, timer, workspace=false, dirty=false, saving=false, groupManager=false, groups=[], editingGroup=null, groupSearch='';
   const option=(value,text,current)=>`<option value="${esc(value)}" ${value===current?'selected':''}>${esc(text)}</option>`;
 
   async function refresh(next=filters) {
@@ -66,6 +66,7 @@ export function installServiceCatalogue({api,esc,ic,btn,modalWrap,modalHead,open
   const textCell=(value,cls='')=>`<span class="block truncate ${cls}" tabindex="0" title="${esc(value)}">${esc(value)}</span>`;
 
   function heading() {
+    if(groupManager) return `<header class="service-heading"><h1>Tariff Groups</h1></header>`;
     if(workspace) return `<header class="service-heading"><h1>${selected?'Edit service':'Create service'}</h1></header>`;
     const counts=catalogue?[
       ['Total',catalogue.active+catalogue.inactive,''],
@@ -105,6 +106,7 @@ export function installServiceCatalogue({api,esc,ic,btn,modalWrap,modalHead,open
   }
 
   function view() {
+    if(groupManager) return groupView();
     if(workspace) return workspaceView();
     const data=catalogue??{items:[],page:1,pageSize:50,total:0};
     const selectedCategory=filters.classification??'';
@@ -122,7 +124,7 @@ export function installServiceCatalogue({api,esc,ic,btn,modalWrap,modalHead,open
           </div>
           <select id="service-department-filter" aria-label="Filter by department" data-service-filter="departmentId" class="service-control">${option('','All departments',filters.departmentId??'')}${choices.departments.map(d=>option(d.id,d.name,filters.departmentId)).join('')}</select>
           <select id="service-status-filter" aria-label="Filter by status" data-service-filter="active" class="service-control">${[['','All statuses'],['true','Active'],['false','Inactive']].map(([id,label])=>option(id,label,filters.active??'')).join('')}</select>
-          ${canWrite()?`<div class="category-filter-actions"><button class="service-add" type="button" data-service-add>${ic('plus','h-4 w-4')}Add service</button></div>`:''}
+          ${canWrite()?`<div class="category-filter-actions"><button class="btn" type="button" data-tariff-groups>Tariff groups</button><button class="service-add" type="button" data-service-add>${ic('plus','h-4 w-4')}Add service</button></div>`:''}
         </div>
       </div>
       ${error?`<div class="p-4 text-sm text-rose-700" role="alert">${error} <button type="button" class="underline" data-service-retry>Retry</button></div>`:''}
@@ -172,6 +174,10 @@ export function installServiceCatalogue({api,esc,ic,btn,modalWrap,modalHead,open
         </section>
         <section class="border-t border-slate-100 py-3">
           <h2 class="mb-3 text-sm font-semibold text-slate-800">Applicability &amp; Processing</h2>
+          <fieldset class="mb-3"><legend class="text-xs text-slate-600">Applicable Visit Type</legend>
+            <div class="mt-2 flex flex-wrap gap-x-5 gap-y-2">${choices.visitTypes.filter(v=>v.active || row.visitTypeIds?.includes(v.id)).map(v=>`<label class="flex items-center gap-2 text-sm"><input type="checkbox" name="visitTypeIds" value="${esc(v.id)}" ${row.visitTypeIds?.includes(v.id)?'checked':''}> ${esc(v.name)}${v.active?'':' (inactive)'}</label>`).join('')}</div>
+            <p class="mt-1 text-xs text-slate-500">Leave unselected when applicability is unspecified.</p>
+          </fieldset>
           <div class="service-config-grid service-config-four">
             ${select('Applicable Gender','applicableGender',[['Female','Female'],['Male','Male'],['Other','Other']],row.applicableGender,'Unspecified')}
             ${[['autoProcessable','Auto Processable'],['sendToPatient','Send to Patient'],['isExternal','Is External']].map(([name,label])=>`<label class="flex min-h-8 items-center gap-2 text-sm"><input type="checkbox" name="${name}" ${row[name]===true?'checked':''}> ${label}</label>`).join('')}
@@ -200,6 +206,31 @@ export function installServiceCatalogue({api,esc,ic,btn,modalWrap,modalHead,open
       </form></section>`;
   }
 
+  async function loadTariffGroups() {
+    const data=await api(servicePath+'/tariff-groups');
+    groups=data.items; groupManager=true; editingGroup=null; rerender();
+  }
+  function groupView() {
+    const row=editingGroup??{};
+    const visible=groups;
+    return `<section class="rounded-xl border border-slate-200 bg-white p-5" aria-label="Tariff group management">
+      <button type="button" data-group-back class="mb-3 text-sm text-teal-700">← Back to Services &amp; Tariff Master</button>
+      <form data-group-form class="service-config-grid service-config-four border-t border-slate-100 py-3">
+        <label class="text-xs text-slate-600">Code *<input required name="code" maxlength="32" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" value="${esc(row.code??'')}" class="${controls} mt-1"></label>
+        <label class="text-xs text-slate-600">Name *<input required name="name" maxlength="100" value="${esc(row.name??'')}" class="${controls} mt-1"></label>
+        <label class="text-xs text-slate-600">Sort order<input required type="number" name="sortOrder" min="0" max="2147483647" value="${row.sortOrder??0}" class="${controls} mt-1"></label>
+        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="active" ${row.active!==false?'checked':''}> Active</label>
+        <div><button type="submit" class="service-add">${row.id?'Save group':'Add group'}</button> ${row.id?'<button type="button" data-group-cancel class="btn">Cancel edit</button>':''}</div>
+      </form>
+      <label class="block max-w-sm text-xs text-slate-600">Search groups<input name="groupSearch" value="${esc(groupSearch)}" class="${controls} mt-1" placeholder="Search code or name"></label>
+      <form data-availability-form class="mt-4"><p class="mb-2 text-sm font-semibold">Available at this facility</p>
+        <div class="overflow-x-auto"><table class="service-table"><thead><tr><th>Available</th><th>Code</th><th>Group</th><th>Order</th><th>Status</th><th></th></tr></thead><tbody>
+        ${visible.map(g=>`<tr ${((g.code+' '+g.name).toLowerCase().includes(groupSearch.toLowerCase()))?'':'hidden'}><td><input type="checkbox" name="groupIds" value="${esc(g.id)}" ${g.available&&g.active?'checked':''} ${g.active?'':'disabled'} aria-label="${esc(g.name)} available"></td><td>${esc(g.code)}</td><td>${esc(g.name)}</td><td>${g.sortOrder}</td><td>${g.active?'Active':'Inactive'}</td><td><button type="button" class="service-edit" data-group-edit="${esc(g.id)}">Edit</button></td></tr>`).join('')}
+        </tbody></table></div><button class="service-add mt-3" type="submit">Save availability</button>
+      </form>
+    </section>`;
+  }
+
   function applyFilters(control,key) {
     clearTimeout(timer);
     filters={...filters,[key]:control.value,page:1};
@@ -209,6 +240,10 @@ export function installServiceCatalogue({api,esc,ic,btn,modalWrap,modalHead,open
   }
 
   document.addEventListener('input',event=>{
+    if(groupManager && event.target.name==='groupSearch') {
+      groupSearch=event.target.value;
+      document.querySelectorAll('[data-availability-form] tbody tr').forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(groupSearch.toLowerCase()));
+    }
     if(workspace && event.target.closest('[data-service-form]')) dirty=true;
     if(isOpen()&&event.target.id==='service-search') applyFilters(event.target,'q');
   });
@@ -229,6 +264,10 @@ export function installServiceCatalogue({api,esc,ic,btn,modalWrap,modalHead,open
     if(!target) return;
     if(target.name==='service-category') applyFilters(target,'classification');
     const data=target.dataset;
+    if(data.tariffGroups!==undefined) { void loadTariffGroups().catch(e=>alert(e.message)); return; }
+    if(data.groupBack!==undefined) { groupManager=false;groupSearch='';rerender();return; }
+    if(data.groupCancel!==undefined) { editingGroup=null;rerender();return; }
+    if(data.groupEdit) { editingGroup=groups.find(g=>g.id===data.groupEdit);rerender();return; }
     if(data.serviceCancel!==undefined) {
       if(dirty&&!confirm('Discard unsaved changes?')) return;
       workspace=false; dirty=false; rerender(); return;
@@ -245,6 +284,20 @@ export function installServiceCatalogue({api,esc,ic,btn,modalWrap,modalHead,open
   });
   document.addEventListener('submit',event=>{
     const form=event.target;
+    if(form.matches('[data-group-form]')) {
+      event.preventDefault(); if(!isOpen()||!canWrite()||saving) return;
+      const data=Object.fromEntries(new FormData(form));const body={code:data.code.toUpperCase(),name:data.name,sortOrder:Number(data.sortOrder),active:data.active==='on'};
+      if(editingGroup) body.revision=editingGroup.revision;
+      saving=true; form.querySelector('[type=submit]').disabled=true;
+      void api(servicePath+'/tariff-groups'+(editingGroup?'/'+editingGroup.id:''),{body}).then(loadTariffGroups).catch(e=>{alert(e.message);form.querySelector('[type=submit]').disabled=false;}).finally(()=>saving=false);
+      return;
+    }
+    if(form.matches('[data-availability-form]')) {
+      event.preventDefault(); if(!isOpen()||!canWrite()||saving) return;
+      const groupIds=new FormData(form).getAll('groupIds');saving=true; form.querySelector('[type=submit]').disabled=true;
+      void api(servicePath+'/tariff-groups/availability',{body:{groupIds}}).then(loadTariffGroups).catch(e=>{alert(e.message);form.querySelector('[type=submit]').disabled=false;}).finally(()=>saving=false);
+      return;
+    }
     if(!form.matches('[data-service-form]')) return;
     event.preventDefault();
     if(!isOpen()||!canWrite()) return;
@@ -253,6 +306,7 @@ export function installServiceCatalogue({api,esc,ic,btn,modalWrap,modalHead,open
       code:values.code,name:values.name,classification:values.classification,departmentId:values.departmentId,
       centerId:values.centerId,groupId:values.groupId||null,standardMinor:minorUnits(values.standard),
       insuranceMinor:values.insurance?minorUnits(values.insurance):null,gstPercent:Number(values.gstPercent),active:values.active==='on',
+      visitTypeIds:new FormData(form).getAll('visitTypeIds'),
       serviceCategory:values.serviceCategory||null,applicableGender:values.applicableGender||null,cptCode:values.cptCode||null,
       sortOrder:values.sortOrder===''?null:Number(values.sortOrder),autoProcessable:selected && selected.autoProcessable==null && !form.elements.autoProcessable.dataset.touched ? null : values.autoProcessable==='on',
       sendToPatient:selected && selected.sendToPatient==null && !form.elements.sendToPatient.dataset.touched ? null : values.sendToPatient==='on',

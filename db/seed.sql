@@ -4,6 +4,10 @@ INSERT INTO his.facilities SELECT * FROM (VALUES
   ('BRANCH', 'Synthetic Branch', 'Asia/Kolkata')) v(facility_id,name,time_zone)
 WHERE v.facility_id='MAIN' OR current_setting('lifehis.single_site_fixtures',true) IS DISTINCT FROM 'on'
 ON CONFLICT DO NOTHING;
+INSERT INTO his.tariff_groups(facility_id,code,name,sort_order)
+SELECT f.id,g.code,g.name,g.position FROM his.facilities f
+CROSS JOIN (VALUES ('GENERAL','General',1),('DELUXE','Deluxe',2),('AC','AC',3)) g(code,name,position)
+ON CONFLICT(facility_id,code) DO NOTHING;
 INSERT INTO his.departments (facility_id,id,name,token_prefix) SELECT * FROM (VALUES
   ('MAIN','D02','Cardiology','C'), ('MAIN','D01','General Medicine','M'),
   ('MAIN','D99','Inactive Demo Clinic','X'), ('BRANCH','D02','Cardiology','C')) v(facility_id,id,name,token_prefix)

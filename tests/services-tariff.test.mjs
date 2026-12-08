@@ -22,9 +22,10 @@ test('Service catalogue preserves legacy rows and enforces facility, revision, c
  const billing=await group('SV-BILL','Billing Group');
  const input={code:'SV-001',name:'Synthetic Lab Review',classification:'lab',departmentId:department.id,
   centerId:department.centerId,groupId:linked.id,standardMinor:12550,insuranceMinor:null,gstPercent:0,active:true,
-  serviceCategory:'single',applicableGender:'Other',cptCode:'00123',sortOrder:7,autoProcessable:true,sendToPatient:true,isExternal:true};
+  visitTypeIds:['VT1','VT2'],serviceCategory:'single',applicableGender:'Other',cptCode:'00123',sortOrder:7,autoProcessable:true,sendToPatient:true,isExternal:true};
  assert.equal((await call(reception,path,input)).statusCode,403);
  assert.equal((await call(admin,path,{...input,classification:'laboratory'})).statusCode,400);
+ assert.equal((await call(admin,path,{...input,visitTypeIds:['NOT-FOUND']})).statusCode,409);
  assert.equal((await call(admin,path,{...input,standardMinor:125.5})).statusCode,400);
  assert.equal((await call(admin,path,{...input,groupId:billing.id})).statusCode,409);
  assert.equal((await call(admin,path,{...input,centerId:remoteCenter})).statusCode,409);
@@ -50,6 +51,7 @@ test('Service catalogue preserves legacy rows and enforces facility, revision, c
  assert.equal(row.id,created.id);
  assert.equal(row.groupId,linked.id);
  assert.equal(row.standardMinor,12550);
+ assert.deepEqual(row.visitTypeIds,['VT1','VT2']);
  assert.equal(row.serviceCategory,'single');
  assert.equal(row.applicableGender,'Other');
  assert.equal(row.cptCode,'00123');
@@ -58,6 +60,22 @@ test('Service catalogue preserves legacy rows and enforces facility, revision, c
  assert.equal(row.sendToPatient,true);
  assert.equal(row.isExternal,true);
  assert.equal(expect(await call(admin,path+'?classification=radiology&q=Lab+Review'),200).total,0);
+ const tariffGroups=expect(await call(admin,path+'/tariff-groups'),200).items;
+ assert.deepEqual(tariffGroups.map(g=>g.code),['GENERAL','DELUXE','AC']);
+ const chosen=tariffGroups[0];
+ expect(await call(admin,path+'/tariff-groups/availability',{groupIds:[chosen.id]}),200);
+ assert.equal(expect(await call(admin,path+'/tariff-groups'),200).items[0].available,true);
+ assert.equal((await call(reception,path+'/tariff-groups/availability',{groupIds:[chosen.id]})).statusCode,403);
+ assert.equal((await call(other,path+'/tariff-groups/availability',{groupIds:[chosen.id]})).statusCode,409);
+ assert.equal((await call(admin,path+'/tariff-groups/availability',{groupIds:[chosen.id,chosen.id]})).statusCode,400);
+ assert.equal((await call(admin,path+'/tariff-groups',{code:'GENERAL',name:'Duplicate',sortOrder:1,active:true})).statusCode,409);
+ const added=expect(await call(admin,path+'/tariff-groups',{code:'TEST',name:'Test group',sortOrder:4,active:true}),201);
+ expect(await call(admin,path+'/tariff-groups/'+added.id,{code:'TEST',name:'Test group revised',sortOrder:4,active:false,revision:0}),200);
+ assert.equal(expect(await call(admin,path+'/tariff-groups'),200).items.find(g=>g.id===added.id).active,false);
+ const {rows:[audit]}=await run.admin.query(`SELECT
+  (SELECT count(*)::int FROM his.z_tariff_groups WHERE actor_id='IT01' AND after->>'id'=$1) AS groups,
+  (SELECT count(*)::int FROM his.z_facility_tariff_groups WHERE actor_id='IT01' AND after->>'tariff_group_id'=$2) AS mappings`,[added.id,chosen.id]);
+ assert.deepEqual(audit,{groups:2,mappings:1});
  const role=expect(await call(admin,'/api/v1/admin/audit?source=his.services'),200).items;
  const events=role.filter(event=>event.after?.code===input.code);
  assert.deepEqual(events.map(e=>e.action).sort(),['INSERT','UPDATE','UPDATE']);

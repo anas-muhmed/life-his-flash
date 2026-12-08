@@ -2,6 +2,7 @@ import { Type, type Static } from '@sinclair/typebox';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { Database, Queryable } from './db.js';
 import { DomainError, type Staff } from './domain.js';
+import { AdministrationConfiguration } from './services/admin-configuration.js';
 import { serviceCataloguePermissions as permissions } from './features.js';
 
 const exact={additionalProperties:false};
@@ -25,6 +26,7 @@ const fields={
   autoProcessable:Type.Optional(Type.Union([Type.Boolean(),Type.Null()])),
   sendToPatient:Type.Optional(Type.Union([Type.Boolean(),Type.Null()])),
   isExternal:Type.Optional(Type.Union([Type.Boolean(),Type.Null()])),
+  visitTypeIds:Type.Optional(Type.Array(recordId,{uniqueItems:true,maxItems:100})),
 };
 const create=Type.Object(fields,exact);
 const edit=Type.Object({...fields,revision},exact);
@@ -84,7 +86,7 @@ async function save(db:Database,facility:string,input:Fields|Static<typeof statu
         input.standardMinor,input.insuranceMinor,input.gstPercent,input.active,
         JSON.stringify(Object.fromEntries(Object.entries(input).filter(([key])=>
           ['serviceCategory','applicableGender','cptCode','sortOrder','autoProcessable','sendToPatient','isExternal'].includes(key))))];
-      return (await tx.query(id?`
+      const [saved]=await tx.query<{id:string;revision:number}>(id?`
         UPDATE his.services SET code=$3,name=$4,classification=$5,department_id=$6,service_center_id=$7,
           service_group_id=$8,standard_minor=$9,insurance_minor=$10,gst_percent=$11,active=$12,
           service_category=CASE WHEN $13::jsonb ? 'serviceCategory' THEN $13::jsonb->>'serviceCategory' ELSE service_category END,
@@ -98,7 +100,24 @@ async function save(db:Database,facility:string,input:Fields|Static<typeof statu
         INSERT INTO his.services(facility_id,id,code,name,classification,department_id,service_center_id,service_group_id,
           standard_minor,insurance_minor,gst_percent,active,service_category,applicable_gender,cpt_code,sort_order,auto_processable,send_to_patient,is_external)
         VALUES($1,coalesce($2,'S'||upper(replace(gen_random_uuid()::text,'-',''))),$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb->>'serviceCategory',$13::jsonb->>'applicableGender',$13::jsonb->>'cptCode',($13::jsonb->>'sortOrder')::int,($13::jsonb->>'autoProcessable')::boolean,($13::jsonb->>'sendToPatient')::boolean,($13::jsonb->>'isExternal')::boolean)
-        RETURNING id,revision`,values))[0];
+        RETURNING id,revision`,values);
+      if(input.visitTypeIds!==undefined) {
+        const visits=await tx.query<{id:string;builtin:boolean;active:boolean}>(`SELECT id,true AS builtin,true AS active FROM his.visit_types
+          UNION ALL SELECT id,false AS builtin,active FROM his.hospital_visit_types WHERE facility_id=$1 AND builtin_id IS NULL`,[facility]);
+        const previous=await tx.query<{visit_id:string}>('SELECT visit_id FROM his.service_visit_types WHERE facility_id=$1 AND service_id=$2',[facility,saved.id]);
+        const prior=new Set(previous.map(item=>item.visit_id));
+        for(const visitId of input.visitTypeIds) {
+          const visit=visits.find(item=>item.id===visitId);
+          if(!visit || (!visit.active && !prior.has(visitId))) throw catalogueError(409,'VISIT_TYPE_UNAVAILABLE','Choose an available visit type.');
+        }
+        await tx.query('DELETE FROM his.service_visit_types WHERE facility_id=$1 AND service_id=$2 AND NOT (visit_id=ANY($3::text[]))',[facility,saved.id,input.visitTypeIds]);
+        for(const visitId of input.visitTypeIds) if(!prior.has(visitId)) {
+          const visit=visits.find(item=>item.id===visitId)!;
+          await tx.query(`INSERT INTO his.service_visit_types(facility_id,service_id,visit_id,builtin_id,custom_id)
+            VALUES($1,$2,$3,$4,$5)`,[facility,saved.id,visitId,visit.builtin?visitId:null,visit.builtin?null:visitId]);
+        }
+      }
+      return saved;
     });
   } catch(error) {
     const {constraint}=error as {constraint?:string};
@@ -121,6 +140,7 @@ export function registerServiceCatalogue(app:FastifyInstance,db:Database,
         SELECT s.id,s.code,s.name,s.classification,s.active,s.revision,s.standard_minor AS "standardMinor",
           s.insurance_minor AS "insuranceMinor",s.gst_percent AS "gstPercent",s.department_id AS "departmentId",
           s.service_center_id AS "centerId",s.service_group_id AS "groupId",
+          ARRAY(SELECT sv.visit_id FROM his.service_visit_types sv WHERE (sv.facility_id,sv.service_id)=(s.facility_id,s.id) ORDER BY sv.visit_id) AS "visitTypeIds",
           s.service_category AS "serviceCategory",s.applicable_gender AS "applicableGender",s.cpt_code AS "cptCode",
           s.sort_order AS "sortOrder",s.auto_processable AS "autoProcessable",s.send_to_patient AS "sendToPatient",s.is_external AS "isExternal",
           d.name AS "departmentName",c.name AS "centerName",g.name AS "groupName"
@@ -141,7 +161,7 @@ export function registerServiceCatalogue(app:FastifyInstance,db:Database,
   });
   app.get(path+'/options',async request=>{
     const {facilityId}=await staff(request,permissions.view);
-    const [departments,centers,groups]=await Promise.all([
+    const [departments,centers,groups,visitTypes]=await Promise.all([
       db.query('SELECT id,name,active,service_center_id AS "centerId" FROM his.departments WHERE facility_id=$1 ORDER BY name,id',[facilityId]),
       db.query('SELECT id,name,code,active FROM his.service_centers WHERE facility_id=$1 ORDER BY name,id',[facilityId]),
       db.query(`WITH RECURSIVE tree AS (
@@ -150,8 +170,60 @@ export function registerServiceCatalogue(app:FastifyInstance,db:Database,
         SELECT g.id,g.active,t.path||' › '||g.name FROM his.administration_groups g JOIN tree t ON g.parent_id=t.id
           WHERE g.facility_id=$1 AND g.group_type='Service Group'
       ) SELECT id,active,path AS name FROM tree ORDER BY path,id`,[facilityId]),
+      new AdministrationConfiguration(db).visits(facilityId),
     ]);
-    return {departments,centers,groups};
+    return {departments,centers,groups,visitTypes};
+  });
+  const groupInput=Type.Object({code:Type.String({minLength:1,maxLength:32,pattern:'^[A-Z0-9]+(-[A-Z0-9]+)*$'}),
+    name:Type.String({minLength:1,maxLength:100}),sortOrder:Type.Integer({minimum:0,maximum:2147483647}),
+    active:Type.Boolean(),revision:Type.Optional(revision)},exact);
+  app.get(path+'/tariff-groups',async request=>{
+    const {facilityId}=await staff(request,permissions.view);
+    const items=await db.query(`SELECT g.id,g.code,g.name,g.sort_order AS "sortOrder",g.active,g.revision,
+      coalesce(m.active,false) AS available FROM his.tariff_groups g
+      LEFT JOIN his.facility_tariff_groups m ON (m.facility_id,m.tariff_group_id)=(g.facility_id,g.id)
+      WHERE g.facility_id=$1 ORDER BY g.sort_order,g.code`,[facilityId]);
+    return {items,facilityId};
+  });
+  app.post<{Body:Static<typeof groupInput>}>(path+'/tariff-groups',{schema:{body:groupInput}},async(request,reply)=>{
+    const {facilityId}=await staff(request,permissions.write);
+    const input=request.body;
+    if(!input.name.trim()) throw catalogueError(400,'INVALID_TARIFF_GROUP','Enter a group name.');
+    try {
+      const result=await db.transaction(async tx=>(await tx.query(`INSERT INTO his.tariff_groups(facility_id,code,name,sort_order,active)
+        VALUES($1,$2,$3,$4,$5) RETURNING id,revision`,[facilityId,input.code,input.name.trim(),input.sortOrder,input.active]))[0]);
+      return reply.code(201).send(result);
+    } catch(error) {
+      if((error as {code?:string}).code==='23505') throw catalogueError(409,'DUPLICATE_TARIFF_GROUP','This tariff group code already exists.');
+      throw error;
+    }
+  });
+  app.post<{Params:{id:string};Body:Static<typeof groupInput>}>(path+'/tariff-groups/:id',{schema:{params:Type.Object({id:uuid},exact),body:groupInput}},async request=>{
+    const {facilityId}=await staff(request,permissions.write);const input=request.body;
+    if(input.revision===undefined || !input.name.trim()) throw catalogueError(400,'INVALID_TARIFF_GROUP','Enter a name and revision.');
+    try { return await db.transaction(async tx=>{
+      const [result]=await tx.query(`UPDATE his.tariff_groups SET code=$3,name=$4,sort_order=$5,active=$6,revision=revision+1
+        WHERE facility_id=$1 AND id=$2::uuid AND revision=$7 RETURNING id,revision`,[facilityId,request.params.id,input.code,input.name.trim(),input.sortOrder,input.active,input.revision]);
+      if(!result) throw catalogueError(409,'TARIFF_GROUP_CHANGED','Group not found or changed. Refresh and try again.');
+      return result;
+    }); } catch(error) {
+      if((error as {code?:string}).code==='23505') throw catalogueError(409,'DUPLICATE_TARIFF_GROUP','This tariff group code already exists.');
+      throw error;
+    }
+  });
+  const availability=Type.Object({groupIds:Type.Array(uuid,{uniqueItems:true,maxItems:200})},exact);
+  app.post<{Body:Static<typeof availability>}>(path+'/tariff-groups/availability',{schema:{body:availability}},async request=>{
+    const {facilityId}=await staff(request,permissions.write);const ids=request.body.groupIds;
+    return db.transaction(async tx=>{
+      await tx.query('SELECT pg_advisory_xact_lock(hashtext($1))',['tariff-availability:'+facilityId]);
+      const groups=await tx.query<{id:string;active:boolean}>('SELECT id,active FROM his.tariff_groups WHERE facility_id=$1 AND id=ANY($2::uuid[]) FOR SHARE',[facilityId,ids]);
+      if(groups.length!==ids.length || groups.some(g=>!g.active)) throw catalogueError(409,'TARIFF_GROUP_UNAVAILABLE','Choose active tariff groups in your facility.');
+      await tx.query(`UPDATE his.facility_tariff_groups SET active=false WHERE facility_id=$1 AND active AND NOT (tariff_group_id=ANY($2::uuid[]))`,[facilityId,ids]);
+      await tx.query(`INSERT INTO his.facility_tariff_groups(facility_id,tariff_group_id,active)
+        SELECT $1,id,true FROM his.tariff_groups WHERE facility_id=$1 AND id=ANY($2::uuid[])
+        ON CONFLICT(facility_id,tariff_group_id) DO UPDATE SET active=true WHERE NOT his.facility_tariff_groups.active`,[facilityId,ids]);
+      return {saved:true};
+    });
   });
   app.post<{Body:Fields}>(path,{schema:{body:create}},async (request,reply)=>{
     const {facilityId}=await staff(request,permissions.write);
