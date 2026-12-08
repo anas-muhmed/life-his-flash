@@ -1,3 +1,4 @@
+import {logoMark, productName} from './zoe-brand.js';
 import {
   createIcons, Activity, BedDouble, BookOpenText, ChevronDown, FileText, Folder, FolderOpen, FolderTree, ListTree, Plus, Building2, CalendarDays, Check, ChevronLeft, ChevronRight, CircleHelp, ClipboardList,
   FolderPlus, FolderPen, NotebookTabs, NotebookPen, Eraser, CircleAlert, FileDown, FileSpreadsheet, FilePenLine, FilePlus2, RotateCcw, Lock, GitBranch, Layers, Save, MapPin, Lightbulb, Landmark, ChevronsUpDown, ChevronsDownUp, SearchX, X, KeySquare,
@@ -43,7 +44,7 @@ export function shortcutList(name, shortcuts) {
     }).join('')}
   </ul>`;
 }
-export const logo = () => `<span class="logo-mark">${ic('activity')}</span><span class="min-w-0"><strong class="block truncate text-[13px]">LIFE HIS Flash</strong><span class="block text-[9px] font-semibold tracking-[.18em] text-slate-500">HOSPITAL OS</span></span>`;
+export const logo = () => `${logoMark()}<span class="min-w-0"><strong class="block truncate text-[14px]">${productName}</strong><span class="block text-[9px] font-semibold tracking-[.18em] text-slate-500">HOSPITAL OS</span></span>`;
 export const inr = minor => minor == null ? '—' : new Intl.NumberFormat('en-IN',{ style:'currency', currency:'INR', maximumFractionDigits:minor % 100 ? 2 : 0, minimumFractionDigits:0 }).format(minor / 100);
 export const drawIcons = () => createIcons({icons,attrs:{'stroke-width':1.9}});
 export const cardHead = (title, caption, chip = '') => `<div class="card-heading"><div><h2 class="font-semibold">${esc(title)}</h2><p class="mt-1 text-[11.5px] text-slate-500">${esc(caption)}</p></div>${chip ? `<span class="badge whitespace-nowrap">${esc(chip)}</span>` : ''}</div>`;

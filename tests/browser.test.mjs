@@ -28,7 +28,7 @@ test('staff browser registration, handoffs and search persist across isolated se
       if (new URL(request.url()).origin!==origin) external.push(new URL(request.url()).origin);
     });
     await page.goto(origin+'/#'+route);
-    await page.getByRole('heading',{name:'Staff sign-in'}).waitFor();
+    await page.getByRole('heading',{name:'Sign in to Zoe HIS'}).waitFor();
     await page.getByLabel('Staff username or email').fill(alias+'@lifehis.test');
     await page.getByLabel('Password').fill(run.staff[alias+'@lifehis.test']);
     await page.getByRole('button',{name:'Sign in',exact:true}).click();

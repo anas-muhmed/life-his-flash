@@ -16,7 +16,7 @@ if(!block) throw new Error('Cannot locate v16 Administration source');
 const featureHeading=segment(block[1],
   '  <div class="mb-3 flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3"><span class="flex h-10',
   '  ${admFeatureBody(t)}');
-const script=block[1]
+let script=block[1]
   .replace(featureHeading,'  ${t === serviceMaster ? serviceCatalogue.heading() : `'+featureHeading.trimEnd()+'`}\n')
   .replace('const canRoute =','let canRoute =')
   .replace('const admOk =','let admOk =')
@@ -80,6 +80,13 @@ const groupUi=segment(v18,'const GM_TYPES =','  const rec = { gtype: F.gtype')
   .replace('Administration · Group Master · applies to all branches','Administration · Group Master · current facility')
   .replace('let x = g, n = 0; while (x && n++ < 40)', 'let x = g; while (x)')
   .replace('while (g && g.parentId && d < 40)', 'while (g && g.parentId)');
+script=script.replace(/const LOGO_MARK = `[^\n]*`;/, 'const LOGO_MARK = logoMark();')
+  .replace('LIFE HIS <span class="text-brand">Flash</span>', '${productName}')
+  .replace('<aside class="flex h-full shrink-0', '<aside class="zoe-sidebar flex h-full shrink-0')
+  .replace('on ? "bg-teal-50 text-teal-800"', 'on ? "zoe-nav-current"')
+  .replace('class="flex-1 truncate text-left"', 'class="zoe-nav-label flex-1 text-left"')
+  .replace('<header class="', '<header class="zoe-header ')
+  .replace('<div class="flex h-screen w-full overflow-hidden">', '<div class="zoe-shell flex h-screen w-full overflow-hidden">');
 const groupMaster=`function installGroupMaster({save,canWrite}) {
   let DB={groups:[],ledgers:[]};
   const accL=id=>DB.ledgers.find(ledger=>ledger.id===id);
@@ -110,10 +117,14 @@ await writeFile('web/reference-generated/admin.js',script+'\n' + groupMaster + '
 await writeFile('web/reference-generated/admin.css','@import "tailwindcss" source(none);\n@source "./admin.js";\n@source "../administration-views.js";\n'+styles);
 
 const company=source.split('const SA = (() => {')[1];
-const brand=segment(source,'const LOGO_MARK =','\nconst NAV =');
+const brand=segment(source,'const LOGO_MARK =','\nconst NAV =').replace(/const LOGO_MARK = `[^\n]*`;/, 'const LOGO_MARK = logoMark();');
 const sidebar=segment(source,'function sidebar() {','\nfunction header()')
   .replace('data-act="go" data-to="dashboard"','data-act="go" data-to="superadmin"')
   .replace('const on = S.route === n.id;', 'const on = true;')
+  .replace('<aside class="flex h-full shrink-0', '<aside class="zoe-sidebar flex h-full shrink-0')
+  .replace('on ? "bg-teal-50 text-teal-800"', 'on ? "zoe-nav-current"')
+  .replace('class="flex-1 truncate text-left"', 'class="zoe-nav-label flex-1 text-left"')
+  .replace('LIFE HIS <span class="text-brand">Flash</span>', '${productName}').replace('Hospital OS</div>', 'Company workspace</div>')
   .replace(/    <div class="\$\{c \? "px-3" : "px-3"\} pt-3">[\s\S]*?<\/div>\n(?=    <nav)/,'')
   .replace('title="Switch user (prototype)"','title="Sign out" aria-label="Sign out"');
 const companyHelpers=[

@@ -7,6 +7,8 @@ import '@fontsource/inter/latin-600.css';
 import '@fontsource/inter/latin-700.css';
 import '@fontsource/jetbrains-mono/latin-500.css';
 import './admin.css';
+import '../zoe-brand.css';
+import {beginAuroraLoading,logoMark,productName} from '../zoe-brand.js';
 import {createIcons,icons} from 'lucide';
 import {api,setApiStaff} from '../http.js';
 import {installServiceCatalogue,serviceMaster} from '../service-catalogue.js';
@@ -374,6 +376,7 @@ const serviceCatalogue=installServiceCatalogue({api,esc,ic,btn,modalWrap,modalHe
   canWrite:()=>staff?.permissions.includes('admin.services.write'),isOpen:()=>S.adm.tab===serviceMaster});
 const views=installAdministrationViews({ACT,MODALS,DB,S,api,mutate,esc,card,cardHead,field,input,btn,select,table,td,searchBox,badge,timeZone:()=>staff.timeZone,
   modalWrap,modalHead,modalFoot,openModal,setPath,render:()=>render(),toast});
+const finishStartup=beginAuroraLoading(document.getElementById('app'));
 try {
   staff=await api('/me');
   const eligible=Object.keys(masters).some(canView)||[serviceMaster,groupMaster,...configuration,'Audit Log','Role Master & Employee Role Map'].some(canView);
@@ -392,4 +395,4 @@ try {
 } catch(error) {
   if(error.status===401) location.replace('/?signin=1#admin');
   else document.getElementById('boot').textContent='Administration could not load. Refresh to retry.';
-}
+} finally {finishStartup();}

@@ -27,6 +27,7 @@ export function installServiceCatalogue({api,esc,ic,btn,modalWrap,modalHead,open
     filters=next;
     const request=++serial;
     loading=true;
+    if (isOpen()) document.querySelector('.service-catalogue')?.setAttribute('aria-busy','true');
     error='';
     try {
       const data=await api(servicePath+'?'+new URLSearchParams(filters));

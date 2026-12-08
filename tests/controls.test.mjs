@@ -37,7 +37,7 @@ test('Chrome acceptance exercises navigation, form controls, safe slips and staf
   async function signIn(alias,password){
     await page.bringToFront();
     const login=alias+'@lifehis.test';
-    await page.getByRole('heading',{name:'Staff sign-in'}).waitFor();
+    await page.getByRole('heading',{name:'Sign in to Zoe HIS'}).waitFor();
     await field('Staff username or email').fill(login);
     await field('Password').fill(password ?? run.staff[login]);
     await btn('Sign in').click();
@@ -226,7 +226,7 @@ test('Chrome acceptance exercises navigation, form controls, safe slips and staf
   await btn('Register & generate token').click();
   await page.getByText(/The server could not be reached/).waitFor();
   await btn('Sign out').click();
-  await sibling.getByRole('heading',{name:'Staff sign-in'}).waitFor();
+  await sibling.getByRole('heading',{name:'Sign in to Zoe HIS'}).waitFor();
   await sibling.getByText(/session changed in another tab/).waitFor();
   await sibling.close();
   await signIn('branch.reception');

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zoe HIS · Experience preview</title>
+  <link rel="icon" href="./logo-icon.webp" type="image/webp">
+</head>
+<body>
+  <div id="experience"></div>
+  <dialog id="record-dialog"></dialog>
+  <aside id="review" aria-label="Prototype review controls">
+    <details>
+      <summary>Review controls</summary>
+      <div class="review-content">
+        <label>Sign-in layout<select id="layout"><option value="split">01 · Architectural split</option><option value="inset">02 · Inset studio</option></select></label>
+        <label>Signature motion<select id="motion"><option value="fold">01 · Fold assembly</option><option value="sweep">02 · Diagonal reveal</option></select></label>
+        <label>Response mode<select id="response"><option value="fast">Fast</option><option value="slow">Slow</option><option value="fail">Connection failure</option></select></label>
+        <label class="check"><input type="checkbox" id="reduce"> Reduce motion</label>
+        <button type="button" data-action="replay">Replay signature</button>
+        <button type="button" data-action="initial">Simulate initial load</button>
+        <button type="button" data-action="expire">Simulate session expiry</button>
+      </div>
+    </details>
+  </aside>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <script type="module" src="./preview.js"></script>
+</body>
+</html>

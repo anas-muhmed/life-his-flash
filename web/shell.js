@@ -1,21 +1,12 @@
+import {auroraSignIn} from './zoe-brand.js';
 import { btn, cardHead, esc, ic, initials, logo, nav, pageHead, table } from './ui.js';
 import { estimate, feeRows, queueView } from './registration.js';
 
-export function signInView(error, pending) {
-  return `<main class="grid min-h-screen place-items-center bg-slate-100 px-5">
-    <div class="card w-full max-w-sm p-6">
-      <div class="mb-6 flex items-center gap-2.5">${logo()}</div>
-      <h1 class="text-xl font-semibold">Staff sign-in</h1>
-      <p class="mb-4 mt-1 text-slate-600">Synthetic LIFE HIS workspace</p>
-      <form id="sign-in-form" class="space-y-4">
-        <label class="block"><span class="label">Staff username or email</span><input class="input" name="login" type="text" autocapitalize="none" spellcheck="false" autocomplete="username" required></label>
-        <label class="block"><span class="label">Password</span><input class="input" name="password" type="password" autocomplete="current-password" required></label>
-        ${error ? `<p class="alert" role="alert">${esc(error)}</p>` : ''}
-        <div class="[&_button]:w-full">${btn(pending ? 'Signing in…' : 'Sign in',{primary:true,submit:true,disabled:pending})}</div>
-      </form>
-      <a href="/superadmin" class="mt-4 inline-block text-sm font-medium text-teal-700 hover:underline">Company operator sign-in</a>
-    </div>
-  </main>`;
+export function signInView(error) {
+  return auroraSignIn({heading:'Sign in to Zoe HIS',access:'Staff access',
+    formId:'sign-in-form',loginLabel:'Staff username or email',error:esc(error),icon:ic,
+    footer:`<span>${ic('layers')} Synthetic workspace</span><a href="/superadmin">${ic('shield-check')} Company operator sign-in</a>`,
+  });
 }
 
 const navLabels={dashboard:'Modules',purchase:'Supply chain',accounts:'Finance',admin:'System & admin'};
@@ -24,10 +15,10 @@ export function shell(state, body, can) {
   const section = nav.find(row => row[0] === state.route)?.[1] ?? 'Dashboard';
   const collapsed=state.collapsed;
   const registration=can('op.registration.create');
-  return `<div class="flex h-dvh min-h-0">
-    <aside class="flex shrink-0 flex-col border-r border-slate-200 bg-white ${collapsed ? 'w-14' : 'w-[252px]'}">
+  return `<div class="zoe-shell flex h-dvh min-h-0">
+    <aside class="zoe-sidebar flex shrink-0 flex-col border-r border-slate-200 bg-white ${collapsed ? 'w-14' : 'w-[270px]'}">
       <div class="flex min-h-14 items-center justify-between gap-2 border-b border-slate-100 px-3">
-        ${collapsed ? '<span class="sr-only">LIFE HIS Flash</span>' : `<div class="flex min-w-0 items-center gap-2.5">${logo()}</div>`}
+        ${collapsed ? '<span class="sr-only">Zoe HIS</span>' : `<div class="flex min-w-0 items-center gap-2.5">${logo()}</div>`}
         <button class="rounded-md p-1 text-slate-500 hover:bg-slate-100" type="button" id="navigation-toggle" data-action="collapse" aria-label="${collapsed ? 'Expand' : 'Collapse'} navigation" aria-expanded="${!collapsed}">${ic('menu')}</button>
       </div>
       <div class="flex-1 overflow-y-auto px-2.5 pt-3">
@@ -35,7 +26,7 @@ export function shell(state, body, can) {
         <nav class="mt-4 space-y-0.5" aria-label="Hospital modules">
           ${nav.map(([route,name,icon]) => `${!collapsed && navLabels[route] ? `<p class="mt-3 px-2.5 pb-1 text-[9.5px] font-bold tracking-[.14em] text-slate-500 uppercase">${navLabels[route]}</p>` : ''}
             <a class="flex min-h-9 items-center rounded-lg px-2.5 font-medium ${collapsed ? 'justify-center' : 'gap-2.5'} ${state.route === route ? 'bg-teal-50 text-brand' : 'text-slate-600 hover:bg-slate-50'}" href="#${route}" title="${esc(name)}" ${state.route===route ? 'aria-current="page"' : ''}>
-              ${ic(icon)}<span class="${collapsed ? 'sr-only' : 'truncate'}">${esc(name)}</span>${!collapsed && !['dashboard','op','op-billing','accounts','admin'].includes(route) ? '<span aria-hidden="true" class="badge ml-auto">'+(route==='superadmin'?'Company':route==='workbench'?'Preview':'Later')+'</span>' : ''}
+              ${ic(icon)}<span class="${collapsed ? 'sr-only' : 'zoe-nav-label'}">${esc(name)}</span>${!collapsed && !['dashboard','op','op-billing','accounts','admin'].includes(route) ? '<span aria-hidden="true" class="badge ml-auto">'+(route==='superadmin'?'Company':route==='workbench'?'Preview':'Later')+'</span>' : ''}
             </a>`).join('')}
         </nav>
       </div>
@@ -48,7 +39,7 @@ export function shell(state, body, can) {
       </div>
     </aside>
     <div class="flex min-w-0 flex-1 flex-col">
-      <header class="flex h-14 shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-5">
+      <header class="zoe-header flex h-14 shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-5">
         <div class="hidden min-w-0 items-center gap-1.5 text-slate-500 lg:flex"><span class="truncate">${esc(state.staff.hospitalName)}</span>${ic('chevron-right')}<strong class="truncate text-slate-900">${esc(section)}</strong></div>
         ${can('patient.search') ? `<div id="global-search" class="relative ml-auto w-[min(350px,46vw)] min-w-0">
           <label class="flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-slate-500">${ic('search')}
@@ -74,19 +65,19 @@ function dashboardSummary(data) {
   ];
   const max=Math.max(1,...data.departments.map(row=>row.visits));
   return {
-    cards:`<section aria-label="Today’s overview" class="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
+    cards:`<section aria-label="Today’s overview" class="zoe-metrics mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
       ${counts.map(([label,value,icon])=>`<div class="card p-4">
         <p class="flex items-center gap-2 font-medium text-slate-600"><span class="grid size-8 shrink-0 place-items-center rounded-lg bg-teal-50 text-brand">${ic(icon)}</span>${label}</p>
         <p class="mt-3 text-[27px] font-semibold tabular-nums text-slate-900" data-dashboard-metric="${label}">${value}</p>
       </div>`).join('')}</section>`,
-    flow:`<section class="mb-4 grid gap-4 xl:grid-cols-[1.6fr_1fr]" aria-label="Hospital activity">
+    flow:`<section class="zoe-activity mb-4 grid gap-4 xl:grid-cols-[1.6fr_1fr]" aria-label="Hospital activity">
       <div class="card min-w-0">${cardHead('Department-wise patient flow','OP visits · today at your facility')}
-        ${data.departments.length?`<div class="overflow-x-auto px-5 pb-5"><div class="flex h-64 items-end gap-5 border-b border-dashed border-slate-200 pt-6" style="min-width:${Math.max(240,data.departments.length*100)}px">
-          ${data.departments.map(row=>`<div class="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2" title="${esc(row.name)}: ${row.visits} OP visits">
-            <strong class="text-sm tabular-nums text-slate-700">${row.visits}</strong>
-            <div class="w-9 rounded-t bg-brand" style="height:${Math.max(2,row.visits/max*180)}px" aria-hidden="true"></div>
-            <span class="flex h-10 items-start justify-center text-center text-xs text-slate-600">${esc(row.name)}</span>
-          </div>`).join('')}</div><p class="mt-3 flex items-center gap-2 text-xs text-slate-500"><span class="size-2 rounded-sm bg-brand"></span>Today's OP visits</p></div>`:
+        ${data.departments.length?`<div class="zoe-flow px-5 pb-5">
+          ${data.departments.map(row=>`<div class="zoe-flow-row">
+            <span>${esc(row.name)}</span>
+            <div class="zoe-flow-track" aria-hidden="true"><span style="width:${row.visits/max*100}%"></span></div>
+            <strong class="tabular-nums">${row.visits}</strong>
+          </div>`).join('')}</div>`:
           '<p class="px-5 pb-5 text-slate-600">No OP visits recorded today.</p>'}
       </div>
       <aside class="card min-w-0">${cardHead('Reception overview','Today · current facility')}

@@ -3,6 +3,8 @@ import '@fontsource/inter/latin-500.css';
 import '@fontsource/inter/latin-600.css';
 import '@fontsource/inter/latin-700.css';
 import './company.css';
+import '../zoe-brand.css';
+import {auroraSignIn,beginAuroraLoading,logoMark,productName} from '../zoe-brand.js';
 import { createIcons, icons } from 'lucide';
 import { api } from '../http.js';
 
@@ -213,14 +215,10 @@ function actionDialog() {
     ${mFoot('Recorded in Activity Log',btn('Cancel',{act:'close'})+btn(activating?'Confirm activation':'Confirm retry',{v:'primary',act:'confirm'}))}`);
 }
 function signInView() {
-  return `<main class="grid min-h-dvh place-items-center px-5"><form id="company-sign-in" class="w-full max-w-sm space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-    <div class="flex items-center gap-2.5">${LOGO_MARK}<span class="text-[15px] font-bold">LIFE HIS <span class="text-brand">Flash</span></span></div>
-    <h1 class="text-[20px] font-semibold">Company Super Admin</h1>
-    ${field('Company username or email',`<input class="${INPUT} border-slate-200" name="login" type="text" autocapitalize="none" spellcheck="false" autocomplete="username" required>`)}
-    ${field('Password',`<input class="${INPUT} border-slate-200" name="password" type="password" autocomplete="current-password" required>`)}
-    ${S.error?`<p role="alert" class="text-[13px] text-rose-700">${esc(S.error)}</p>`:''}
-    ${btn('Sign in',{v:'primary',attrs:'type="submit"'})}
-    <a href="/" class="block text-sm font-medium text-teal-700 hover:underline">Hospital staff sign-in</a></form></main>`;
+  return auroraSignIn({heading:'Company Super Admin',access:'Company access',
+    formId:'company-sign-in',loginLabel:'Company username or email',error:esc(S.error),icon:ic,
+    footer:'<a href="/">Hospital staff sign-in</a>',
+  });
 }
 function screen() {
   return `<div class="mb-3 flex flex-wrap items-center justify-between gap-2.5">
@@ -244,8 +242,8 @@ function render() {
   const at=previous?.id==='q-main'?previous.selectionStart:null;
   const scroll=root.querySelector('[data-main-scroll]')?.scrollTop??0;
   const horizontal=root.querySelector('[data-list-scroll]')?.scrollLeft??0;
-  root.innerHTML=S.operator?`<div class="flex h-dvh overflow-hidden">${sidebar()}<div class="flex min-w-0 flex-1 flex-col">
-    <header class="flex h-14 shrink-0 items-center gap-2 border-b border-slate-200 bg-white px-4 text-[13px] sm:px-6"><span class="text-slate-500">LIFE HIS Flash</span>${ic('chevron-right','w-3.5 h-3.5 text-slate-300')}<strong>Super Admin</strong></header>
+  root.innerHTML=S.operator?`<div class="zoe-shell flex h-dvh overflow-hidden">${sidebar()}<div class="flex min-w-0 flex-1 flex-col">
+    <header class="zoe-header flex h-14 shrink-0 items-center gap-2 border-b border-slate-200 bg-white px-4 text-[13px] sm:px-6"><span class="text-slate-500">${productName}</span>${ic('chevron-right','w-3.5 h-3.5 text-slate-300')}<strong>Super Admin</strong></header>
     <main data-main-scroll class="flex-1 overflow-auto px-3 py-4 sm:px-6">
       ${S.error?`<div role="alert" class="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] text-amber-900">
         <span>${esc(S.error)}</span>${btn('Refresh',{act:'refresh',size:'sm',icon:'rotate-ccw'})}</div>`:''}
@@ -403,13 +401,22 @@ document.addEventListener('submit',async event=>{
   if(form.id==='onboard-form') return mutate('/superadmin/customers',body);
   if(form.id!=='company-sign-in') return;
   S.busy=true;
+  const submit=form.querySelector('button[type="submit"]');
+  submit.disabled=true;
+  submit.querySelector('span').textContent='Signing in…';
+  const finishLoading=beginAuroraLoading(root,'Signing in…');
   try {
     S.operator=await api('/superadmin/auth/sign-in',{body});
     S.error='';
     render();
     await refresh({manual:true});
-  } catch(error) {S.error=error.status===401?error.message:'Company sign-in is unavailable. Try again.';render();}
-  finally {S.busy=false;}
+  } catch(error) {
+    S.error=error.status===401?error.message:'Company sign-in is unavailable. Try again.';
+    render();
+    root.querySelector('#zoe-login').value=body.login;
+    root.querySelector('#zoe-password').focus();
+  }
+  finally {finishLoading(); S.busy=false;}
 });
 
 async function openActivity(customerId='',before=null) {
@@ -483,8 +490,10 @@ matchMedia('(max-width: 800px)').addEventListener('change',event=>{
   S.collapsed=event.matches;
   if(S.operator) render();
 });
+const finishStartup=beginAuroraLoading(root);
 try {S.operator=await api('/superadmin/me');}
 catch(error) {if(error.status!==401) S.error='Company sign-in is unavailable. Try again.';}
+finishStartup();
 render();
 await refresh();
 setInterval(()=>void refresh(),2500);

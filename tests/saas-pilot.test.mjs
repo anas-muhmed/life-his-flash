@@ -342,7 +342,7 @@ test('synthetic two-hospital integration uses the existing LIFE HIS workflows', 
           const signedOut=otherTab.waitForResponse(r=>new URL(r.url()).pathname===pathPrefix+'/auth/sign-out');
           await button(otherTab,'Sign out').click();
           assert.equal((await signedOut).status(),204);
-          await page.getByRole('heading',{name:'Staff sign-in'}).waitFor();
+          await page.getByRole('heading',{name:'Sign in to Zoe HIS'}).waitFor();
           assert.equal(await page.getByText('Location Ground Floor → '+floor,{exact:false}).count(),0);
         }
       } finally {await page.context().close();}

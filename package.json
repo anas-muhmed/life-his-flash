@@ -17,7 +17,8 @@
     "batch1:preview": "npm run build && node scripts/batch1-preview.mjs",
     "saas:preview": "npm run build && node scripts/saas-preview.mjs",
     "company:preview": "npm run build && node scripts/company/preview.mjs",
-    "finance:preview": "npm run build && node scripts/company/preview.mjs --finance-review"
+    "finance:preview": "npm run build && node scripts/company/preview.mjs --finance-review",
+    "zoe:preview": "vite --config vite.zoe-preview.config.mjs"
   },
   "type": "module",
   "dependencies": {

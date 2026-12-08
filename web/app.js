@@ -4,6 +4,8 @@ import '@fontsource/inter/latin-600.css';
 import '@fontsource/inter/latin-700.css';
 import '@fontsource/jetbrains-mono/latin-500.css';
 import './style.css';
+import './zoe-brand.css';
+import {beginAuroraLoading} from './zoe-brand.js';
 import { createAccounts, isAccountsMasterRoute } from './accounts.js';
 import { createCenterManager } from './service-centers.js';
 import { api, newRetryKey, RequestError, setApiStaff } from './http.js';
@@ -80,7 +82,7 @@ function render() {
   const oldFocus = document.activeElement?.id;
   const scroll = document.querySelector('#main')?.scrollTop ?? 0;
   root.removeAttribute('aria-busy');
-  root.innerHTML = state.staff ? shell(state,contents(),can) : signInView(state.signInError,state.signingIn);
+  root.innerHTML = state.staff ? shell(state,contents(),can) : signInView(state.signInError);
   if (state.staff) {
     document.querySelector('#main').scrollTop=scroll;
     renderSearch();
@@ -500,7 +502,10 @@ root.addEventListener('submit',async event=>{
   if (form.id!=='sign-in-form' || state.signingIn) return;
   const body=Object.fromEntries(new FormData(form));
   state.signingIn=true;
-  form.querySelector('button').disabled=true;
+  const submit=form.querySelector('button[type="submit"]');
+  submit.disabled=true;
+  submit.querySelector('span').textContent='Signing in…';
+  const finishLoading=beginAuroraLoading(root,'Signing in…');
   try {
     useStaff(await api('/auth/sign-in',{body}));
     staffChannel.postMessage('changed');
@@ -509,8 +514,13 @@ root.addEventListener('submit',async event=>{
   } catch(error) {
     state.signInError=safeMessage(error);
   } finally {
+    finishLoading();
     state.signingIn=false;
-    if (!state.staff) render();
+    if (!state.staff) {
+      render();
+      document.querySelector('#zoe-login').value=body.login;
+      document.querySelector('#zoe-password').focus();
+    }
   }
 });
 
@@ -543,7 +553,15 @@ root.addEventListener('change',event=>{
 });
 
 const actions = {
-  'collapse':()=>{ state.collapsed=!state.collapsed; render(); },
+  'collapse':()=>{
+    const before=root.querySelector('.zoe-sidebar')?.offsetWidth;
+    state.collapsed=!state.collapsed;
+    render();
+    const sidebar=root.querySelector('.zoe-sidebar');
+    if (before && sidebar && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      sidebar.animate([{width:before+'px'},{width:sidebar.offsetWidth+'px'}],{duration:180,easing:'ease-out'});
+    }
+  },
   'workbench-preview':button=>{
     if (state.route!=='workbench' || !state.staff) return;
     const markup=workbenchPreview(button.dataset.shortcut);
@@ -645,10 +663,11 @@ staffChannel.onmessage=event=>{
   if (state.staff && event.data==='changed') clearStaff('The staff session changed in another tab. Sign in again.');
 };
 
+const finishStartup=beginAuroraLoading(root);
 try {
   useStaff(await api('/me'));
   navigate(routeFromUrl());
 } catch (error) {
   if (error.status!==401) state.signInError=safeMessage(error);
   render();
-}
+} finally {finishStartup();}
