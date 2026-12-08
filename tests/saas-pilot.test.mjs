@@ -75,11 +75,11 @@ test('synthetic two-hospital integration uses the existing LIFE HIS workflows', 
   await t.test('versioned provisioning, separate ownership, no foreign CONNECT and partial state',async()=>{
     for(const result of [pa,pb]){
       assert.equal(result.action,'created');
-      assert.deepEqual(result.versions,{migrationCount:18,latest:'018_services_tariff_master.sql',auditedTables:29});
+      assert.deepEqual(result.versions,{migrationCount:21,latest:'021_service_tariff_revisions.sql',auditedTables:33});
     }
     for(const database of [ca,cb]) {
       const {rows}=await database.query('SELECT filename FROM public.his_migrations ORDER BY applied_at, filename');
-      assert.deepEqual(rows.map(row=>row.filename.slice(0,3)),Array.from({length:18},(_,i)=>String(i+1).padStart(3,'0')));
+      assert.deepEqual(rows.map(row=>row.filename.slice(0,3)),Array.from({length:21},(_,i)=>String(i+1).padStart(3,'0')));
     }
     assert.equal((await lab.provision(a)).action,'verified-existing');
     await lab.admin.query('GRANT CONNECT ON DATABASE '+b.database+' TO '+a.principal);
@@ -498,7 +498,7 @@ test('synthetic two-hospital integration uses the existing LIFE HIS workflows', 
       assert.deepEqual(rows,[{operation:'INSERT',prior:null,after:'Ready'},{operation:'UPDATE',prior:'Ready',after:'Complete'}]);
       assert.equal((await row(owner,'SELECT created_at IS NOT NULL AND updated_at IS NOT NULL AS stamped FROM his.synthetic_handoff')).stamped,true);
       assert.equal((await row(cb,"SELECT to_regclass('his.synthetic_handoff') AS name")).name,null);
-      assert.equal((await row(cb,'SELECT count(*)::int AS migrations FROM public.his_migrations')).migrations,18);
+      assert.equal((await row(cb,'SELECT count(*)::int AS migrations FROM public.his_migrations')).migrations,21);
     } finally {await owner.end();}
   });
 });

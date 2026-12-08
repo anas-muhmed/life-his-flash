@@ -28,6 +28,7 @@ import { HospitalAccess } from './services/hospital-access.js';
 import { AdministrationConfiguration } from './services/admin-configuration.js';
 import { registerConfiguration } from './admin-configuration-routes.js';
 import { registerServiceCatalogue } from './service-catalogue-routes.js';
+import { registerTariffRoutes } from './tariff-routes.js';
 import { registerAccounts } from './accounts-routes.js';
 import { registerAdministrationGroups } from './administration-group-routes.js';
 import { AdministrationGroupService } from './services/administration-groups.js';
@@ -381,6 +382,7 @@ export async function makeApp(options: AppOptions) {
   const configuration=new AdministrationConfiguration(db);
   registerConfiguration(app,configuration,scopedStaff);
   registerServiceCatalogue(app,db,scopedStaff);
+  registerTariffRoutes(app,db,scopedStaff);
   registerAccounts(app,new AccountsService(db),scopedStaff);
   registerAdministrationGroups(app,new AdministrationGroupService(db),scopedStaff);
 

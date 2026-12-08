@@ -51,6 +51,7 @@ test('Service catalogue preserves legacy rows and enforces facility, revision, c
  assert.equal(row.id,created.id);
  assert.equal(row.groupId,linked.id);
  assert.equal(row.standardMinor,12550);
+ assert.equal((await run.admin.query('SELECT count(*)::int AS n FROM his.service_tariff_revisions WHERE facility_id=$1 AND service_id=$2',['MAIN',created.id])).rows[0].n,0);
  assert.deepEqual(row.visitTypeIds,['VT1','VT2']);
  assert.equal(row.serviceCategory,'single');
  assert.equal(row.applicableGender,'Other');
