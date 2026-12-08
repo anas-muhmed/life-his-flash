@@ -21,7 +21,8 @@ test('Service catalogue preserves legacy rows and enforces facility, revision, c
  const linked=await group('SV-LAB','Service Group');
  const billing=await group('SV-BILL','Billing Group');
  const input={code:'SV-001',name:'Synthetic Lab Review',classification:'lab',departmentId:department.id,
-  centerId:department.centerId,groupId:linked.id,standardMinor:12550,insuranceMinor:null,gstPercent:0,active:true};
+  centerId:department.centerId,groupId:linked.id,standardMinor:12550,insuranceMinor:null,gstPercent:0,active:true,
+  serviceCategory:'single',applicableGender:'Other',cptCode:'00123',sortOrder:7,autoProcessable:true,sendToPatient:true,isExternal:true};
  assert.equal((await call(reception,path,input)).statusCode,403);
  assert.equal((await call(admin,path,{...input,classification:'laboratory'})).statusCode,400);
  assert.equal((await call(admin,path,{...input,standardMinor:125.5})).statusCode,400);
@@ -49,12 +50,28 @@ test('Service catalogue preserves legacy rows and enforces facility, revision, c
  assert.equal(row.id,created.id);
  assert.equal(row.groupId,linked.id);
  assert.equal(row.standardMinor,12550);
+ assert.equal(row.serviceCategory,'single');
+ assert.equal(row.applicableGender,'Other');
+ assert.equal(row.cptCode,'00123');
+ assert.equal(row.sortOrder,7);
+ assert.equal(row.autoProcessable,true);
+ assert.equal(row.sendToPatient,true);
+ assert.equal(row.isExternal,true);
  assert.equal(expect(await call(admin,path+'?classification=radiology&q=Lab+Review'),200).total,0);
  const role=expect(await call(admin,'/api/v1/admin/audit?source=his.services'),200).items;
  const events=role.filter(event=>event.after?.code===input.code);
  assert.deepEqual(events.map(e=>e.action).sort(),['INSERT','UPDATE','UPDATE']);
  assert.ok(events.every(e=>e.actorId==='IT01'));
  assert.equal(events.find(e=>e.action==='INSERT').after.standard_minor,12550);
+ assert.equal(events.find(e=>e.action==='INSERT').after.cpt_code,'00123');
+ assert.equal(events.find(e=>e.action==='INSERT').after.send_to_patient,true);
+ const profile=expect(await call(admin,path,{...input,code:'SV-PROFILE',serviceCategory:'profile'}),201);
+ assert.equal(expect(await call(admin,path+'?q=SV-PROFILE'),200).items[0].serviceCategory,'profile');
+ const legacyClient={...input,code:'SV-PROFILE',revision:0};
+ for(const field of ['serviceCategory','applicableGender','cptCode','sortOrder','autoProcessable','sendToPatient','isExternal']) delete legacyClient[field];
+ expect(await call(admin,path+'/'+profile.id+'/edit',legacyClient),200);
+ assert.equal(expect(await call(admin,path+'?q=SV-PROFILE'),200).items[0].serviceCategory,'profile');
+ assert.equal((await call(admin,path,{...input,code:'SV-BAD',sortOrder:-1})).statusCode,400);
  const {rows:[stored]}=await run.admin.query('SELECT created_user_id,updated_user_id FROM his.services WHERE id=$1',[created.id]);
  assert.deepEqual(stored,{created_user_id:'IT01',updated_user_id:'IT01'});
  expect(await call(admin,statusPath,{revision:row.revision,active:true}),200);

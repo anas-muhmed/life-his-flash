@@ -18,6 +18,13 @@ const fields={
   classification:category,departmentId:recordId,centerId:uuid,groupId:Type.Union([uuid,Type.Null()]),
   standardMinor:amount,insuranceMinor:Type.Union([amount,Type.Null()]),
   gstPercent:Type.Union([Type.Literal(0),Type.Literal(5),Type.Literal(12),Type.Literal(18)]),active:Type.Boolean(),
+  serviceCategory:Type.Optional(Type.Union([Type.Literal('profile'),Type.Literal('single'),Type.Null()])),
+  applicableGender:Type.Optional(Type.Union([Type.Literal('Female'),Type.Literal('Male'),Type.Literal('Other'),Type.Null()])),
+  cptCode:Type.Optional(Type.Union([Type.String({maxLength:64,pattern:'^[^\\x00-\\x1f\\x7f]*$'}),Type.Null()])),
+  sortOrder:Type.Optional(Type.Union([Type.Integer({minimum:0,maximum:2147483647}),Type.Null()])),
+  autoProcessable:Type.Optional(Type.Union([Type.Boolean(),Type.Null()])),
+  sendToPatient:Type.Optional(Type.Union([Type.Boolean(),Type.Null()])),
+  isExternal:Type.Optional(Type.Union([Type.Boolean(),Type.Null()])),
 };
 const create=Type.Object(fields,exact);
 const edit=Type.Object({...fields,revision},exact);
@@ -74,14 +81,23 @@ async function save(db:Database,facility:string,input:Fields|Static<typeof statu
       }
       await validateReferences(tx,facility,input,current);
       const values=[facility,id??null,code,name,input.classification,input.departmentId,input.centerId,input.groupId,
-        input.standardMinor,input.insuranceMinor,input.gstPercent,input.active];
+        input.standardMinor,input.insuranceMinor,input.gstPercent,input.active,
+        JSON.stringify(Object.fromEntries(Object.entries(input).filter(([key])=>
+          ['serviceCategory','applicableGender','cptCode','sortOrder','autoProcessable','sendToPatient','isExternal'].includes(key))))];
       return (await tx.query(id?`
         UPDATE his.services SET code=$3,name=$4,classification=$5,department_id=$6,service_center_id=$7,
-          service_group_id=$8,standard_minor=$9,insurance_minor=$10,gst_percent=$11,active=$12,revision=revision+1
+          service_group_id=$8,standard_minor=$9,insurance_minor=$10,gst_percent=$11,active=$12,
+          service_category=CASE WHEN $13::jsonb ? 'serviceCategory' THEN $13::jsonb->>'serviceCategory' ELSE service_category END,
+          applicable_gender=CASE WHEN $13::jsonb ? 'applicableGender' THEN $13::jsonb->>'applicableGender' ELSE applicable_gender END,
+          cpt_code=CASE WHEN $13::jsonb ? 'cptCode' THEN $13::jsonb->>'cptCode' ELSE cpt_code END,
+          sort_order=CASE WHEN $13::jsonb ? 'sortOrder' THEN ($13::jsonb->>'sortOrder')::int ELSE sort_order END,
+          auto_processable=CASE WHEN $13::jsonb ? 'autoProcessable' THEN ($13::jsonb->>'autoProcessable')::boolean ELSE auto_processable END,
+          send_to_patient=CASE WHEN $13::jsonb ? 'sendToPatient' THEN ($13::jsonb->>'sendToPatient')::boolean ELSE send_to_patient END,
+          is_external=CASE WHEN $13::jsonb ? 'isExternal' THEN ($13::jsonb->>'isExternal')::boolean ELSE is_external END,revision=revision+1
         WHERE facility_id=$1 AND id=$2 RETURNING id,revision`:`
         INSERT INTO his.services(facility_id,id,code,name,classification,department_id,service_center_id,service_group_id,
-          standard_minor,insurance_minor,gst_percent,active)
-        VALUES($1,coalesce($2,'S'||upper(replace(gen_random_uuid()::text,'-',''))),$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+          standard_minor,insurance_minor,gst_percent,active,service_category,applicable_gender,cpt_code,sort_order,auto_processable,send_to_patient,is_external)
+        VALUES($1,coalesce($2,'S'||upper(replace(gen_random_uuid()::text,'-',''))),$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb->>'serviceCategory',$13::jsonb->>'applicableGender',$13::jsonb->>'cptCode',($13::jsonb->>'sortOrder')::int,($13::jsonb->>'autoProcessable')::boolean,($13::jsonb->>'sendToPatient')::boolean,($13::jsonb->>'isExternal')::boolean)
         RETURNING id,revision`,values))[0];
     });
   } catch(error) {
@@ -105,6 +121,8 @@ export function registerServiceCatalogue(app:FastifyInstance,db:Database,
         SELECT s.id,s.code,s.name,s.classification,s.active,s.revision,s.standard_minor AS "standardMinor",
           s.insurance_minor AS "insuranceMinor",s.gst_percent AS "gstPercent",s.department_id AS "departmentId",
           s.service_center_id AS "centerId",s.service_group_id AS "groupId",
+          s.service_category AS "serviceCategory",s.applicable_gender AS "applicableGender",s.cpt_code AS "cptCode",
+          s.sort_order AS "sortOrder",s.auto_processable AS "autoProcessable",s.send_to_patient AS "sendToPatient",s.is_external AS "isExternal",
           d.name AS "departmentName",c.name AS "centerName",g.name AS "groupName"
         FROM his.services s
         LEFT JOIN his.departments d ON (d.facility_id,d.id)=(s.facility_id,s.department_id)

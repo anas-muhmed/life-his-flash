@@ -207,3 +207,14 @@ button.service-status:hover, button.service-edit:hover { background: #e7f3ef; co
   .service-table-wrap { overflow-x: auto; }
   .service-table th { position: static; }
 }
+
+.service-config-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; align-items:end; }
+.service-config-three { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.service-config-wide { grid-column:span 2; }
+@media(max-width:800px) {
+  .service-config-grid,.service-config-three { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:480px) {
+  .service-config-grid,.service-config-three { grid-template-columns:minmax(0,1fr); }
+  .service-config-wide { grid-column:auto; }
+}
