@@ -50,7 +50,7 @@ async function fillLocation(form,code) {
   await form.getByLabel('Available at this facility').check();
 }
 try {
-  const desktop=await enter('it-admin',{width:1649,height:929});
+  const desktop=await enter('it-admin',{width:1920,height:1080});
   const servedAsset=await desktop.evaluate(()=>performance.getEntriesByType('resource')
     .map(item=>item.name).find(name=>/\/assets\/reference-admin-[^/]+\.js$/.test(name)));
   assert.ok(servedAsset,'Expected the generated Administration script');
@@ -72,13 +72,21 @@ try {
   await fillLocation(form,code);
   const mainDepartment=await form.getByLabel('Department *').inputValue();
   const mainCenter=await form.getByLabel('Service center *').inputValue();
+  await form.getByLabel('General proposed price').fill('12.345');
+  await form.getByRole('button',{name:'Create service',exact:true}).click();
+  await form.getByRole('alert').getByText(/Enter a valid proposed amount/).waitFor();
   await form.getByLabel('General proposed price').fill('0');
   await form.getByLabel('Deluxe proposed price').fill('19.75');
   const today=await form.getByLabel('Default effective date').inputValue();
+  await form.getByLabel('General effective date').fill('2000-01-01');
+  await form.getByRole('button',{name:'Create service',exact:true}).click();
+  await form.getByRole('alert').getByText(/Choose today or a future effective date/).waitFor();
+  await form.getByLabel('General effective date').fill('');
+
   const future=new Date(today+'T00:00:00Z');
   future.setUTCDate(future.getUTCDate()+5);
   await form.getByLabel('Deluxe effective date').fill(future.toISOString().slice(0,10));
-  await form.evaluate(el=>el.querySelector('[name=name]').focus({preventScroll:true}));
+  await form.evaluate(el=>{el.querySelector('[name=name]').focus({preventScroll:true});});
   await desktop.locator('[data-scroll=main]').evaluate(el=>el.scrollTo(0,16));
   await screenshot(desktop,'02-create-service-desktop');
 
@@ -101,6 +109,18 @@ try {
   await screenshot(desktop,'04-main-tariffs-desktop');
   await switchFacility(desktop,'BRANCH');
   assert.equal(await form.getByLabel('General proposed price').inputValue(),'47.50');
+
+  await desktop.setViewportSize({width:1600,height:900});
+  await form.getByRole('button',{name:'Compare branches',exact:true}).click();
+  const compare=form.getByRole('region',{name:'Current and proposed branch prices'});
+  const general=compare.getByRole('row').filter({has:desktop.getByRole('rowheader',{name:'General',exact:true})});
+  await general.getByText(/Proposed · ₹0 ·/).waitFor();
+  await general.getByText(/Proposed · ₹47.5 ·/).waitFor();
+  await compare.getByRole('row').filter({hasText:'Deluxe'}).getByText('Not offered',{exact:true}).waitFor();
+  await screenshot(desktop,'10-compare-proposed-1600');
+  await compare.getByRole('button',{name:'Hospital A'}).click();
+  assert.equal(await form.locator('[name=workspaceFacility]').inputValue(),'MAIN');
+  assert.equal(await form.getByLabel('General proposed price').inputValue(),'0');
 
   const creating=saveResponse(desktop);
   await form.getByRole('button',{name:'Create service',exact:true}).click();
@@ -173,18 +193,34 @@ try {
   await history.getByText(/Superseded/).nth(5).waitFor();
   await history.scrollIntoViewIfNeeded();
   await screenshot(laptop,'06-tariff-history-laptop');
+  await workspace(laptop).getByRole('button',{name:'Compare branches',exact:true}).click();
+  const fixtureComparison=workspace(laptop).getByRole('region',{name:'Current and proposed branch prices'});
+  await fixtureComparison.getByText('₹0',{exact:true}).waitFor();
+  await fixtureComparison.getByText('₹475',{exact:true}).waitFor();
+  await fixtureComparison.getByText('Tariff not configured',{exact:true}).waitFor();
+  await screenshot(laptop,'11-compare-saved-1366');
+  await workspace(laptop).getByRole('button',{name:'Cancel',exact:true}).click();
+  await laptop.getByRole('button',{name:'Edit Review fixture · Main-only service',exact:true}).click();
+  await switchFacility(laptop,'BRANCH');
+  await workspace(laptop).getByText('This service has no configuration at this facility.').waitFor();
+  await workspace(laptop).getByRole('button',{name:'Compare branches',exact:true}).click();
+  await workspace(laptop).getByText('Service not configured',{exact:true}).first().waitFor();
+  await workspace(laptop).getByText('Inactive',{exact:true}).waitFor();
+  await screenshot(laptop,'12-unconfigured-branch-1366');
 
   const other=await enter('it-admin-b',{width:1366,height:768});
   assert.equal(await other.getByLabel('Catalogue facility').count(),0);
   assert.equal(await request(other,servicePath+'?facilityId=BRANCH'),403);
   assert.equal(await request(other,servicePath+'/workspace',createPayload),403);
   assert.equal(await request(other,servicePath+'/identities/'+saved.logicalId),404);
+  assert.equal(await request(other,servicePath+'/tariff-comparison?facilities=MAIN,BRANCH'),403);
+  assert.equal(await request(other,servicePath+'/tariff-comparison?logicalId='+saved.logicalId),404);
   await other.getByRole('button',{name:'Add service',exact:true}).click();
   await workspace(other).getByText('No tariff groups are enabled for this facility.').waitFor();
   await section(other).scrollIntoViewIfNeeded();
   await screenshot(other,'09-no-groups-laptop');
   assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({desktop:'1649×929',laptop:'1366×768',chrome:browser.version(),code,
+  console.log(JSON.stringify({desktop:'1920×1080',comparison:'1600×900',laptop:'1366×768',chrome:browser.version(),code,
     tariffRows:rows.length,servedAsset:basename(servedAsset),screenshots:output},null,2));
 } finally {
   await browser.close();

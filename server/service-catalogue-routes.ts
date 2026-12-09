@@ -271,31 +271,36 @@ export function registerServiceCatalogue(app:FastifyInstance,db:Database,
   const groupInput=Type.Object({code:Type.String({minLength:1,maxLength:32,pattern:'^[A-Z0-9]+(-[A-Z0-9]+)*$'}),
     name:Type.String({minLength:1,maxLength:100}),sortOrder:Type.Integer({minimum:0,maximum:2147483647}),
     active:Type.Boolean(),revision:Type.Optional(revision)},exact);
-  app.get(path+'/tariff-groups',async request=>{
-    const {facilityId}=await staff(request,permissions.view);
-    const items=await db.query(`SELECT g.id,g.code,g.name,g.sort_order AS "sortOrder",g.active,g.revision,
+  app.get<{Querystring:Static<typeof serviceFacilityQuery>}>(path+'/tariff-groups',{schema:{querystring:serviceFacilityQuery}},async request=>{
+    const facilityId=await serviceFacility(db,await staff(request,permissions.view),request.query.facilityId);
+    const items=await db.query(`SELECT g.id,g.code,g.name,g.sort_order AS "sortOrder",g.active,g.revision,c.name AS "comparisonName",
       coalesce(m.active,false) AS available FROM his.tariff_groups g
+      LEFT JOIN his.tariff_group_comparisons c ON c.id=g.comparison_id
       LEFT JOIN his.facility_tariff_groups m ON (m.facility_id,m.tariff_group_id)=(g.facility_id,g.id)
       WHERE g.facility_id=$1 ORDER BY g.sort_order,g.code`,[facilityId]);
     return {items,facilityId};
   });
-  app.post<{Body:Static<typeof groupInput>}>(path+'/tariff-groups',{schema:{body:groupInput}},async(request,reply)=>{
-    const {facilityId}=await staff(request,permissions.write);
+  app.post<{Body:Static<typeof groupInput>;Querystring:Static<typeof serviceFacilityQuery>}>(path+'/tariff-groups',{schema:{body:groupInput,querystring:serviceFacilityQuery}},async(request,reply)=>{
+    const actor=await staff(request,permissions.write);
     const input=request.body;
     if(!input.name.trim()) throw catalogueError(400,'INVALID_TARIFF_GROUP','Enter a group name.');
     try {
-      const result=await db.transaction(async tx=>(await tx.query(`INSERT INTO his.tariff_groups(facility_id,code,name,sort_order,active)
-        VALUES($1,$2,$3,$4,$5) RETURNING id,revision`,[facilityId,input.code,input.name.trim(),input.sortOrder,input.active]))[0]);
+      const result=await db.transaction(async tx=>{
+        const facilityId=await serviceFacility(tx,actor,request.query.facilityId,true);
+        return (await tx.query(`INSERT INTO his.tariff_groups(facility_id,code,name,sort_order,active)
+        VALUES($1,$2,$3,$4,$5) RETURNING id,revision`,[facilityId,input.code,input.name.trim(),input.sortOrder,input.active]))[0];
+      });
       return reply.code(201).send(result);
     } catch(error) {
       if((error as {code?:string}).code==='23505') throw catalogueError(409,'DUPLICATE_TARIFF_GROUP','This tariff group code already exists.');
       throw error;
     }
   });
-  app.post<{Params:{id:string};Body:Static<typeof groupInput>}>(path+'/tariff-groups/:id',{schema:{params:Type.Object({id:uuid},exact),body:groupInput}},async request=>{
-    const {facilityId}=await staff(request,permissions.write);const input=request.body;
+  app.post<{Params:{id:string};Body:Static<typeof groupInput>;Querystring:Static<typeof serviceFacilityQuery>}>(path+'/tariff-groups/:id',{schema:{params:Type.Object({id:uuid},exact),body:groupInput,querystring:serviceFacilityQuery}},async request=>{
+    const actor=await staff(request,permissions.write);const input=request.body;
     if(input.revision===undefined || !input.name.trim()) throw catalogueError(400,'INVALID_TARIFF_GROUP','Enter a name and revision.');
     try { return await db.transaction(async tx=>{
+      const facilityId=await serviceFacility(tx,actor,request.query.facilityId,true);
       const [result]=await tx.query(`UPDATE his.tariff_groups SET code=$3,name=$4,sort_order=$5,active=$6,revision=revision+1
         WHERE facility_id=$1 AND id=$2::uuid AND revision=$7 RETURNING id,revision`,[facilityId,request.params.id,input.code,input.name.trim(),input.sortOrder,input.active,input.revision]);
       if(!result) throw catalogueError(409,'TARIFF_GROUP_CHANGED','Group not found or changed. Refresh and try again.');
@@ -306,9 +311,10 @@ export function registerServiceCatalogue(app:FastifyInstance,db:Database,
     }
   });
   const availability=Type.Object({groupIds:Type.Array(uuid,{uniqueItems:true,maxItems:200})},exact);
-  app.post<{Body:Static<typeof availability>}>(path+'/tariff-groups/availability',{schema:{body:availability}},async request=>{
-    const {facilityId}=await staff(request,permissions.write);const ids=request.body.groupIds;
+  app.post<{Body:Static<typeof availability>;Querystring:Static<typeof serviceFacilityQuery>}>(path+'/tariff-groups/availability',{schema:{body:availability,querystring:serviceFacilityQuery}},async request=>{
+    const actor=await staff(request,permissions.write);const ids=request.body.groupIds;
     return db.transaction(async tx=>{
+      const facilityId=await serviceFacility(tx,actor,request.query.facilityId,true);
       await tx.query('SELECT pg_advisory_xact_lock(hashtext($1))',['tariff-availability:'+facilityId]);
       const groups=await tx.query<{id:string;active:boolean}>('SELECT id,active FROM his.tariff_groups WHERE facility_id=$1 AND id=ANY($2::uuid[]) FOR SHARE',[facilityId,ids]);
       if(groups.length!==ids.length || groups.some(g=>!g.active)) throw catalogueError(409,'TARIFF_GROUP_UNAVAILABLE','Choose active tariff groups in your facility.');

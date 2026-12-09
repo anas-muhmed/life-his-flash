@@ -11,3 +11,4 @@ The review reference is `reference/LIFE-HIS-Flash (18).html`. The reference illu
 | Company Super Admin | Company operator access remains separate from hospital staff access. |
 | Items marked Later or Preview | These labels describe incomplete integration. Check the current state before changing the label or connecting the workflow. |
 | Services & Tariff workspace | A continuous form holds shared service fields and facility-specific drafts. Tariff Group Master is an Administration entry. The catalogue keeps Bulk tariff revision as a labelled demonstration. |
+| Services & Tariff comparison | Show branch operations beside branch pricing. Configure prices and Compare branches share the branch workspace. Compare only explicitly linked tariff groups and show unlinked groups separately. |

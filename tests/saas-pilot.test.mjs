@@ -75,11 +75,11 @@ test('synthetic two-hospital integration uses the existing LIFE HIS workflows', 
   await t.test('versioned provisioning, separate ownership, no foreign CONNECT and partial state',async()=>{
     for(const result of [pa,pb]){
       assert.equal(result.action,'created');
-      assert.deepEqual(result.versions,{migrationCount:22,latest:'022_service_identities.sql',auditedTables:35});
+      assert.deepEqual(result.versions,{migrationCount:23,latest:'023_tariff_group_comparison.sql',auditedTables:36});
     }
     for(const database of [ca,cb]) {
       const {rows}=await database.query('SELECT filename FROM public.his_migrations ORDER BY applied_at, filename');
-      assert.deepEqual(rows.map(row=>row.filename.slice(0,3)),Array.from({length:22},(_,i)=>String(i+1).padStart(3,'0')));
+      assert.deepEqual(rows.map(row=>row.filename.slice(0,3)),Array.from({length:23},(_,i)=>String(i+1).padStart(3,'0')));
     }
     assert.equal((await lab.provision(a)).action,'verified-existing');
     await lab.admin.query('GRANT CONNECT ON DATABASE '+b.database+' TO '+a.principal);
@@ -436,11 +436,12 @@ test('synthetic two-hospital integration uses the existing LIFE HIS workflows', 
     t.diagnostic('Two concurrent Chrome staff contexts booked the same slot time in separate hospitals, verified 011 audit details, and printed the actual OP token slip for each.');
   });
 
-  await t.test('migration 022 upgrades two populated 021 databases without rewriting services or tariffs',async()=>{
+  await t.test('migrations 022 and 023 upgrade two populated 021 databases without rewriting services or tariffs',async()=>{
     const folder=await mkdtemp(join(lab.directory,'version-021-'));
     const directory=pathToFileURL(folder+'/');
     await cp(new URL('../db/migrations/',import.meta.url),directory,{recursive:true});
     await unlink(join(folder,'022_service_identities.sql'));
+    await unlink(join(folder,'023_tariff_group_comparison.sql'));
     for(const [index,customer] of [a,b].entries()) {
       const name='pilot_upgrade_'+customer.slug;
       await lab.admin.query('CREATE DATABASE '+name+' TEMPLATE template0');
@@ -574,6 +575,37 @@ test('synthetic two-hospital integration uses the existing LIFE HIS workflows', 
     assert.deepEqual(race.map(result=>result.statusCode).sort(),[200,409]);
     assert.equal((await row(ca,"SELECT count(*)::int AS n FROM his.services WHERE code='REVIEW-ATOMIC' AND standard_minor=2700")).n,2);
     assert.equal((await row(cb,"SELECT count(*)::int AS n FROM his.services WHERE code='REVIEW-ATOMIC'")).n,0);
+    const path='/tariff-comparison?logicalId='+saved.logicalId;
+    assert.equal((await get(other,path)).statusCode,404);
+    assert.equal((await get(other,'/tariff-comparison?facilities=BRANCH')).statusCode,403);
+    await ca.query(`INSERT INTO his.facility_tariff_groups(facility_id,tariff_group_id,active)
+      SELECT facility_id,id,true FROM his.tariff_groups WHERE code IN ('GENERAL','DELUXE')
+      ON CONFLICT(facility_id,tariff_group_id) DO UPDATE SET active=true`);
+    const {id:comparisonId}=await row(ca,"INSERT INTO his.tariff_group_comparisons(name) VALUES ('Shared general') RETURNING id");
+    await ca.query("UPDATE his.tariff_groups SET comparison_id=$1 WHERE code='GENERAL'",[comparisonId]);
+    await assert.rejects(()=>ca.query("UPDATE his.tariff_groups SET comparison_id=$1 WHERE facility_id='MAIN' AND code='DELUXE'",[comparisonId]),{code:'23505'});
+    await ca.query(`INSERT INTO his.service_tariff_revisions(facility_id,service_id,tariff_group_id,effective_from,amount_minor,active)
+      SELECT f.id,s.id,g.id,(statement_timestamp() AT TIME ZONE f.time_zone)::date+v.offset_days,v.amount,v.active
+      FROM his.services s JOIN his.facilities f ON f.id=s.facility_id
+      JOIN his.tariff_groups g ON g.facility_id=f.id AND g.code='GENERAL'
+      JOIN (VALUES ('MAIN',0,0,true),('MAIN',1,1250,true),('BRANCH',0,NULL,false)) v(facility,offset_days,amount,active)
+        ON v.facility=f.id WHERE s.logical_service_id=$1`,[saved.logicalId]);
+    const result=await get(admin,path);
+    assert.equal(result.statusCode,200,result.body);
+    const facilities=result.json().items;
+    assert.equal(facilities.length,2);
+    const mainRates=facilities.find(f=>f.facilityId==='MAIN').groups;
+    const branchRates=facilities.find(f=>f.facilityId==='BRANCH').groups;
+    assert.equal(mainRates.find(g=>g.code==='GENERAL').comparisonId,comparisonId);
+    assert.equal(mainRates.find(g=>g.code==='GENERAL').current.amountMinor,0);
+    assert.equal(mainRates.find(g=>g.code==='GENERAL').next.amountMinor,1250);
+    assert.equal(branchRates.find(g=>g.code==='GENERAL').current.active,false);
+    assert.ok([mainRates,branchRates].every(rates=>rates.find(g=>g.code==='DELUXE').comparisonId===null));
+    const reader=await signIn(serviceApp,a,'branch.it');
+    assert.equal((await get(reader,path+'&facilities=MAIN')).statusCode,403);
+    assert.deepEqual((await get(reader,path)).json().items.map(f=>f.facilityId),['BRANCH']);
+    assert.equal((await get(reader,'/tariff-groups?facilityId=MAIN')).statusCode,403);
+
   });
 
   await t.test('logical backup and separate Hospital A restore leave Hospital B unchanged',{skip:!process.env.HIS_PG_BIN},async()=>{
@@ -589,7 +621,7 @@ test('synthetic two-hospital integration uses the existing LIFE HIS workflows', 
         history[tablename]=await row(db,`SELECT count(*)::int AS count,
           md5(coalesce(string_agg(to_jsonb(h)::text,E'\\n' ORDER BY event_id),'')) AS hash FROM his.${tablename} h`);
       }
-      for(const name of ['departments','patients','appointments','op_visits','op_tokens','encounters','hospital_settings','account_groups','account_types','ledgers','administration_groups','services','service_identities','service_facility_grants']) {
+      for(const name of ['departments','patients','appointments','op_visits','op_tokens','encounters','hospital_settings','account_groups','account_types','ledgers','administration_groups','services','service_identities','service_facility_grants','tariff_groups','tariff_group_comparisons']) {
         business[name]=await row(db,`SELECT count(*)::int AS count,
           md5(coalesce(string_agg(to_jsonb(r)::text,E'\\n' ORDER BY to_jsonb(r)::text),'')) AS hash FROM his.${name} r`);
       }
@@ -638,7 +670,7 @@ test('synthetic two-hospital integration uses the existing LIFE HIS workflows', 
       assert.deepEqual(rows,[{operation:'INSERT',prior:null,after:'Ready'},{operation:'UPDATE',prior:'Ready',after:'Complete'}]);
       assert.equal((await row(owner,'SELECT created_at IS NOT NULL AND updated_at IS NOT NULL AS stamped FROM his.synthetic_handoff')).stamped,true);
       assert.equal((await row(cb,"SELECT to_regclass('his.synthetic_handoff') AS name")).name,null);
-      assert.equal((await row(cb,'SELECT count(*)::int AS migrations FROM public.his_migrations')).migrations,22);
+      assert.equal((await row(cb,'SELECT count(*)::int AS migrations FROM public.his_migrations')).migrations,23);
     } finally {await owner.end();}
   });
 });

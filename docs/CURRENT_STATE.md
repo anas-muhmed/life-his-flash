@@ -1,5 +1,9 @@
 # Restart checkpoint
 
+## ZOE-SVC-003 tariff comparison and workspace refinement
+
+The synthetic 4183 review runs migration 023 in both preview databases. Add and Edit Service place the branch selector above Configure prices and Compare branches. Only explicitly linked tariff groups share comparison rows. Tariff Group Master permits authorized branch administration from its existing Administration entry. The build, six-file PostgreSQL and Chrome suite, and live Chrome verification exited 0. All 26 regression tests passed. The live verification captured the 1920×1080, 1600×900 and 1366×768 views in `test-results/service-workspace-enhanced`. The separate PostgreSQL restore matched 36 audit tables, 16 business tables and 23 migration checksums. [Model and review steps](SERVICE_CONFIGURATION.md#branch-tariff-comparison)
+
 ## ZOE-SVC-003 branch workspace · 9 December 2026
 
 The finance review at port 4183 uses migration 022 in both synthetic tenant databases. Hospital A’s MAIN and BRANCH are available to the synthetic IT admin in one service form. The service code and billing configuration stay facility-local, and one save applies all submitted facility drafts and tariff revisions together. The Administration landing page contains Tariff Group Master. The service catalogue’s bulk revision action is a demonstration. The final build, live Chrome verification at 1649×929 and 1366×768, and the 26-test PostgreSQL and browser regression suite all exited 0. Both 4183 fixture databases were backed up before upgrade. A separate logical restore verified 35 history tables, 14 business tables and 22 migration checksums. Local screenshots and logs are in `test-results/service-workspace`. [Workflow and test commands](SERVICE_CONFIGURATION.md#branch-workspace)

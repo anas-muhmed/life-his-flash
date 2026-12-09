@@ -54,12 +54,50 @@ export async function seedServiceReview(lab,customer) {
         SELECT f.id,'SVC003-REVIEW',g.id,(statement_timestamp() AT TIME ZONE f.time_zone)::date+v.offset_days,
           v.amount_minor,true
         FROM (VALUES ('MAIN','GENERAL',0,0),('MAIN','GENERAL',10,62000),('BRANCH','GENERAL',0,47500),
-          ('BRANCH','AC',0,68000),('BRANCH','AC',14,71000),
+          ('BRANCH','AC',-1,68000),('BRANCH','AC',14,71000),
           ('MAIN','GENERAL',-30,58000),('MAIN','GENERAL',-60,57000),('MAIN','GENERAL',-90,56000),
           ('MAIN','GENERAL',-120,55000),('MAIN','GENERAL',-150,54000),('MAIN','GENERAL',-180,53000)
         ) v(facility,code,offset_days,amount_minor)
         JOIN his.facilities f ON f.id=v.facility JOIN his.tariff_groups g ON (g.facility_id,g.code)=(f.id,v.code)`);
     }
+    // These explicit links are fixture-only. Production migrations create no
+    // inferred equivalences, branch mappings or price records.
+    const inserted=await db.query(`INSERT INTO his.tariff_group_comparisons(id,name)
+      VALUES ('a3100000-0000-4000-8000-000000000001','General'),
+        ('a3100000-0000-4000-8000-000000000002','Deluxe'),
+        ('a3100000-0000-4000-8000-000000000003','AC')
+      ON CONFLICT(id) DO NOTHING RETURNING id`);
+    if(inserted.rowCount) {
+      await db.query(`UPDATE his.tariff_groups g SET comparison_id=v.comparison_id::uuid,revision=revision+1
+        FROM (VALUES ('MAIN','GENERAL','a3100000-0000-4000-8000-000000000001'),
+          ('BRANCH','GENERAL','a3100000-0000-4000-8000-000000000001'),
+          ('MAIN','DELUXE','a3100000-0000-4000-8000-000000000002'),
+          ('BRANCH','DELUXE','a3100000-0000-4000-8000-000000000002'),
+          ('MAIN','AC','a3100000-0000-4000-8000-000000000003'),
+          ('BRANCH','AC','a3100000-0000-4000-8000-000000000003')) v(facility,code,comparison_id)
+        WHERE (g.facility_id,g.code)=(v.facility,v.code) AND g.comparison_id IS NULL`);
+      await db.query(`INSERT INTO his.service_tariff_revisions(facility_id,service_id,tariff_group_id,effective_from,amount_minor,active)
+        SELECT g.facility_id,s.id,g.id,(statement_timestamp() AT TIME ZONE f.time_zone)::date+CASE WHEN EXISTS(
+          SELECT 1 FROM his.service_tariff_revisions r
+          WHERE (r.facility_id,r.service_id,r.tariff_group_id)=(g.facility_id,s.id,g.id)
+            AND r.effective_from=(statement_timestamp() AT TIME ZONE f.time_zone)::date) THEN 1 ELSE 0 END,NULL,false
+        FROM his.tariff_groups g JOIN his.facilities f ON f.id=g.facility_id
+        JOIN his.services s ON s.facility_id=g.facility_id AND s.id='SVC003-REVIEW'
+        WHERE g.facility_id='BRANCH' AND g.code='AC'
+        ON CONFLICT (facility_id,service_id,tariff_group_id,effective_from) DO NOTHING`);
+      await db.query(`INSERT INTO his.services(facility_id,id,code,name,classification,active,standard_minor,
+          department_id,service_center_id,gst_percent)
+        SELECT facility_id,'SVC003-LOCAL','SVC003-LOCAL','Review fixture · Main-only service',classification,true,
+          standard_minor,department_id,service_center_id,gst_percent
+        FROM his.services WHERE facility_id='MAIN' AND id='SVC003-REVIEW' ON CONFLICT DO NOTHING`);
+    }
+    await db.query(`INSERT INTO his.service_tariff_revisions(facility_id,service_id,tariff_group_id,effective_from,amount_minor,active)
+      SELECT f.id,s.id,g.id,(statement_timestamp() AT TIME ZONE f.time_zone)::date,NULL,false
+      FROM his.services s JOIN his.facilities f ON f.id=s.facility_id
+      JOIN his.tariff_groups g ON g.facility_id=f.id AND g.code='GENERAL'
+      JOIN his.facility_tariff_groups m ON (m.facility_id,m.tariff_group_id)=(f.id,g.id)
+      WHERE f.id='MAIN' AND s.id='SVC003-LOCAL' AND NOT EXISTS (
+        SELECT 1 FROM his.service_tariff_revisions r WHERE (r.facility_id,r.service_id,r.tariff_group_id)=(f.id,s.id,g.id))`);
     await db.query('COMMIT');
   } catch(error) {
     await db.query('ROLLBACK');

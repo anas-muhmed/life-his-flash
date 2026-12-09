@@ -109,3 +109,32 @@ Owner check
 1. Which permission is required to rename a service across branches?
 2. What happens to a BRANCH change when a duplicate date prevents saving MAIN?
 3. Which fields does the current billing flow use for prices?
+
+## Branch tariff comparison
+
+The service workspace places branch operations alongside pricing, with one facility selector in the financial header. **Configure prices** is the editable view. **Compare branches** shows the current, next scheduled and proposed rates across authorized facilities. Select a branch name in the table to return to that branch’s editor. The branch filter appears when more than four facilities are available. The table keeps its tariff group column visible during horizontal scrolling. Saving still submits one transaction for the selected drafts. The footer counts changed branches and tariff proposals.
+
+Migration 023 gives a local tariff group an optional link to an audited `his.tariff_group_comparisons` identity. A facility can have at most one group in each comparison identity. The tenant database owner assigns those links after finance confirms the correspondence. The application role can read them. Unlinked groups appear on their own rows, with the facility name. The migration creates zero links, availability mappings or prices. Tariff Group Master in Administration uses the existing service view and edit permissions with facility grants for cross-branch changes. Group definitions, availability and pricing history retain their local keys.
+
+`GET /api/v1/admin/services/tariff-comparison` takes a logical service ID or a facility-local service reference. It returns only session-facility and explicitly granted facilities. Optional facility filters are validated against the same grants. The on-demand snapshot batches the branches in one PostgreSQL query, using existing revision indexes for the current and next rates. Detailed history is loaded only when requested, starts with five superseded revisions, and can page older entries. No separate pricing engine is involved.
+
+**Accommodation dependency.** The bed board and accommodation flows exist in the prototype. The app-owned PostgreSQL schema has no persisted facility-scoped room category or accommodation master. When a persisted room category has a stable facility-local key and an authorized maintenance route, a future mapping can link that key to `(facility_id, tariff_group_id)` in the existing group availability table. Several room categories may use the same group. Posted financial records should carry the charge amount and its selected pricing context so later tariff changes cannot alter those records.
+
+**Review data.** On port 4183, sign in as synthetic `it-admin` and open **Review fixture · Ultrasound**. Compare MAIN and BRANCH for General, Deluxe and AC. **Review fixture · Main-only service** demonstrates a saved inactive price and an unconfigured branch. The other synthetic tenant demonstrates a single-authorized-facility and no-group experience. All links and prices for these review cases are set up by the finance preview fixture script.
+
+```mermaid
+flowchart LR
+  F["Authorized facility"] --> S["Facility service"]
+  F --> G["Local tariff group and availability"]
+  S --> R["Effective-dated revision"]
+  G --> R
+  G -. explicit correspondence .-> C["Shared comparison identity"]
+  C --> V["Compare branches"]
+  R --> V
+```
+
+Owner check
+
+1. What determines whether two General groups share a comparison row?
+2. How do you tell a proposed price from the rate already in force?
+3. What happens to the other branch’s changes when one effective date conflicts?
