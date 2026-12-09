@@ -35,3 +35,37 @@ Legacy standard, insurance/corporate and GST fields remain unchanged on `his.ser
 The service create and edit requests accept an optional `tariffs` array of `{groupId,effectiveFrom,amountMinor,active}`. Service fields, visit-type selections and every proposed tariff revision are written within the same tenant-local transaction. A duplicate date, unavailable group, invalid date or failed audit aborts the entire save. Existing clients may omit the array. The legacy tariff fields and billing lookup retain their established behavior.
 
 The facility matrix uses `GET /api/v1/admin/services/:id/tariffs/matrix`, which returns the authenticated facility's name, current facility date and enabled groups with their current revision and scheduled count. For a new service the client uses the reserved `new` identifier to load enabled groups without creating a service. Tariff history continues to use the revision history endpoint. Missing prices remain unconfigured; no legacy values are copied into the new pricing contexts.
+
+## ZOE-SVC-003 Phase 1
+
+Migration 022 adds two audited tables. `his.service_identities` holds a stable tenant-local UUID, shared name, classification and revision. A nullable `his.services.logical_service_id` links an existing facility record. The unique constraint covers logical ID and facility, and a deferred foreign key covers logical ID, name and classification. The database checks shared field consistency at commit. Each linked facility keeps its local code, price, location, accounting and applicability. Existing services start unlinked.
+
+`his.service_facility_grants` relates a tenant-local staff identity to an existing facility. A row permits service reads and `can_edit` permits service writes when the staff role also has the corresponding feature permission. Existing requests without an explicit facility use the signed-in staff member’s facility and existing role permissions. Explicit facility requests require a grant. Grant provisioning uses the database owner pathway. Migration 022 provisions zero grants and assigns the shared edit permission to zero roles.
+
+- `GET /api/v1/admin/services/facilities` lists explicit grants and indicates whether the actor has both service and shared edit permissions.
+- Catalogue, options, create, edit, status and tariff revision endpoints accept an optional `facilityId` query parameter. Catalogue rows include the nullable `logicalServiceId`. Tariff Group Manager continues to operate in the session facility.
+- `POST /api/v1/admin/services/identities` accepts `name`, `classification` and one or more `links` containing `facilityId`, `serviceId` and the local `revision`. The selected services must match the supplied shared fields. Each link is an explicit decision.
+- `GET /api/v1/admin/services/identities/:logicalId` returns the identity and links visible under the actor’s facility grants. `POST .../identities/:logicalId/edit` takes the shared `revision`, new name and classification, and optional new links. Mutations require `admin.services.shared-write`, `admin.services.write`, and edit grants covering every existing or proposed facility. Shared edits update local projections and bump their revisions in the same transaction. Explicitly scoped writes use the tenant-unique staff identity UUID for audit attribution and record the affected facility on each local service event. Existing local edits still save local fields and receive a conflict if they try to change a linked name or classification.
+
+```mermaid
+flowchart LR
+  I["Logical service · name and classification"] --> A["Main service · local ID, code and configuration"]
+  I --> B["Branch service · local ID, code and configuration"]
+  A --> T1["Main tariff revisions"]
+  B --> T2["Branch tariff revisions"]
+```
+
+Common failures include missing facility grants, stale revisions, mismatched shared fields at linking, and a second mapping for the same facility. The operation rolls back if a proposed link fails. Resolve field conflicts on the relevant local records before explicitly linking them. Existing IDs remain valid for OP references.
+
+Run the build and regression suite from this checkout. Set `HIS_PG_BIN` to the directory containing PostgreSQL 18 `pg_dump` and `pg_restore` to include the logical restore test.
+
+```sh
+npm run build
+node --test --test-concurrency=1 tests/browser.test.mjs tests/integration.test.mjs tests/saas-pilot.test.mjs tests/services-tariff-browser.test.mjs tests/services-tariff.test.mjs tests/tariff-engine.test.mjs
+```
+
+Owner check
+
+1. Which ID should an existing tariff revision continue to reference?
+2. Which grants does an administrator need to rename a service linked to two facilities?
+3. If the second proposed link fails, what happens to the identity and first link?

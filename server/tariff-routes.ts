@@ -2,6 +2,7 @@ import { Type, type Static } from '@sinclair/typebox';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { Database, Queryable } from './db.js';
 import { DomainError, type Staff } from './domain.js';
+import { serviceFacility, serviceFacilityQuery } from './service-identity-routes.js';
 import { serviceCataloguePermissions as permissions } from './features.js';
 
 const exact={additionalProperties:false};
@@ -11,8 +12,8 @@ const date=Type.String({pattern:'^[0-9]{4}-[0-9]{2}-[0-9]{2}$'});
 const params=Type.Object({id},exact);
 export const tariffRevisionSchema=Type.Object({groupId:uuid,effectiveFrom:date,amountMinor:Type.Union([Type.Integer({minimum:0,maximum:2147483647}),Type.Null()]),active:Type.Boolean()},exact);
 type TariffInput=Static<typeof tariffRevisionSchema>;
-const query=Type.Object({groupId:uuid,businessDate:date},exact);
-const historyQuery=Type.Object({groupId:uuid,businessDate:date,before:Type.Optional(date),scheduledAfter:Type.Optional(date),limit:Type.Optional(Type.String({pattern:'^([1-9]|[1-4][0-9]|50)$'}))},exact);
+const query=Type.Object({...serviceFacilityQuery.properties,groupId:uuid,businessDate:date},exact);
+const historyQuery=Type.Object({...serviceFacilityQuery.properties,groupId:uuid,businessDate:date,before:Type.Optional(date),scheduledAfter:Type.Optional(date),limit:Type.Optional(Type.String({pattern:'^([1-9]|[1-4][0-9]|50)$'}))},exact);
 const error=(status:number,code:string,message:string)=>new DomainError(status,code,message);
 function checkDate(value:string) {
   const parsed=new Date(value+'T00:00:00Z');
@@ -37,10 +38,11 @@ export async function insertTariffRevisions(tx:Queryable,facilityId:string,servi
 
 export function registerTariffRoutes(app:FastifyInstance,db:Database,staff:(request:FastifyRequest,permission:string)=>Promise<Staff>) {
   const path='/api/v1/admin/services/:id/tariffs';
-  app.post<{Params:Static<typeof params>;Body:TariffInput}>(path,{schema:{params,body:tariffRevisionSchema}},async(request,reply)=>{
-    const {facilityId}=await staff(request,permissions.write);
+  app.post<{Params:Static<typeof params>;Body:TariffInput;Querystring:Static<typeof serviceFacilityQuery>}>(path,{schema:{params,body:tariffRevisionSchema,querystring:serviceFacilityQuery}},async(request,reply)=>{
+    const actor=await staff(request,permissions.write);
     try {
       const result=await db.transaction(async tx=>{
+        const facilityId=await serviceFacility(tx,actor,request.query.facilityId,true);
         await insertTariffRevisions(tx,facilityId,request.params.id,[request.body]);
         return (await tx.query(`SELECT id,effective_from::text AS "effectiveFrom",amount_minor AS "amountMinor",active
           FROM his.service_tariff_revisions WHERE facility_id=$1 AND service_id=$2 AND tariff_group_id=$3 AND effective_from=$4::date`,
@@ -52,8 +54,8 @@ export function registerTariffRoutes(app:FastifyInstance,db:Database,staff:(requ
       throw e;
     }
   });
-  app.get<{Params:Static<typeof params>}>(path+'/matrix',{schema:{params}},async request=>{
-    const {facilityId}=await staff(request,permissions.view);
+  app.get<{Params:Static<typeof params>;Querystring:Static<typeof serviceFacilityQuery>}>(path+'/matrix',{schema:{params,querystring:serviceFacilityQuery}},async request=>{
+    const facilityId=await serviceFacility(db,await staff(request,permissions.view),request.query.facilityId);
     const [result]=await db.query(`SELECT f.name AS facility,(statement_timestamp() AT TIME ZONE f.time_zone)::date::text AS today,
       ARRAY(SELECT row_to_json(x) FROM (SELECT g.id,g.name,g.code,(g.active AND m.active) AS available,
         (SELECT row_to_json(c) FROM (SELECT id,effective_from::text AS "effectiveFrom",amount_minor AS "amountMinor",active
@@ -69,14 +71,14 @@ export function registerTariffRoutes(app:FastifyInstance,db:Database,staff:(requ
     return result;
   });
   app.get<{Params:Static<typeof params>;Querystring:Static<typeof query>}>(path+'/resolve',{schema:{params,querystring:query}},async request=>{
-    const {facilityId}=await staff(request,permissions.view);const {groupId,businessDate}=request.query;checkDate(businessDate);
+    const facilityId=await serviceFacility(db,await staff(request,permissions.view),request.query.facilityId);const {groupId,businessDate}=request.query;checkDate(businessDate);
     const [result]=await db.query(`SELECT id,effective_from::text AS "effectiveFrom",amount_minor AS "amountMinor",active
       FROM his.service_tariff_revisions WHERE facility_id=$1 AND service_id=$2 AND tariff_group_id=$3 AND effective_from<=$4::date
       ORDER BY effective_from DESC LIMIT 1`,[facilityId,request.params.id,groupId,businessDate]);
     return result?.active?{status:'available',revision:result}:{status:'unavailable',reason:result?'inactive':'unconfigured',revision:result??null};
   });
   app.get<{Params:Static<typeof params>;Querystring:Static<typeof historyQuery>}>(path+'/history',{schema:{params,querystring:historyQuery}},async request=>{
-    const {facilityId}=await staff(request,permissions.view);const {groupId,businessDate,before,scheduledAfter}=request.query;
+    const facilityId=await serviceFacility(db,await staff(request,permissions.view),request.query.facilityId);const {groupId,businessDate,before,scheduledAfter}=request.query;
     checkDate(businessDate);if(before) checkDate(before);if(scheduledAfter) checkDate(scheduledAfter);
     const limit=Number(request.query.limit??5);
     const [result]=await db.query(`SELECT

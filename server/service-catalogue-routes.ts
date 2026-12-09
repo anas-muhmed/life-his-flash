@@ -4,15 +4,12 @@ import type { Database, Queryable } from './db.js';
 import { DomainError, type Staff } from './domain.js';
 import { AdministrationConfiguration } from './services/admin-configuration.js';
 import { insertTariffRevisions, tariffRevisionSchema } from './tariff-routes.js';
+import { serviceClassification as category, registerServiceIdentities, serviceFacilityQuery, serviceFacility } from './service-identity-routes.js';
 import { serviceCataloguePermissions as permissions } from './features.js';
 
 const exact={additionalProperties:false};
 const uuid=Type.String({format:'uuid'});
 const recordId=Type.String({pattern:'^[A-Za-z0-9_-]{1,64}$'});
-const category=Type.Union([
-  Type.Literal('consultation'),Type.Literal('lab'),Type.Literal('surgery'),
-  Type.Literal('radiology'),Type.Literal('general'),Type.Literal('package'),
-]);
 const amount=Type.Integer({minimum:0,maximum:2147483647});
 const revision=Type.Integer({minimum:0,maximum:2147483647});
 const fields={
@@ -35,6 +32,7 @@ const edit=Type.Object({...fields,revision},exact);
 const status=Type.Object({active:Type.Boolean(),revision},exact);
 const params=Type.Object({id:recordId},exact);
 const filters=Type.Object({
+  ...serviceFacilityQuery.properties,
   q:Type.Optional(Type.String({maxLength:120})),classification:Type.Optional(category),
   departmentId:Type.Optional(recordId),active:Type.Optional(Type.Union([Type.Literal('true'),Type.Literal('false')])),
   page:Type.Optional(Type.String({pattern:'^(?:[1-9][0-9]{0,4}|100000)$'})),
@@ -63,11 +61,12 @@ async function validateReferences(tx:Queryable,facility:string,refs:References,c
   }
 }
 
-async function save(db:Database,facility:string,input:Fields|Static<typeof status>,id?:string,expected?:number) {
+async function save(db:Database,actor:Staff,target:string|undefined,input:Fields|Static<typeof status>,id?:string,expected?:number) {
   try {
     return await db.transaction(async tx=>{
-      const [current]=id?await tx.query<References & {revision:number;active:boolean;code:string}>(`
-        SELECT revision,active,code, department_id AS "departmentId", service_center_id AS "centerId",
+      const facility=await serviceFacility(tx,actor,target,true);
+      const [current]=id?await tx.query<References & {revision:number;active:boolean;code:string;name:string;classification:string|null;logicalId:string|null}>(`
+        SELECT revision,active,code,name,classification,logical_service_id AS "logicalId", department_id AS "departmentId", service_center_id AS "centerId",
           service_group_id AS "groupId" FROM his.services WHERE facility_id=$1 AND id=$2 FOR UPDATE`,[facility,id]):[];
       if(id && !current) throw catalogueError(404,'SERVICE_NOT_FOUND','Service not found.');
       if(current && current.revision!==expected) throw catalogueError(409,'SERVICE_CHANGED','This service changed. Refresh and try again.');
@@ -82,6 +81,9 @@ async function save(db:Database,facility:string,input:Fields|Static<typeof statu
       const name=input.name.trim();
       if((code!==current?.code&&!/^[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(code)) || !name || /[\x00-\x1f\x7f]/.test(name)) {
         throw catalogueError(400,'INVALID_SERVICE','Enter a service name and a code using letters, numbers and hyphens.');
+      }
+      if(current?.logicalId && (name!==current.name || input.classification!==current.classification)) {
+        throw catalogueError(409,'SHARED_SERVICE_FIELDS','Edit the name and classification through the shared service identity.');
       }
       await validateReferences(tx,facility,input,current);
       const values=[facility,id??null,code,name,input.classification,input.departmentId,input.centerId,input.groupId,
@@ -134,14 +136,15 @@ async function save(db:Database,facility:string,input:Fields|Static<typeof statu
 export function registerServiceCatalogue(app:FastifyInstance,db:Database,
     staff:(request:FastifyRequest,permission:string)=>Promise<Staff>) {
   const path='/api/v1/admin/services';
+  registerServiceIdentities(app,db,staff,path);
   app.get<{Querystring:Static<typeof filters>}>(path,{schema:{querystring:filters}},async request=>{
-    const {facilityId}=await staff(request,permissions.view);
+    const facilityId=await serviceFacility(db,await staff(request,permissions.view),request.query.facilityId);
     const {q,classification,departmentId,active}=request.query;
     const page=Number(request.query.page??1);
     const pageSize=50;
     const [result]=await db.query(`
       WITH filtered AS (
-        SELECT s.id,s.code,s.name,s.classification,s.active,s.revision,s.standard_minor AS "standardMinor",
+        SELECT s.id,s.logical_service_id AS "logicalServiceId",s.code,s.name,s.classification,s.active,s.revision,s.standard_minor AS "standardMinor",
           s.insurance_minor AS "insuranceMinor",s.gst_percent AS "gstPercent",s.department_id AS "departmentId",
           s.service_center_id AS "centerId",s.service_group_id AS "groupId",
           ARRAY(SELECT sv.visit_id FROM his.service_visit_types sv WHERE (sv.facility_id,sv.service_id)=(s.facility_id,s.id) ORDER BY sv.visit_id) AS "visitTypeIds",
@@ -163,8 +166,8 @@ export function registerServiceCatalogue(app:FastifyInstance,db:Database,
       [facilityId,q?.trim()??'',classification??null,departmentId??null,active??null,pageSize,(page-1)*pageSize]);
     return {...result,page,pageSize};
   });
-  app.get(path+'/options',async request=>{
-    const {facilityId}=await staff(request,permissions.view);
+  app.get<{Querystring:Static<typeof serviceFacilityQuery>}>(path+'/options',{schema:{querystring:serviceFacilityQuery}},async request=>{
+    const facilityId=await serviceFacility(db,await staff(request,permissions.view),request.query.facilityId);
     const [departments,centers,groups,visitTypes]=await Promise.all([
       db.query('SELECT id,name,active,service_center_id AS "centerId" FROM his.departments WHERE facility_id=$1 ORDER BY name,id',[facilityId]),
       db.query('SELECT id,name,code,active FROM his.service_centers WHERE facility_id=$1 ORDER BY name,id',[facilityId]),
@@ -229,16 +232,16 @@ export function registerServiceCatalogue(app:FastifyInstance,db:Database,
       return {saved:true};
     });
   });
-  app.post<{Body:Fields}>(path,{schema:{body:create}},async (request,reply)=>{
-    const {facilityId}=await staff(request,permissions.write);
-    return reply.code(201).send(await save(db,facilityId,request.body));
+  app.post<{Body:Fields;Querystring:Static<typeof serviceFacilityQuery>}>(path,{schema:{body:create,querystring:serviceFacilityQuery}},async (request,reply)=>{
+    const actor=await staff(request,permissions.write);
+    return reply.code(201).send(await save(db,actor,request.query.facilityId,request.body));
   });
-  app.post<{Params:Static<typeof params>;Body:Static<typeof edit>}>(path+'/:id/edit',{schema:{params,body:edit}},async request=>{
-    const {facilityId}=await staff(request,permissions.write);
-    return save(db,facilityId,request.body,request.params.id,request.body.revision);
+  app.post<{Params:Static<typeof params>;Body:Static<typeof edit>;Querystring:Static<typeof serviceFacilityQuery>}>(path+'/:id/edit',{schema:{params,body:edit,querystring:serviceFacilityQuery}},async request=>{
+    const actor=await staff(request,permissions.write);
+    return save(db,actor,request.query.facilityId,request.body,request.params.id,request.body.revision);
   });
-  app.post<{Params:Static<typeof params>;Body:Static<typeof status>}>(path+'/:id/status',{schema:{params,body:status}},async request=>{
-    const {facilityId}=await staff(request,permissions.write);
-    return save(db,facilityId,request.body,request.params.id,request.body.revision);
+  app.post<{Params:Static<typeof params>;Body:Static<typeof status>;Querystring:Static<typeof serviceFacilityQuery>}>(path+'/:id/status',{schema:{params,body:status,querystring:serviceFacilityQuery}},async request=>{
+    const actor=await staff(request,permissions.write);
+    return save(db,actor,request.query.facilityId,request.body,request.params.id,request.body.revision);
   });
 }

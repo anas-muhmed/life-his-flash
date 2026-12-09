@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { access,cp,mkdtemp,stat,writeFile } from 'node:fs/promises';
+import { access,cp,mkdtemp,stat,unlink,writeFile } from 'node:fs/promises';
 import { join,resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import test from 'node:test';
@@ -12,7 +12,7 @@ import { Database } from '../dist/server/db.js';
 import { TenantAccess } from '../dist/server/tenancy/access.js';
 import { TenantPools } from '../dist/server/tenancy/pools.js';
 import { fixture,startLab } from '../scripts/saas-pilot/lab.mjs';
-import { migrate } from '../scripts/prepare-db.mjs';
+import { migrate, seed } from '../scripts/prepare-db.mjs';
 
 const sharedPatient='e0000000-0000-4000-8000-000000000001';
 const uniqueA='e0000000-0000-4000-8000-000000000234';
@@ -75,11 +75,11 @@ test('synthetic two-hospital integration uses the existing LIFE HIS workflows', 
   await t.test('versioned provisioning, separate ownership, no foreign CONNECT and partial state',async()=>{
     for(const result of [pa,pb]){
       assert.equal(result.action,'created');
-      assert.deepEqual(result.versions,{migrationCount:21,latest:'021_service_tariff_revisions.sql',auditedTables:33});
+      assert.deepEqual(result.versions,{migrationCount:22,latest:'022_service_identities.sql',auditedTables:35});
     }
     for(const database of [ca,cb]) {
       const {rows}=await database.query('SELECT filename FROM public.his_migrations ORDER BY applied_at, filename');
-      assert.deepEqual(rows.map(row=>row.filename.slice(0,3)),Array.from({length:21},(_,i)=>String(i+1).padStart(3,'0')));
+      assert.deepEqual(rows.map(row=>row.filename.slice(0,3)),Array.from({length:22},(_,i)=>String(i+1).padStart(3,'0')));
     }
     assert.equal((await lab.provision(a)).action,'verified-existing');
     await lab.admin.query('GRANT CONNECT ON DATABASE '+b.database+' TO '+a.principal);
@@ -436,6 +436,114 @@ test('synthetic two-hospital integration uses the existing LIFE HIS workflows', 
     t.diagnostic('Two concurrent Chrome staff contexts booked the same slot time in separate hospitals, verified 011 audit details, and printed the actual OP token slip for each.');
   });
 
+  await t.test('migration 022 upgrades two populated 021 databases without rewriting services or tariffs',async()=>{
+    const folder=await mkdtemp(join(lab.directory,'version-021-'));
+    const directory=pathToFileURL(folder+'/');
+    await cp(new URL('../db/migrations/',import.meta.url),directory,{recursive:true});
+    await unlink(join(folder,'022_service_identities.sql'));
+    for(const [index,customer] of [a,b].entries()) {
+      const name='pilot_upgrade_'+customer.slug;
+      await lab.admin.query('CREATE DATABASE '+name+' TEMPLATE template0');
+      const db=await lab.connect(name);
+      try {
+        await migrate(db,undefined,{directory});
+        await seed(db,customer.staffPasswords,true);
+        await db.query(`INSERT INTO his.facility_tariff_groups (facility_id,tariff_group_id)
+          SELECT facility_id,id FROM his.tariff_groups WHERE facility_id='MAIN' AND code='GENERAL'`);
+        await db.query(`INSERT INTO his.service_tariff_revisions (facility_id,service_id,tariff_group_id,effective_from,amount_minor,active)
+          SELECT 'MAIN','S001',tariff_group_id,'2026-01-01',$1,true FROM his.facility_tariff_groups WHERE facility_id='MAIN'`,[index]);
+        const snapshot=async()=>row(db,`SELECT
+          (SELECT jsonb_agg(to_jsonb(s)-'logical_service_id' ORDER BY facility_id,id) FROM his.services s) AS services,
+          (SELECT jsonb_agg(to_jsonb(r) ORDER BY facility_id,id) FROM his.service_tariff_revisions r) AS tariffs`);
+        const before=await snapshot();
+        await migrate(db);
+        await migrate(db);
+        assert.deepEqual(await snapshot(),before);
+        assert.equal((await row(db,'SELECT count(*)::int AS n FROM his.services WHERE logical_service_id IS NOT NULL')).n,0);
+      } finally {await db.end();}
+    }
+  });
+
+  await t.test('service identity links, facility permissions, rollback and concurrency',async()=>{
+    const serviceApp=await make(config);
+    const path='/admin/services';
+    const aAdmin=await signIn(serviceApp,a);
+    const aSecond=await signIn(serviceApp,a);
+    const bAdmin=await signIn(serviceApp,b);
+    const branchAdmin=await signIn(serviceApp,a,'branch.it');
+    const get=(session,suffix)=>send(serviceApp,session,path+suffix);
+    const post=(session,suffix,body)=>send(serviceApp,session,path+suffix,{method:'POST',body});
+    const check=(result,status)=>{assert.equal(result.statusCode,status,result.body);return result.json();};
+    const fixture={name:'Synthetic linked service',classification:'lab'};
+    const links=[{facilityId:'BRANCH',serviceId:'LINK-BRANCH',revision:0},
+      {facilityId:'MAIN',serviceId:'LINK-MAIN',revision:0}];
+    await ca.query(`INSERT INTO his.services(facility_id,id,code,name,classification,standard_minor)
+      VALUES ('BRANCH','LINK-BRANCH','LINK-BRANCH',$1,'lab',1200),('MAIN','LINK-MAIN','LINK-MAIN',$1,'lab',3400)`,[fixture.name]);
+    const before=(await ca.query("SELECT facility_id,id,code,standard_minor FROM his.services ORDER BY facility_id,id")).rows;
+    check(await get(aAdmin,'?facilityId=BRANCH'),403);
+    check(await post(aAdmin,'/identities',{...fixture,links}),403);
+    await ca.query(`INSERT INTO his.service_facility_grants(identity_id,facility_id,can_edit)
+      SELECT id,target,editable FROM his.staff_identities CROSS JOIN (VALUES ('MAIN',true),('BRANCH',false)) g(target,editable)
+      WHERE employee_id='IT01' AND facility_id='MAIN'`);
+    check(await get(aAdmin,'?facilityId=BRANCH'),200);
+    check(await get(aAdmin,'/LINK-BRANCH/tariffs/matrix?facilityId=BRANCH'),200);
+    check(await post(aAdmin,'/LINK-BRANCH/status?facilityId=BRANCH',{active:false,revision:0}),403);
+    check(await post(aAdmin,'/identities',{...fixture,links}),403);
+    await ca.query("INSERT INTO his.role_permissions(role_id,permission) VALUES('it-admin','admin.services.shared-write')");
+    check(await post(aAdmin,'/identities',{...fixture,links}),403);
+    await ca.query("UPDATE his.service_facility_grants SET can_edit=true WHERE facility_id='BRANCH'");
+    check(await post(aAdmin,'/identities',{...fixture,links:[links[0],{...links[0],serviceId:'OTHER'}]}),409);
+    check(await post(aAdmin,'/identities',{...fixture,links:[links[0],{...links[1],serviceId:'MISSING'}]}),409);
+    assert.equal((await row(ca,'SELECT count(*)::int AS n FROM his.service_identities')).n,0);
+    assert.equal((await row(ca,"SELECT revision FROM his.services WHERE facility_id='BRANCH' AND id='LINK-BRANCH'")).revision,0);
+
+    const linked=check(await post(aAdmin,'/identities',{...fixture,links}),201);
+    const detail='/identities/'+linked.id;
+    assert.equal(check(await get(aAdmin,detail),200).links.length,2);
+    await cb.query(`INSERT INTO his.service_facility_grants(identity_id,facility_id,can_edit)
+      SELECT id,'MAIN',true FROM his.staff_identities WHERE employee_id='IT01' AND facility_id='MAIN'`);
+    check(await get(bAdmin,'?facilityId=MAIN'),200);
+    check(await get(bAdmin,detail),404);
+    check(await get(branchAdmin,detail),404);
+    check(await post(aAdmin,detail+'/edit',{...fixture,revision:0,links:[links[0]]}),409);
+    await assert.rejects(()=>ca.query("UPDATE his.services SET name='Wrong' WHERE logical_service_id=$1",[linked.id]),{code:'23503'});
+    await assert.rejects(()=>ca.query(`INSERT INTO his.services(facility_id,id,code,name,classification,standard_minor,logical_service_id)
+      VALUES('BRANCH','DUP','DUP',$1,'lab',0,$2)`,[fixture.name,linked.id]),{code:'23505'});
+    await ca.query("UPDATE his.service_facility_grants SET can_edit=false WHERE facility_id='BRANCH'");
+    check(await post(aAdmin,detail+'/edit',{...fixture,name:'Blocked',revision:0}),403);
+    await ca.query("UPDATE his.service_facility_grants SET can_edit=true WHERE facility_id='BRANCH'");
+
+    const concurrent=await Promise.all([aAdmin,aSecond].map((session,index)=>
+      post(session,detail+'/edit',{...fixture,name:'Revised service '+index,classification:'radiology',revision:0})));
+    assert.deepEqual(concurrent.map(result=>result.statusCode).sort(),[200,409]);
+    const after=check(await get(aAdmin,detail),200);
+    assert.equal(after.revision,1);
+    assert.ok(after.links.every(item=>item.revision===2));
+    const records=(await ca.query('SELECT name,classification FROM his.services WHERE logical_service_id=$1',[linked.id])).rows;
+    assert.deepEqual(records,Array.from({length:2},()=>({name:after.name,classification:'radiology'})));
+    assert.deepEqual((await ca.query("SELECT facility_id,id,code,standard_minor FROM his.services ORDER BY facility_id,id")).rows,before);
+    assert.equal((await row(cb,'SELECT count(*)::int AS n FROM his.service_identities')).n,0);
+    const actorId=(await row(ca,"SELECT id FROM his.staff_identities WHERE facility_id='MAIN' AND employee_id='IT01'")).id;
+    const audit=(await ca.query(`SELECT facility_id,actor_id FROM his.z_services
+      WHERE after->>'logical_service_id'=$1 AND after->>'name'=$2 ORDER BY facility_id`,[linked.id,after.name])).rows;
+    assert.deepEqual(audit,[{facility_id:'BRANCH',actor_id:actorId},{facility_id:'MAIN',actor_id:actorId}]);
+    const sharedAudit=await row(ca,"SELECT actor_id,occurred_at FROM his.z_service_identities WHERE after->>'id'=$1 AND operation='UPDATE'",[linked.id]);
+    assert.equal(sharedAudit.actor_id,actorId);
+    assert.ok(sharedAudit.occurred_at);
+    const opts=check(await get(aAdmin,'/options'),200);
+    const dept=opts.departments.find(item=>item.active&&item.centerId);
+    const localEdit={name:after.name,classification:after.classification,revision:2,code:'LINK-MAIN',
+      departmentId:dept.id,centerId:dept.centerId,groupId:null,standardMinor:3400,
+      insuranceMinor:null,gstPercent:0,active:true,sortOrder:27};
+    const localPath='/LINK-MAIN/edit';
+    assert.equal(check(await post(aAdmin,localPath,{...localEdit,name:'Blocked local rename'}),409).code,'SHARED_SERVICE_FIELDS');
+    check(await post(aAdmin,localPath,localEdit),200);
+    assert.deepEqual((await ca.query(`SELECT facility_id,sort_order FROM his.services
+      WHERE logical_service_id=$1 ORDER BY facility_id`,[linked.id])).rows,
+    [{facility_id:'BRANCH',sort_order:null},{facility_id:'MAIN',sort_order:27}]);
+
+  });
+
   await t.test('logical backup and separate Hospital A restore leave Hospital B unchanged',{skip:!process.env.HIS_PG_BIN},async()=>{
     const toolDir=resolve(process.env.HIS_PG_BIN);
     await Promise.all(['pg_dump','pg_restore'].map(tool=>access(join(toolDir,tool))));
@@ -449,7 +557,7 @@ test('synthetic two-hospital integration uses the existing LIFE HIS workflows', 
         history[tablename]=await row(db,`SELECT count(*)::int AS count,
           md5(coalesce(string_agg(to_jsonb(h)::text,E'\\n' ORDER BY event_id),'')) AS hash FROM his.${tablename} h`);
       }
-      for(const name of ['departments','patients','appointments','op_visits','op_tokens','encounters','hospital_settings','account_groups','account_types','ledgers','administration_groups']) {
+      for(const name of ['departments','patients','appointments','op_visits','op_tokens','encounters','hospital_settings','account_groups','account_types','ledgers','administration_groups','services','service_identities','service_facility_grants']) {
         business[name]=await row(db,`SELECT count(*)::int AS count,
           md5(coalesce(string_agg(to_jsonb(r)::text,E'\\n' ORDER BY to_jsonb(r)::text),'')) AS hash FROM his.${name} r`);
       }
@@ -498,7 +606,7 @@ test('synthetic two-hospital integration uses the existing LIFE HIS workflows', 
       assert.deepEqual(rows,[{operation:'INSERT',prior:null,after:'Ready'},{operation:'UPDATE',prior:'Ready',after:'Complete'}]);
       assert.equal((await row(owner,'SELECT created_at IS NOT NULL AND updated_at IS NOT NULL AS stamped FROM his.synthetic_handoff')).stamped,true);
       assert.equal((await row(cb,"SELECT to_regclass('his.synthetic_handoff') AS name")).name,null);
-      assert.equal((await row(cb,'SELECT count(*)::int AS migrations FROM public.his_migrations')).migrations,21);
+      assert.equal((await row(cb,'SELECT count(*)::int AS migrations FROM public.his_migrations')).migrations,22);
     } finally {await owner.end();}
   });
 });

@@ -1,5 +1,9 @@
 # Restart checkpoint
 
+## ZOE-SVC-003 Phase 1 · 9 December 2026
+
+Migration 022 adds audited tenant-local service identities and explicit facility grants. Populated synthetic databases upgraded from 021 with identical service and tariff records. The build and six-file PostgreSQL and Chrome regression command exited 0 with 25 passed and zero skipped. The PostgreSQL 18.6 backup and restore matched 35 audit tables, 14 business tables and 22 migration checksums. The branch workspace awaits Phase 1 review. Testing used isolated synthetic environments. The running 4183 preview was checked for readiness and its databases were outside the migration run. [Model, API and verification commands](SERVICE_CONFIGURATION.md#zoe-svc-003-phase-1)
+
 Group Master and Services & Tariff Master share the category filter on the 4183 review. Group Master displays counts and Services & Tariff keeps its search and server-side filtering. The web build and both focused Chrome tests passed.
 
 ## Services & Tariff Master · 2 December 2026
