@@ -4,7 +4,7 @@ import type { Database, Queryable } from './db.js';
 import { DomainError, type Staff } from './domain.js';
 import { AdministrationConfiguration } from './services/admin-configuration.js';
 import { insertTariffRevisions, tariffRevisionSchema } from './tariff-routes.js';
-import { serviceClassification as category, registerServiceIdentities, serviceFacilityQuery, serviceFacility } from './service-identity-routes.js';
+import { serviceClassification as category, registerServiceIdentities, serviceFacilityQuery, serviceFacility, serviceGrants } from './service-identity-routes.js';
 import { serviceCataloguePermissions as permissions } from './features.js';
 
 const exact={additionalProperties:false};
@@ -33,6 +33,7 @@ const status=Type.Object({active:Type.Boolean(),revision},exact);
 const params=Type.Object({id:recordId},exact);
 const filters=Type.Object({
   ...serviceFacilityQuery.properties,
+  id:Type.Optional(recordId),
   q:Type.Optional(Type.String({maxLength:120})),classification:Type.Optional(category),
   departmentId:Type.Optional(recordId),active:Type.Optional(Type.Union([Type.Literal('true'),Type.Literal('false')])),
   page:Type.Optional(Type.String({pattern:'^(?:[1-9][0-9]{0,4}|100000)$'})),
@@ -61,85 +62,171 @@ async function validateReferences(tx:Queryable,facility:string,refs:References,c
   }
 }
 
+async function saveService(tx:Queryable,facility:string,input:Fields|Static<typeof status>,id?:string,expected?:number,sharedId?:string) {
+  const [current]=id?await tx.query<References & {revision:number;active:boolean;code:string;name:string;classification:string|null;logicalId:string|null}>(`
+    SELECT revision,active,code,name,classification,logical_service_id AS "logicalId", department_id AS "departmentId", service_center_id AS "centerId",
+      service_group_id AS "groupId" FROM his.services WHERE facility_id=$1 AND id=$2 FOR UPDATE`,[facility,id]):[];
+  if(id && !current) throw catalogueError(404,'SERVICE_NOT_FOUND','Service not found.');
+  if(current && current.revision!==expected) throw catalogueError(409,'SERVICE_CHANGED','This service changed. Refresh and try again.');
+  if(!('code' in input)) {
+    if(!current) throw catalogueError(404,'SERVICE_NOT_FOUND','Service not found.');
+    if(current.active===input.active) return {id,revision:current.revision};
+    if(input.active) await validateReferences(tx,facility,current);
+    return (await tx.query(`UPDATE his.services SET active=$3,revision=revision+1
+      WHERE facility_id=$1 AND id=$2 RETURNING id,revision`,[facility,id,input.active]))[0];
+  }
+  const code=input.code===current?.code?input.code:input.code.trim().toUpperCase();
+  const name=input.name.trim();
+  if((code!==current?.code&&!/^[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(code)) || !name || /[\x00-\x1f\x7f]/.test(name)) {
+    throw catalogueError(400,'INVALID_SERVICE','Enter a service name and a code using letters, numbers and hyphens.');
+  }
+  if(current?.logicalId && current.logicalId!==sharedId && (name!==current.name || input.classification!==current.classification)) {
+    throw catalogueError(409,'SHARED_SERVICE_FIELDS','Edit the name and classification through the shared service identity.');
+  }
+  await validateReferences(tx,facility,input,current);
+  const values=[facility,id??null,code,name,input.classification,input.departmentId,input.centerId,input.groupId,
+    input.standardMinor,input.insuranceMinor,input.gstPercent,input.active,
+    JSON.stringify(Object.fromEntries(Object.entries(input).filter(([key])=>
+      ['serviceCategory','applicableGender','cptCode','sortOrder','autoProcessable','sendToPatient','isExternal'].includes(key))))];
+  const [saved]=await tx.query<{id:string;revision:number}>(id?`
+    UPDATE his.services SET code=$3,name=$4,classification=$5,department_id=$6,service_center_id=$7,
+      service_group_id=$8,standard_minor=$9,insurance_minor=$10,gst_percent=$11,active=$12,
+      service_category=CASE WHEN $13::jsonb ? 'serviceCategory' THEN $13::jsonb->>'serviceCategory' ELSE service_category END,
+      applicable_gender=CASE WHEN $13::jsonb ? 'applicableGender' THEN $13::jsonb->>'applicableGender' ELSE applicable_gender END,
+      cpt_code=CASE WHEN $13::jsonb ? 'cptCode' THEN $13::jsonb->>'cptCode' ELSE cpt_code END,
+      sort_order=CASE WHEN $13::jsonb ? 'sortOrder' THEN ($13::jsonb->>'sortOrder')::int ELSE sort_order END,
+      auto_processable=CASE WHEN $13::jsonb ? 'autoProcessable' THEN ($13::jsonb->>'autoProcessable')::boolean ELSE auto_processable END,
+      send_to_patient=CASE WHEN $13::jsonb ? 'sendToPatient' THEN ($13::jsonb->>'sendToPatient')::boolean ELSE send_to_patient END,
+      is_external=CASE WHEN $13::jsonb ? 'isExternal' THEN ($13::jsonb->>'isExternal')::boolean ELSE is_external END,revision=revision+1
+    WHERE facility_id=$1 AND id=$2 RETURNING id,revision`:`
+    INSERT INTO his.services(facility_id,id,code,name,classification,department_id,service_center_id,service_group_id,
+      standard_minor,insurance_minor,gst_percent,active,service_category,applicable_gender,cpt_code,sort_order,auto_processable,send_to_patient,is_external)
+    VALUES($1,coalesce($2,'S'||upper(replace(gen_random_uuid()::text,'-',''))),$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb->>'serviceCategory',$13::jsonb->>'applicableGender',$13::jsonb->>'cptCode',($13::jsonb->>'sortOrder')::int,($13::jsonb->>'autoProcessable')::boolean,($13::jsonb->>'sendToPatient')::boolean,($13::jsonb->>'isExternal')::boolean)
+    RETURNING id,revision`,values);
+  if(input.visitTypeIds!==undefined) {
+    const visits=await tx.query<{id:string;builtin:boolean;active:boolean}>(`SELECT id,true AS builtin,true AS active FROM his.visit_types
+      UNION ALL SELECT id,false AS builtin,active FROM his.hospital_visit_types WHERE facility_id=$1 AND builtin_id IS NULL`,[facility]);
+    const previous=await tx.query<{visit_id:string}>('SELECT visit_id FROM his.service_visit_types WHERE facility_id=$1 AND service_id=$2',[facility,saved.id]);
+    const prior=new Set(previous.map(item=>item.visit_id));
+    for(const visitId of input.visitTypeIds) {
+      const visit=visits.find(item=>item.id===visitId);
+      if(!visit || (!visit.active && !prior.has(visitId))) throw catalogueError(409,'VISIT_TYPE_UNAVAILABLE','Choose an available visit type.');
+    }
+    await tx.query('DELETE FROM his.service_visit_types WHERE facility_id=$1 AND service_id=$2 AND NOT (visit_id=ANY($3::text[]))',[facility,saved.id,input.visitTypeIds]);
+    for(const visitId of input.visitTypeIds) if(!prior.has(visitId)) {
+      const visit=visits.find(item=>item.id===visitId)!;
+      await tx.query(`INSERT INTO his.service_visit_types(facility_id,service_id,visit_id,builtin_id,custom_id)
+        VALUES($1,$2,$3,$4,$5)`,[facility,saved.id,visitId,visit.builtin?visitId:null,visit.builtin?null:visitId]);
+    }
+  }
+  if(sharedId && current?.logicalId!==sharedId) {
+    await tx.query('UPDATE his.services SET logical_service_id=$3 WHERE facility_id=$1 AND id=$2',[facility,saved.id,sharedId]);
+  }
+  if(input.tariffs?.length) await insertTariffRevisions(tx,facility,saved.id,input.tariffs);
+  return saved;
+}
+
+function serviceSaveError(error:unknown) {
+  const {constraint,code}=error as {constraint?:string;code?:string};
+  if(constraint==='services_facility_id_code_key') return catalogueError(409,'DUPLICATE_SERVICE_CODE','This service code is already used in the facility.');
+  if(constraint==='services_logical_facility_unique') return catalogueError(409,'DUPLICATE_SERVICE_FACILITY','This service is already configured for the facility.');
+  if(constraint==='service_center_active_dependency') return catalogueError(409,'SERVICE_CENTER_UNAVAILABLE','Choose an active service center in this facility.');
+  if(code==='23505') return catalogueError(409,'TARIFF_DATE_CONFLICT','A revision already exists for this effective date.');
+  return error;
+}
+
 async function save(db:Database,actor:Staff,target:string|undefined,input:Fields|Static<typeof status>,id?:string,expected?:number) {
   try {
-    return await db.transaction(async tx=>{
-      const facility=await serviceFacility(tx,actor,target,true);
-      const [current]=id?await tx.query<References & {revision:number;active:boolean;code:string;name:string;classification:string|null;logicalId:string|null}>(`
-        SELECT revision,active,code,name,classification,logical_service_id AS "logicalId", department_id AS "departmentId", service_center_id AS "centerId",
-          service_group_id AS "groupId" FROM his.services WHERE facility_id=$1 AND id=$2 FOR UPDATE`,[facility,id]):[];
-      if(id && !current) throw catalogueError(404,'SERVICE_NOT_FOUND','Service not found.');
-      if(current && current.revision!==expected) throw catalogueError(409,'SERVICE_CHANGED','This service changed. Refresh and try again.');
-      if(!('code' in input)) {
-        if(!current) throw catalogueError(404,'SERVICE_NOT_FOUND','Service not found.');
-        if(current.active===input.active) return {id,revision:current.revision};
-        if(input.active) await validateReferences(tx,facility,current);
-        return (await tx.query(`UPDATE his.services SET active=$3,revision=revision+1
-          WHERE facility_id=$1 AND id=$2 RETURNING id,revision`,[facility,id,input.active]))[0];
-      }
-      const code=input.code===current?.code?input.code:input.code.trim().toUpperCase();
-      const name=input.name.trim();
-      if((code!==current?.code&&!/^[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(code)) || !name || /[\x00-\x1f\x7f]/.test(name)) {
-        throw catalogueError(400,'INVALID_SERVICE','Enter a service name and a code using letters, numbers and hyphens.');
-      }
-      if(current?.logicalId && (name!==current.name || input.classification!==current.classification)) {
-        throw catalogueError(409,'SHARED_SERVICE_FIELDS','Edit the name and classification through the shared service identity.');
-      }
-      await validateReferences(tx,facility,input,current);
-      const values=[facility,id??null,code,name,input.classification,input.departmentId,input.centerId,input.groupId,
-        input.standardMinor,input.insuranceMinor,input.gstPercent,input.active,
-        JSON.stringify(Object.fromEntries(Object.entries(input).filter(([key])=>
-          ['serviceCategory','applicableGender','cptCode','sortOrder','autoProcessable','sendToPatient','isExternal'].includes(key))))];
-      const [saved]=await tx.query<{id:string;revision:number}>(id?`
-        UPDATE his.services SET code=$3,name=$4,classification=$5,department_id=$6,service_center_id=$7,
-          service_group_id=$8,standard_minor=$9,insurance_minor=$10,gst_percent=$11,active=$12,
-          service_category=CASE WHEN $13::jsonb ? 'serviceCategory' THEN $13::jsonb->>'serviceCategory' ELSE service_category END,
-          applicable_gender=CASE WHEN $13::jsonb ? 'applicableGender' THEN $13::jsonb->>'applicableGender' ELSE applicable_gender END,
-          cpt_code=CASE WHEN $13::jsonb ? 'cptCode' THEN $13::jsonb->>'cptCode' ELSE cpt_code END,
-          sort_order=CASE WHEN $13::jsonb ? 'sortOrder' THEN ($13::jsonb->>'sortOrder')::int ELSE sort_order END,
-          auto_processable=CASE WHEN $13::jsonb ? 'autoProcessable' THEN ($13::jsonb->>'autoProcessable')::boolean ELSE auto_processable END,
-          send_to_patient=CASE WHEN $13::jsonb ? 'sendToPatient' THEN ($13::jsonb->>'sendToPatient')::boolean ELSE send_to_patient END,
-          is_external=CASE WHEN $13::jsonb ? 'isExternal' THEN ($13::jsonb->>'isExternal')::boolean ELSE is_external END,revision=revision+1
-        WHERE facility_id=$1 AND id=$2 RETURNING id,revision`:`
-        INSERT INTO his.services(facility_id,id,code,name,classification,department_id,service_center_id,service_group_id,
-          standard_minor,insurance_minor,gst_percent,active,service_category,applicable_gender,cpt_code,sort_order,auto_processable,send_to_patient,is_external)
-        VALUES($1,coalesce($2,'S'||upper(replace(gen_random_uuid()::text,'-',''))),$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb->>'serviceCategory',$13::jsonb->>'applicableGender',$13::jsonb->>'cptCode',($13::jsonb->>'sortOrder')::int,($13::jsonb->>'autoProcessable')::boolean,($13::jsonb->>'sendToPatient')::boolean,($13::jsonb->>'isExternal')::boolean)
-        RETURNING id,revision`,values);
-      if(input.visitTypeIds!==undefined) {
-        const visits=await tx.query<{id:string;builtin:boolean;active:boolean}>(`SELECT id,true AS builtin,true AS active FROM his.visit_types
-          UNION ALL SELECT id,false AS builtin,active FROM his.hospital_visit_types WHERE facility_id=$1 AND builtin_id IS NULL`,[facility]);
-        const previous=await tx.query<{visit_id:string}>('SELECT visit_id FROM his.service_visit_types WHERE facility_id=$1 AND service_id=$2',[facility,saved.id]);
-        const prior=new Set(previous.map(item=>item.visit_id));
-        for(const visitId of input.visitTypeIds) {
-          const visit=visits.find(item=>item.id===visitId);
-          if(!visit || (!visit.active && !prior.has(visitId))) throw catalogueError(409,'VISIT_TYPE_UNAVAILABLE','Choose an available visit type.');
-        }
-        await tx.query('DELETE FROM his.service_visit_types WHERE facility_id=$1 AND service_id=$2 AND NOT (visit_id=ANY($3::text[]))',[facility,saved.id,input.visitTypeIds]);
-        for(const visitId of input.visitTypeIds) if(!prior.has(visitId)) {
-          const visit=visits.find(item=>item.id===visitId)!;
-          await tx.query(`INSERT INTO his.service_visit_types(facility_id,service_id,visit_id,builtin_id,custom_id)
-            VALUES($1,$2,$3,$4,$5)`,[facility,saved.id,visitId,visit.builtin?visitId:null,visit.builtin?null:visitId]);
-        }
-      }
-      if(input.tariffs?.length) await insertTariffRevisions(tx,facility,saved.id,input.tariffs);
-      return saved;
-    });
+    return await db.transaction(async tx=>saveService(tx,await serviceFacility(tx,actor,target,true),input,id,expected));
   } catch(error) {
-    const {constraint}=error as {constraint?:string};
-    if((error as {code?:string}).code==='23505' && constraint!=='services_facility_id_code_key') throw catalogueError(409,'TARIFF_DATE_CONFLICT','A revision already exists for this effective date.');
-    if(constraint==='services_facility_id_code_key') throw catalogueError(409,'DUPLICATE_SERVICE_CODE','This service code is already used in the facility.');
-    if(constraint==='service_center_active_dependency') throw catalogueError(409,'SERVICE_CENTER_UNAVAILABLE','Choose an active service center in this facility.');
-    throw error;
+    throw serviceSaveError(error);
   }
+}
+
+const workspaceInput=Type.Object({
+  logicalId:Type.Optional(uuid),revision:Type.Optional(revision),
+  name:fields.name,classification:category,
+  branches:Type.Array(Type.Object({facilityId:recordId,id:Type.Optional(recordId),revision:Type.Optional(revision),
+    configuration:Type.Omit(create,['name','classification'])},exact),{minItems:1,maxItems:25}),
+},exact);
+type WorkspaceInput=Static<typeof workspaceInput>;
+
+async function saveWorkspace(tx:Queryable,actor:Staff,input:WorkspaceInput) {
+  const name=input.name.trim();
+  if(!name || /[\x00-\x1f\x7f]/.test(name)) throw catalogueError(400,'INVALID_SERVICE','Enter a valid service name.');
+  const branches=[...input.branches].sort((a,b)=>a.facilityId.localeCompare(b.facilityId));
+  const targets=new Set(branches.map(branch=>branch.facilityId));
+  if(targets.size!==branches.length) throw catalogueError(409,'DUPLICATE_SERVICE_FACILITY','Configure each facility once.');
+  const editable=new Map((await serviceGrants(tx,actor)).filter(item=>item.canEdit).map(item=>[item.facilityId,item.name]));
+  for(const branch of branches) {
+    if(branch.facilityId!==actor.facilityId||!input.logicalId||!branch.id||editable.has(branch.facilityId)) {
+      await serviceFacility(tx,actor,branch.facilityId,true);
+    }
+  }
+  const [identity]=input.logicalId?await tx.query<{id:string;name:string;classification:string;revision:number}>(
+    'SELECT id,name,classification,revision FROM his.service_identities WHERE id=$1 FOR UPDATE',[input.logicalId]):[];
+  const links=identity?await tx.query<{facility_id:string;id:string}>(
+    'SELECT facility_id,id FROM his.services WHERE logical_service_id=$1 ORDER BY facility_id',[identity.id]):[];
+  if(input.logicalId&&(!identity||!links.some(link=>editable.has(link.facility_id)||link.facility_id===actor.facilityId))) {
+    throw catalogueError(404,'SERVICE_IDENTITY_NOT_FOUND','Shared service identity was not found.');
+  }
+  if(identity&&identity.revision!==input.revision) throw catalogueError(409,'SERVICE_IDENTITY_CHANGED','Shared service changed. Reopen it to review the latest values.');
+  const byFacility=new Map(links.map(link=>[link.facility_id,link.id]));
+  const changed=!!identity&&(identity.name!==name||identity.classification!==input.classification);
+  const extending=branches.some(branch=>!byFacility.has(branch.facilityId));
+  if(!identity||changed||extending) {
+    if(!actor.permissions.includes(permissions.sharedWrite)||links.some(link=>!editable.has(link.facility_id))) {
+      throw catalogueError(403,'SHARED_SERVICE_DENIED','Shared service changes require shared edit permission and edit access to all linked facilities.');
+    }
+  }
+
+  // Promotion uses one explicitly selected local record. Further branches are new
+  // rows. Linking other existing rows remains the explicit Phase 1 identity API.
+  let logicalId=identity?.id;
+  if(!logicalId) {
+    if(branches.filter(branch=>branch.id).length>1) throw catalogueError(409,'SERVICE_LINK_CONFLICT','Select one existing service to extend.');
+    const [created]=await tx.query<{id:string}>('INSERT INTO his.service_identities(name,classification) VALUES($1,$2) RETURNING id',[name,input.classification]);
+    logicalId=created.id;
+  }
+  const result=[];
+  for(const branch of branches) {
+    try {
+      if(identity&&byFacility.get(branch.facilityId)!==branch.id) {
+        throw catalogueError(409,'SERVICE_LINK_CONFLICT','This facility’s service relationship changed. Reopen the service.');
+      }
+      if(!identity&&branch.id) {
+        const [row]=await tx.query<{logical_service_id:string|null}>(
+          'SELECT logical_service_id FROM his.services WHERE facility_id=$1 AND id=$2 FOR UPDATE',[branch.facilityId,branch.id]);
+        if(!row||row.logical_service_id) throw catalogueError(409,'SERVICE_LINK_CONFLICT','Only an unlinked local service can be extended.');
+      }
+      const saved=await saveService(tx,branch.facilityId,{...branch.configuration,name,classification:input.classification},
+        branch.id,branch.revision,logicalId);
+      result.push({facilityId:branch.facilityId,...saved});
+    } catch(error) {
+      const problem=serviceSaveError(error);
+      if(problem instanceof DomainError) throw catalogueError(problem.status,problem.code,`${editable.get(branch.facilityId)??actor.facilityName} · ${problem.message}`);
+      throw problem;
+    }
+  }
+  if(identity&&(changed||extending)) {
+    await tx.query('UPDATE his.service_identities SET name=$2,classification=$3,revision=revision+1 WHERE id=$1',[logicalId,name,input.classification]);
+    if(changed) await tx.query(`UPDATE his.services SET name=$2,classification=$3,revision=revision+1
+      WHERE logical_service_id=$1 AND NOT(facility_id=ANY($4::text[]))`,[logicalId,name,input.classification,[...targets]]);
+  }
+  return {logicalId,branches:result};
 }
 
 export function registerServiceCatalogue(app:FastifyInstance,db:Database,
     staff:(request:FastifyRequest,permission:string)=>Promise<Staff>) {
   const path='/api/v1/admin/services';
   registerServiceIdentities(app,db,staff,path);
+  app.post<{Body:WorkspaceInput}>(path+'/workspace',{bodyLimit:65536,schema:{body:workspaceInput}},async request=>{
+    const actor=await staff(request,permissions.write);
+    return db.transaction(tx=>saveWorkspace(tx,actor,request.body));
+  });
   app.get<{Querystring:Static<typeof filters>}>(path,{schema:{querystring:filters}},async request=>{
     const facilityId=await serviceFacility(db,await staff(request,permissions.view),request.query.facilityId);
-    const {q,classification,departmentId,active}=request.query;
+    const {q,classification,departmentId,active,id}=request.query;
     const page=Number(request.query.page??1);
     const pageSize=50;
     const [result]=await db.query(`
@@ -157,13 +244,13 @@ export function registerServiceCatalogue(app:FastifyInstance,db:Database,
         LEFT JOIN his.administration_groups g ON (g.facility_id,g.id)=(s.facility_id,s.service_group_id)
         WHERE s.facility_id=$1 AND ($2='' OR strpos(lower(concat_ws(' ',s.code,s.name,d.name,c.name,g.name)),lower($2))>0)
           AND ($3::text IS NULL OR s.classification=$3) AND ($4::text IS NULL OR s.department_id=$4)
-          AND ($5::boolean IS NULL OR s.active=$5)
+          AND ($5::boolean IS NULL OR s.active=$5) AND ($8::text IS NULL OR s.id=$8)
       )
       SELECT ARRAY(SELECT row_to_json(p) FROM (SELECT * FROM filtered ORDER BY code,id LIMIT $6 OFFSET $7) p) AS items,
         (SELECT count(*)::int FROM filtered) AS total,
         (SELECT count(*)::int FROM his.services WHERE facility_id=$1 AND active) AS active,
         (SELECT count(*)::int FROM his.services WHERE facility_id=$1 AND NOT active) AS inactive`,
-      [facilityId,q?.trim()??'',classification??null,departmentId??null,active??null,pageSize,(page-1)*pageSize]);
+      [facilityId,q?.trim()??'',classification??null,departmentId??null,active??null,pageSize,(page-1)*pageSize,id??null]);
     return {...result,page,pageSize};
   });
   app.get<{Querystring:Static<typeof serviceFacilityQuery>}>(path+'/options',{schema:{querystring:serviceFacilityQuery}},async request=>{

@@ -11,12 +11,16 @@ import '../zoe-brand.css';
 import {beginAuroraLoading,logoMark,productName} from '../zoe-brand.js';
 import {createIcons,icons} from 'lucide';
 import {api,setApiStaff} from '../http.js';
-import {installServiceCatalogue,serviceMaster} from '../service-catalogue.js';
+import {installServiceCatalogue,serviceMaster,tariffGroupMaster} from '../service-catalogue.js';
 import '../service-catalogue.css';
 import {installAdministrationViews} from '../administration-views.js';
 
 const centerMaster='Service Center Master', departmentMaster='Department Master';
 const groupMaster='Group Master';
+const tariffCategory=ADM_CATS.find(category=>category.k==='fin');
+const tariffMasterItem={l:tariffGroupMaster,i:'tags',meta:()=> 'Facility group definitions and availability'};
+tariffCategory.items.push(tariffMasterItem);
+ADM_ITEMS.push({...tariffMasterItem,cat:tariffCategory});
 const groupPath='/admin/groups';
 const masters={
   [centerMaster]:{path:'/admin/service-centers',permission:'admin.service-centers',slug:'service-centers'},
@@ -25,7 +29,7 @@ const masters={
 const delegated=new Set(['Store Master','Consultation Charge Tariff','Employee Master']);
 const configuration=new Set(['Visit Type Master','Follow-up Duration Config','SOAP Master','OPD Scheduling Master','Hospital Settings']);
 const canView=tab=>masters[tab]?staff.permissions.includes(masters[tab].permission+'.view'):
-  tab===serviceMaster?staff.permissions.includes('admin.services.view'):
+  [serviceMaster,tariffGroupMaster].includes(tab)?staff.permissions.includes('admin.services.view'):
   tab===groupMaster?staff.permissions.includes('admin.groups.view'):
   configuration.has(tab)?staff.permissions.includes('admin.configuration.manage'):
   tab==='Audit Log'?staff.permissions.includes('admin.audit.view'):
@@ -148,7 +152,7 @@ function decorate() {
   const sheet=document.querySelector('#modal [data-act=noop]');
   if(sheet && S.modal) {
     sheet.setAttribute('role','dialog');
-    const title=S.modal.type==='gmForm'?(S.form.id?'Modify Group':'New Group'):
+    const title=S.modal.type==='bulkTariffDemo'?'Bulk tariff revision':S.modal.type==='gmForm'?(S.form.id?'Modify Group':'New Group'):
       (config()?(S.modal.editId?'Edit ':'Add ')+config().noun:'Administration');
     sheet.setAttribute('aria-label',sheet.querySelector('h2')?.textContent??title);
   }
@@ -194,8 +198,11 @@ render=()=>{
   if(!staff) return;
   originalRender();
   decorate();
+  if(S.adm.tab===serviceMaster && serviceCatalogue.isNested()) {
+    document.querySelector('button[data-act="admHome"][aria-label]')?.setAttribute('aria-label','Back to Services & Tariff Master');
+  }
 };
-admFeatureBody=tab=>tab===serviceMaster?serviceCatalogue.view():tab===groupMaster?groupMasterView.view():views.render(tab)??originalFeatureBody(tab);
+admFeatureBody=tab=>[serviceMaster,tariffGroupMaster].includes(tab)?serviceCatalogue.view():tab===groupMaster?groupMasterView.view():views.render(tab)??originalFeatureBody(tab);
 
 function stop(event) {event.preventDefault();event.stopImmediatePropagation();}
 document.addEventListener('click',event=>{
@@ -208,6 +215,7 @@ document.addEventListener('click',event=>{
     void openFeature(val);
     return;
   }
+  if(act==='admHome' && S.adm.tab===serviceMaster && serviceCatalogue.back()) {stop(event);return;}
   if(act==='go') {stop(event);go(to);return;}
   if(groupActions.has(act)&&groupOpen()) {
     if(['gmNew','gmEdit','gmSave'].includes(act) && !staff.permissions.includes('admin.groups.write')) {
@@ -288,6 +296,7 @@ async function openFeature(tab) {
   try {
     if(!adminLoaded || masters[tab]) await loadMasters();
     if(tab===serviceMaster) await serviceCatalogue.open();
+    else if(tab===tariffGroupMaster) await serviceCatalogue.openGroups();
     else if(tab===groupMaster) await loadGroups();
     else if(tab && !masters[tab]) await views.load(tab);
     if(token!==refreshToken) return;
@@ -373,7 +382,7 @@ staffChannel.onmessage=event=>{
 
 S.b1={};
 const serviceCatalogue=installServiceCatalogue({api,esc,ic,btn,modalWrap,modalHead,openModal,rerender:()=>render(),mutate,MODALS,
-  canWrite:()=>staff?.permissions.includes('admin.services.write'),isOpen:()=>S.adm.tab===serviceMaster});
+  canWrite:()=>staff?.permissions.includes('admin.services.write'),isOpen:()=>[serviceMaster,tariffGroupMaster].includes(S.adm.tab)});
 const views=installAdministrationViews({ACT,MODALS,DB,S,api,mutate,esc,card,cardHead,field,input,btn,select,table,td,searchBox,badge,timeZone:()=>staff.timeZone,
   modalWrap,modalHead,modalFoot,openModal,setPath,render:()=>render(),toast});
 const finishStartup=beginAuroraLoading(document.getElementById('app'));

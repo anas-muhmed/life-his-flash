@@ -16,7 +16,14 @@ test('Chrome creates, edits, reloads and deactivates a PostgreSQL-backed service
   await page.getByLabel('Password',{exact:true}).fill(run.staff['it.admin@lifehis.test']);
   await page.getByRole('button',{name:'Sign in',exact:true}).click();
   await page.locator('[data-adm-tile="Services & Tariff Master"]').click();
-  await page.getByRole('button',{name:'Tariff groups'}).click();
+  await page.getByRole('button',{name:'Bulk tariff revision'}).click();
+  const demo=page.getByRole('dialog',{name:'Bulk tariff revision'});
+  await demo.getByLabel('Revise by (%)').fill('7');
+  await demo.getByLabel('Apply to').selectOption({label:'Standard only'});
+  assert.equal(await demo.getByRole('button',{name:'Apply revision'}).isDisabled(),true);
+  await demo.getByRole('button',{name:'Close',exact:true}).click();
+  await page.getByRole('button',{name:'Back to Administration'}).click();
+  await page.locator('[data-adm-tile="Tariff Group Master"]').click();
   const groupManager=page.getByRole('region',{name:'Tariff group management'});
   await groupManager.getByLabel('General available').check();
   await groupManager.getByLabel('Deluxe available').check();
@@ -33,7 +40,8 @@ test('Chrome creates, edits, reloads and deactivates a PostgreSQL-backed service
   await groupManager.getByLabel('Name *').fill('UI group revised');
   await groupManager.getByRole('button',{name:'Save group'}).click();
   await groupManager.getByText('UI group revised',{exact:true}).waitFor();
-  await groupManager.getByRole('button',{name:/Back to Services/}).click();
+  await page.getByRole('button',{name:'Back to Administration'}).click();
+  await page.locator('[data-adm-tile="Services & Tariff Master"]').click();
   await page.getByRole('button',{name:/Add service/}).click();
   const add=page.getByRole('region',{name:'Service configuration'});
   await add.getByLabel('Service name *').fill('Unsaved test');
@@ -61,15 +69,23 @@ test('Chrome creates, edits, reloads and deactivates a PostgreSQL-backed service
   const sharedDate=await add.locator('[name=sharedEffective]').inputValue();
   await add.locator('[name=sharedEffective]').fill('');
   await add.getByRole('button',{name:'Create service',exact:true}).click();
-  assert.equal(await add.locator('[name=sharedEffective]').evaluate(node=>node.validationMessage),'Choose an effective date.');
+  assert.match(await add.locator('[name=sharedEffective]').evaluate(node=>node.validationMessage),/Choose an effective date\.$/);
   await add.locator('[name=sharedEffective]').fill(sharedDate);
   const future=new Date(sharedDate+'T00:00:00Z');future.setUTCDate(future.getUTCDate()+1);
   await add.getByLabel('Deluxe effective date').fill(future.toISOString().slice(0,10));
   await add.locator('[data-tariff-row]').last().evaluate(node=>node.scrollIntoView({block:'center'}));
   await page.screenshot({path:'/tmp/zoe-tariff-matrix-laptop.png'});
-  const created=page.waitForResponse(r=>r.url().endsWith('/admin/services')&&r.request().method()==='POST');
+  const serviceWrites=[];
+  page.on('response',r=>{
+    const path=new URL(r.url()).pathname;
+    if(path.startsWith('/api/v1/admin/services')&&r.request().method()==='POST') serviceWrites.push([path,r.status()]);
+  });
+  const created=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/v1/admin/services'&&r.request().method()==='POST',{timeout:10000});
   await add.getByRole('button',{name:'Create service',exact:true}).click();
-  const response=await created;
+  const response=await created.catch(async err=>{
+    const message=await page.locator('[data-service-error]:not([hidden])').allTextContents();
+    assert.fail(err.message+' '+JSON.stringify({message,serviceWrites,errors}));
+  });
   assert.equal(response.status(),201,await response.text());
   const {id}=await response.json();
   await run.admin.query(`INSERT INTO his.service_tariff_revisions(facility_id,service_id,tariff_group_id,effective_from,amount_minor,active)
@@ -87,7 +103,7 @@ test('Chrome creates, edits, reloads and deactivates a PostgreSQL-backed service
   await edit.getByRole('button',{name:'Older revisions'}).click();
   await page.waitForFunction(()=>document.querySelectorAll('[data-history-panel] li').length===8);
   await edit.getByLabel('General proposed price').fill('10');
-  const conflict=page.waitForResponse(r=>r.url().endsWith('/'+id+'/edit')&&r.request().method()==='POST');
+  const conflict=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/v1/admin/services/'+id+'/edit'&&r.request().method()==='POST');
   await edit.getByRole('button',{name:'Save changes',exact:true}).click();
   assert.equal((await conflict).status(),409);
   await edit.getByRole('alert').waitFor();
@@ -106,7 +122,7 @@ test('Chrome creates, edits, reloads and deactivates a PostgreSQL-backed service
   assert.equal(await edit.getByLabel('Applicable Gender').inputValue(),'Other');
   assert.equal(await edit.getByLabel('Is External').isChecked(),true);
   await edit.getByLabel('Insurance / corporate tariff (₹)').fill('630.70');
-  const edited=page.waitForResponse(r=>r.url().endsWith('/'+id+'/edit')&&r.request().method()==='POST');
+  const edited=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/v1/admin/services/'+id+'/edit'&&r.request().method()==='POST');
   await edit.getByRole('button',{name:'Save changes',exact:true}).click();
   assert.equal((await edited).status(),200);
   await row.getByText('Lab Services',{exact:true}).waitFor();

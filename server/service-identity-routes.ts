@@ -23,7 +23,7 @@ interface Identity { id:string; name:string; classification:string; revision:num
 const denied=()=>new DomainError(403,'SERVICE_FACILITY_DENIED','Service access is not granted for this facility.');
 const missing=()=>new DomainError(404,'SERVICE_IDENTITY_NOT_FOUND','Shared service identity was not found.');
 
-function grants(db:Queryable,actor:Staff) {
+export function serviceGrants(db:Queryable,actor:Staff) {
   return db.query<Grant>(`
     SELECT i.id AS "identityId",g.facility_id AS "facilityId",f.name,g.can_edit AS "canEdit"
     FROM his.service_facility_grants g
@@ -42,7 +42,7 @@ async function useIdentityForAudit(tx:Queryable,identityId:string) {
 
 export async function serviceFacility(db:Queryable,actor:Staff,target?:string,write=false) {
   if(target===undefined) return actor.facilityId;
-  const grant=(await grants(db,actor)).find(item=>item.facilityId===target);
+  const grant=(await serviceGrants(db,actor)).find(item=>item.facilityId===target);
   if(!grant || (write&&!grant.canEdit)) throw denied();
   if(write) await useIdentityForAudit(db,grant.identityId);
   return target;
@@ -60,7 +60,7 @@ async function saveIdentity(tx:Queryable,actor:Staff,input:Static<typeof create>
   if(logicalId&&!current) throw missing();
   const affected=logicalId?await tx.query<{facility_id:string}>(`
     SELECT facility_id FROM his.services WHERE logical_service_id=$1 ORDER BY facility_id`,[logicalId]):[];
-  const editGrants=(await grants(tx,actor)).filter(grant=>grant.canEdit);
+  const editGrants=(await serviceGrants(tx,actor)).filter(grant=>grant.canEdit);
   const editable=new Set(editGrants.map(grant=>grant.facilityId));
   if(current&&!affected.some(item=>editable.has(item.facility_id))) throw missing();
   if([...facilities,...affected.map(item=>item.facility_id)].some(facility=>!editable.has(facility))) throw denied();
@@ -99,23 +99,28 @@ export function registerServiceIdentities(app:FastifyInstance,db:Database,
   const sharedPath=path+'/identities';
   app.get(path+'/facilities',async request=>{
     const actor=await staff(request,permissions.view);
-    const items=await grants(db,actor);
+    const items=await serviceGrants(db,actor);
     const canWrite=actor.permissions.includes(permissions.write);
-    return {items:items.map(({facilityId,name,canEdit})=>({facilityId,name,canEdit:canEdit&&canWrite})),
+    return {homeFacilityId:actor.facilityId,homeFacilityName:actor.facilityName,items:items.map(({facilityId,name,canEdit})=>({facilityId,name,canEdit:canEdit&&canWrite})),
       canEditShared:canWrite&&actor.permissions.includes(permissions.sharedWrite)};
   });
 
   app.get<{Params:Static<typeof idParams>}>(sharedPath+'/:logicalId',{schema:{params:idParams}},async request=>{
     const actor=await staff(request,permissions.view);
-    const allowed=(await grants(db,actor)).map(item=>item.facilityId);
+    const grants=await serviceGrants(db,actor);
+    const allowed=grants.map(item=>item.facilityId);
+    const editable=actor.permissions.includes(permissions.sharedWrite)&&actor.permissions.includes(permissions.write)
+      ?grants.filter(item=>item.canEdit).map(item=>item.facilityId):[];
     const [identity]=await db.query(`
       SELECT i.id,i.name,i.classification,i.revision,
+        NOT EXISTS(SELECT 1 FROM his.services s WHERE s.logical_service_id=i.id
+          AND NOT(s.facility_id=ANY($3::text[]))) AS "canEditShared",
         ARRAY(SELECT json_build_object('facilityId',s.facility_id,'serviceId',s.id,'revision',s.revision)
           FROM his.services s WHERE s.logical_service_id=i.id AND s.facility_id=ANY($2::text[])
           ORDER BY s.facility_id) AS links
       FROM his.service_identities i WHERE i.id=$1 AND EXISTS(
         SELECT 1 FROM his.services s WHERE s.logical_service_id=i.id AND s.facility_id=ANY($2::text[]))`,
-    [request.params.logicalId,allowed]);
+    [request.params.logicalId,allowed,editable]);
     if(!identity) throw missing();
     return identity;
   });

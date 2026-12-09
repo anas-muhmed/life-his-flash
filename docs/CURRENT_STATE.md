@@ -1,5 +1,9 @@
 # Restart checkpoint
 
+## ZOE-SVC-003 branch workspace · 9 December 2026
+
+The finance review at port 4183 uses migration 022 in both synthetic tenant databases. Hospital A’s MAIN and BRANCH are available to the synthetic IT admin in one service form. The service code and billing configuration stay facility-local, and one save applies all submitted facility drafts and tariff revisions together. The Administration landing page contains Tariff Group Master. The service catalogue’s bulk revision action is a demonstration. The final build, live Chrome verification at 1649×929 and 1366×768, and the 26-test PostgreSQL and browser regression suite all exited 0. Both 4183 fixture databases were backed up before upgrade. A separate logical restore verified 35 history tables, 14 business tables and 22 migration checksums. Local screenshots and logs are in `test-results/service-workspace`. [Workflow and test commands](SERVICE_CONFIGURATION.md#branch-workspace)
+
 ## ZOE-SVC-003 Phase 1 · 9 December 2026
 
 Migration 022 adds audited tenant-local service identities and explicit facility grants. Populated synthetic databases upgraded from 021 with identical service and tariff records. The build and six-file PostgreSQL and Chrome regression command exited 0 with 25 passed and zero skipped. The PostgreSQL 18.6 backup and restore matched 35 audit tables, 14 business tables and 22 migration checksums. The branch workspace awaits Phase 1 review. Testing used isolated synthetic environments. The running 4183 preview was checked for readiness and its databases were outside the migration run. [Model, API and verification commands](SERVICE_CONFIGURATION.md#zoe-svc-003-phase-1)

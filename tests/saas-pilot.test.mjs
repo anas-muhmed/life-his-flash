@@ -544,6 +544,38 @@ test('synthetic two-hospital integration uses the existing LIFE HIS workflows', 
 
   });
 
+  await t.test('atomic workspace creates branches and rejects stale, unauthorized and partially invalid saves',async()=>{
+    const serviceApp=await make(config);
+    const [admin,other]=await Promise.all([signIn(serviceApp,a),signIn(serviceApp,b)]);
+    const route='/admin/services';
+    const get=(session,path)=>send(serviceApp,session,route+path);
+    const write=(session,body)=>send(serviceApp,session,route+'/workspace',{method:'POST',body});
+    const configuration=async facilityId=>{
+      const result=await get(admin,'/options?facilityId='+facilityId);
+      assert.equal(result.statusCode,200);
+      const {departments,centers}=result.json();
+      return {code:'REVIEW-ATOMIC',departmentId:departments.find(d=>d.active).id,
+        centerId:centers.find(c=>c.active).id,groupId:null,standardMinor:1500,insuranceMinor:null,gstPercent:0,active:true};
+    };
+    const [branch,main]=await Promise.all(['BRANCH','MAIN'].map(async facilityId=>({facilityId,configuration:await configuration(facilityId)})));
+    const body={name:'Synthetic workspace service',classification:'general',branches:[main,branch]};
+    assert.equal((await write(other,body)).statusCode,403);
+    const invalid={...body,branches:[branch,{...main,configuration:{...main.configuration,centerId:branch.configuration.centerId}}]};
+    assert.equal((await write(admin,invalid)).statusCode,409);
+    assert.equal((await row(ca,"SELECT count(*)::int AS n FROM his.services WHERE code='REVIEW-ATOMIC'")).n,0);
+    assert.equal((await row(ca,"SELECT count(*)::int AS n FROM his.service_identities WHERE name=$1",[body.name])).n,0);
+    const created=await write(admin,body);
+    assert.equal(created.statusCode,200,created.body);
+    const saved=created.json();
+    assert.equal(saved.branches.length,2);
+    const edit={...body,logicalId:saved.logicalId,revision:0,branches:saved.branches.map(item=>({...item,
+      configuration:{...body.branches.find(b=>b.facilityId===item.facilityId).configuration,standardMinor:2700}}))};
+    const race=await Promise.all([write(admin,edit),write(admin,edit)]);
+    assert.deepEqual(race.map(result=>result.statusCode).sort(),[200,409]);
+    assert.equal((await row(ca,"SELECT count(*)::int AS n FROM his.services WHERE code='REVIEW-ATOMIC' AND standard_minor=2700")).n,2);
+    assert.equal((await row(cb,"SELECT count(*)::int AS n FROM his.services WHERE code='REVIEW-ATOMIC'")).n,0);
+  });
+
   await t.test('logical backup and separate Hospital A restore leave Hospital B unchanged',{skip:!process.env.HIS_PG_BIN},async()=>{
     const toolDir=resolve(process.env.HIS_PG_BIN);
     await Promise.all(['pg_dump','pg_restore'].map(tool=>access(join(toolDir,tool))));

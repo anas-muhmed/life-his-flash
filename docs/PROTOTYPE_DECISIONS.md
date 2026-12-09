@@ -10,3 +10,4 @@ The review reference is `reference/LIFE-HIS-Flash (18).html`. The reference illu
 | Dashboard | Show live values backed by application data. Prototype figures for occupancy, revenue, and lab reports are illustrative. |
 | Company Super Admin | Company operator access remains separate from hospital staff access. |
 | Items marked Later or Preview | These labels describe incomplete integration. Check the current state before changing the label or connecting the workflow. |
+| Services & Tariff workspace | A continuous form holds shared service fields and facility-specific drafts. Tariff Group Master is an Administration entry. The catalogue keeps Bulk tariff revision as a labelled demonstration. |

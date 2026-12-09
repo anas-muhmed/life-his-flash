@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fixture, startLab } from '../saas-pilot/lab.mjs';
 import { configureLocalDemo, seedLocalDemo } from './local-demo.mjs';
+import { seedServiceReview, upgradeServiceReview } from './service-review.mjs';
 import { prepareControl, publishFixture, startCompanyWorker } from './control.mjs';
 
 const financeReview=process.argv.slice(2).length===1&&process.argv[2]==='--finance-review';
@@ -24,7 +25,11 @@ try {
   });
   const {operator,signingKey,customers}=JSON.parse(await readFile(path,'utf8'));
   const company=await prepareControl(lab,operator);
-  for(const customer of customers) await publishFixture(lab,customer,operator.login);
+  for(const customer of customers) {
+    if(financeReview) await upgradeServiceReview(lab,customer);
+    await publishFixture(lab,customer,operator.login);
+  }
+  if(financeReview) await seedServiceReview(lab,customers.find(customer=>customer.slug==='a'));
 
   const demoPasswordPath=join(directory,'demo-password');
   if(financeReview) {

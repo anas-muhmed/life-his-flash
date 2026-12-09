@@ -69,3 +69,43 @@ Owner check
 1. Which ID should an existing tariff revision continue to reference?
 2. Which grants does an administrator need to rename a service linked to two facilities?
 3. If the second proposed link fails, what happens to the identity and first link?
+
+## Branch workspace
+
+Use **Administration → Services & Tariff Master** to create or edit a service. The catalogue can switch among authorized facilities. The workspace keeps a draft per facility and submits the pending branches through `POST /api/v1/admin/services/workspace`. This endpoint combines the existing service, visit-type and tariff save with the shared identity in one transaction. Existing single-facility callers can continue to use their original contract.
+
+A new logical service creates local records only for the submitted branches. Extending an unlinked service keeps that original branch record and explicitly creates the selected additional branch records. An existing service in another facility can be linked using the explicit Phase 1 identity API after comparing the fields. The workspace never infers a link from a matching code or name. A duplicate local code must be corrected before extending the service. Linked records share name and classification. Local codes, pricing, locations, and processing fields remain facility-owned.
+
+Manage tariff group definitions and availability through **Administration → Tariff Group Master** for the signed-in facility. The service workspace shows the selected facility’s available groups, with older history for unavailable groups accessible below the rate table. The existing Bulk tariff revision control opens a demonstration with a disabled Apply action.
+
+On port 4183, the synthetic Hospital A `it-admin` can review **Review fixture · Ultrasound** across MAIN and BRANCH. Its MAIN General price is ₹0 and the BRANCH General price is ₹475. MAIN also has scheduled and superseded rates. Hospital B’s `it-admin-b` uses a single-facility catalogue and offers the empty group state. The finance preview provisions these fixtures explicitly, outside the migrations.
+
+```sh
+npm run build
+node scripts/verify-service-workspace.mjs
+node --test --test-concurrency=1 tests/browser.test.mjs tests/integration.test.mjs tests/saas-pilot.test.mjs tests/services-tariff-browser.test.mjs tests/services-tariff.test.mjs tests/tariff-engine.test.mjs
+```
+
+```mermaid
+sequenceDiagram
+  participant Staff
+  participant Workspace
+  participant API
+  participant PostgreSQL
+  Staff->>Workspace: Edit MAIN and BRANCH drafts
+  Workspace->>API: Submit both configurations
+  API->>PostgreSQL: Validate grants, lock identity and save branches
+  alt All entries valid
+    PostgreSQL-->>API: Commit service, tariffs and audit records
+    API-->>Workspace: Reload persisted catalogue
+  else Invalid field, relationship or tariff date
+    PostgreSQL-->>API: Roll back transaction
+    API-->>Workspace: Show error and retain both drafts
+  end
+```
+
+Owner check
+
+1. Which permission is required to rename a service across branches?
+2. What happens to a BRANCH change when a duplicate date prevents saving MAIN?
+3. Which fields does the current billing flow use for prices?

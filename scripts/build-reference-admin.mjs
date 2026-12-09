@@ -17,6 +17,8 @@ const featureHeading=segment(block[1],
   '  <div class="mb-3 flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3"><span class="flex h-10',
   '  ${admFeatureBody(t)}');
 let script=block[1]
+  .replace('const sibs = c.items.filter((x) => x.l !== it.l && admOk(x));',
+    'const sibs = c.items.filter((x) => x.l !== it.l && admOk(x) && (t !== serviceMaster || x.l !== tariffGroupMaster));')
   .replace(featureHeading,'  ${t === serviceMaster ? serviceCatalogue.heading() : `'+featureHeading.trimEnd()+'`}\n')
   .replace('const canRoute =','let canRoute =')
   .replace('const admOk =','let admOk =')

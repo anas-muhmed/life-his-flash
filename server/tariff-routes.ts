@@ -24,15 +24,17 @@ export async function insertTariffRevisions(tx:Queryable,facilityId:string,servi
   for(const {groupId,effectiveFrom,amountMinor,active} of entries) {
     checkDate(effectiveFrom);
     if(active !== (amountMinor!==null)) throw error(400,'INVALID_TARIFF','An active revision needs a price; an inactive revision has no price.');
-    const [context]=await tx.query<{today:string}>(`SELECT (statement_timestamp() AT TIME ZONE f.time_zone)::date::text AS today
+    const [context]=await tx.query<{today:string;name:string}>(`SELECT (statement_timestamp() AT TIME ZONE f.time_zone)::date::text AS today,g.name
       FROM his.facilities f JOIN his.services s ON s.facility_id=f.id AND s.id=$2 AND s.active
       JOIN his.facility_tariff_groups m ON m.facility_id=f.id AND m.tariff_group_id=$3 AND m.active
       JOIN his.tariff_groups g ON (g.facility_id,g.id)=(m.facility_id,m.tariff_group_id) AND g.active
       WHERE f.id=$1 FOR SHARE OF s,m,g`,[facilityId,serviceId,groupId]);
     if(!context) throw error(409,'TARIFF_CONTEXT_UNAVAILABLE','The service or facility tariff group is unavailable.');
-    if(effectiveFrom<context.today) throw error(409,'BACKDATED_TARIFF','Effective From cannot be before today in the facility time zone.');
-    await tx.query(`INSERT INTO his.service_tariff_revisions(facility_id,service_id,tariff_group_id,effective_from,amount_minor,active)
-      VALUES($1,$2,$3,$4,$5,$6)`,[facilityId,serviceId,groupId,effectiveFrom,amountMinor,active]);
+    if(effectiveFrom<context.today) throw error(409,'BACKDATED_TARIFF',`${context.name} · Effective From cannot be before today in the facility time zone.`);
+    const [inserted]=await tx.query(`INSERT INTO his.service_tariff_revisions(facility_id,service_id,tariff_group_id,effective_from,amount_minor,active)
+      VALUES($1,$2,$3,$4,$5,$6)
+      ON CONFLICT (facility_id,service_id,tariff_group_id,effective_from) DO NOTHING RETURNING id`,[facilityId,serviceId,groupId,effectiveFrom,amountMinor,active]);
+    if(!inserted) throw error(409,'TARIFF_DATE_CONFLICT',`${context.name} already has a revision for ${effectiveFrom}.`);
   }
 }
 
