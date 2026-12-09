@@ -10,3 +10,9 @@
 ## Prototype changes
 
 Before matching a screen to a prototype, check [Prototype decisions](docs/PROTOTYPE_DECISIONS.md) and [Current state](docs/CURRENT_STATE.md). Keep approved differences unless the task explicitly revisits the relevant decision. If the reference conflicts with an undocumented workflow, access rule, or data requirement, identify the specific conflict before changing it. Record newly approved differences in the same commit as the implementation.
+
+## Shared Codex handoff
+
+Anas may switch between Codex sessions, including Asim, in this checkout. Use [the project handoff](docs/HANDOFF.md) and the current branch as shared context. At session start, check the worktree, branch and recent commits. Treat the handoff as a checkpoint and reconcile it with any newer code or instructions from Anas.
+
+When Anas says "continue", resume the last explicitly authorized unfinished task recorded in the handoff. If no task is pending, report the checkpoint and ask for the next task. Carry work through verification and update the handoff before switching sessions. Preserve work already in progress and coordinate before editing the same files from another session. Keep handoffs inside the authorized Zoe HIS workspace and omit credentials, patient data and raw chat transcripts.
